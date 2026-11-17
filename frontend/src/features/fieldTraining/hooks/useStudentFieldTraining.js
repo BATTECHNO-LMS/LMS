@@ -99,8 +99,9 @@ export function useStudentTrainingProgress(opportunityId, options = {}) {
     queryKey: fieldTrainingKeys.studentProgress(opportunityId),
     queryFn: () => fetchStudentTrainingProgress(opportunityId),
     enabled: Boolean(opportunityId),
-    staleTime: 20_000,
-    refetchInterval: 30_000,
+    staleTime: 60_000,
+    // Progress is heavy (~10s). Avoid overlapping 30s polls that amplify upstream load.
+    refetchInterval: 120_000,
     refetchOnMount: true,
     ...options,
   });

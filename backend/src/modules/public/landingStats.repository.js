@@ -7,15 +7,21 @@ const LANDING_VISITS_KEY = 'landing_page_visits';
  * @returns {Promise<number>}
  */
 async function incrementLandingVisits() {
-  const rows = await prisma.$queryRaw`
-    INSERT INTO system_settings (id, setting_key, setting_value, created_at, updated_at)
-    VALUES (gen_random_uuid(), ${LANDING_VISITS_KEY}, '1'::jsonb, NOW(), NOW())
-    ON CONFLICT (setting_key) DO UPDATE SET
-      setting_value = to_jsonb(COALESCE((system_settings.setting_value #>> '{}')::bigint, 0) + 1),
-      updated_at = NOW()
-    RETURNING (setting_value #>> '{}')::int AS count
-  `;
-  return Number(rows[0]?.count ?? 1);
+  // Prefer Prisma read/modify/write over concurrent raw JSONB upsert — the raw path
+  // correlated with production SIGSEGV under homepage request storms.
+  const existing = await prisma.system_settings.findUnique({
+    where: { setting_key: LANDING_VISITS_KEY },
+    select: { id: true, setting_value: true },
+  });
+  const raw = existing?.setting_value;
+  const current = Number(raw == null ? 0 : raw);
+  const next = (Number.isFinite(current) ? current : 0) + 1;
+  await prisma.system_settings.upsert({
+    where: { setting_key: LANDING_VISITS_KEY },
+    create: { setting_key: LANDING_VISITS_KEY, setting_value: next },
+    update: { setting_value: next, updated_at: new Date() },
+  });
+  return next;
 }
 
 /** @returns {Promise<number>} */

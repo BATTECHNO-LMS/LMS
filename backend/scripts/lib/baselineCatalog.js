@@ -113,6 +113,23 @@ const REAL_UNIVERSITIES = [
     nameAliases: ['الشرق الأوسط', 'الشرق الاوسط'],
     nameEnAliases: ['Middle East University', 'MEU'],
   },
+  {
+    name: 'جامعة العقبة للتكنولوجيا',
+    nameEn: 'Aqaba University of Technology',
+    code: 'AUT',
+    shortName: 'AUT',
+    domain: 'aut.edu.jo',
+    website: 'https://www.aut.edu.jo/',
+    city: 'Aqaba',
+    country: 'Jordan',
+    contact_email: 'info@aut.edu.jo',
+    nameAliases: ['جامعة العقبة', 'العقبة للتكنولوجيا', 'جامعة العقبة للتكنلوجيا'],
+    nameEnAliases: [
+      'Aqaba University of Technology',
+      'AUT',
+      'Aqaba University',
+    ],
+  },
 ];
 
 const REQUIRED_ROLES = [

@@ -258,6 +258,18 @@ async function loadCurrentAuthContextFromDb(userId, options = {}) {
     }
   }
 
+  // Defense in depth: university-portal students with a primary university must not be
+  // treated as portal-less when the org bridge row is missing (data backfill gap).
+  // Never interpret null org as global.
+  if (
+    !organizationType &&
+    portalType === 'UNIVERSITY' &&
+    primaryUniversityId &&
+    !isGlobal
+  ) {
+    organizationType = 'UNIVERSITY';
+  }
+
   if (roles.includes('reviewer') && !isGlobal && organizationAssignment?.organizations?.type === 'INSTITUTION') {
     organizationId = organizationAssignment.organization_id;
     organizationType = 'INSTITUTION';
