@@ -75,20 +75,20 @@ export function HomeHero() {
                 >
                   <motion.div variants={staggerItem(10)} className="w-full max-w-xs sm:max-w-none sm:w-auto">
                     <LandingCtaButton to="/portals" variant="primary" showArrow rtl={dir === 'rtl'}>
-                      {t('hero.ctaLogin')}
+                      {t('hero.ctaPrimary', { defaultValue: t('hero.ctaRegister') })}
                     </LandingCtaButton>
                   </motion.div>
                   <motion.div variants={staggerItem(10)} className="w-full max-w-xs sm:max-w-none sm:w-auto">
-                    <LandingCtaButton to="/register" variant="secondary">
-                      {t('hero.ctaRegister')}
+                    <LandingCtaButton to={{ pathname: '/', hash: 'pathways' }} variant="secondary">
+                      {t('hero.ctaSecondary', { defaultValue: t('hero.ctaExplore') })}
                     </LandingCtaButton>
                   </motion.div>
                   <motion.div variants={staggerItem(8)}>
                     <a
-                      href="#portals"
+                      href="#field-training"
                       className="inline-flex items-center gap-1 text-sm font-semibold text-bat-primary transition hover:text-bat-primary-hover"
                     >
-                      {t('hero.ctaExplore')}
+                      {t('header.navFieldTraining', { defaultValue: t('hero.ctaLogin') })}
                       <Chevron size={16} aria-hidden />
                     </a>
                   </motion.div>

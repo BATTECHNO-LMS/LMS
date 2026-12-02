@@ -1,0 +1,10 @@
+// Lazy route stylesheet — loaded with instructor/trainer authenticated shell.
+@use '../pages/instructor';
+@use '../pages/admin-pages';
+@use '../components/course-content';
+@use '../components/submission-ui';
+@use '../components/task-submission';
+@use '../components/trainee-assessment';
+@use '../components/training-evaluation';
+@use '../components/training-reports';
+@use '../pages/field-training';

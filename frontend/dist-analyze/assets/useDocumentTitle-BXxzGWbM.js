@@ -1,0 +1,1 @@
+import{r as n}from"./react-vendor-CCvOV8qn.js";import{w as o}from"./index-4SlQMdG_.js";function m(t){n.useEffect(()=>{const e=document.title,r=t?`${t} | ${o}`:o;return document.title=r,()=>{document.title=e}},[t])}export{m as u};

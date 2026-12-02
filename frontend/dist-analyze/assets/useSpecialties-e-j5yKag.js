@@ -1,0 +1,1 @@
+import{u as e}from"./tanstack-query-DICeth5A.js";import{f as t}from"./specialties.service-DdY3YLff.js";import{S as i}from"./index-4SlQMdG_.js";function o(){return e({queryKey:["specialties","active"],queryFn:t,staleTime:i.catalog})}export{o as u};

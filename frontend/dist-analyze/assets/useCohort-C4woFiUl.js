@@ -1,0 +1,1 @@
+import{u as r}from"./tanstack-query-DICeth5A.js";import{c as t,f as u}from"./useCohorts-DQwlA-c3.js";function n(e,o={}){return r({queryKey:t.detail(e),queryFn:()=>u(e),enabled:!!e,...o})}export{n as u};

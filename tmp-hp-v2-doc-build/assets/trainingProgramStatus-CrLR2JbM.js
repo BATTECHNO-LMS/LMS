@@ -1,0 +1,1 @@
+const R={DRAFT:"مسودة",PUBLISHED:"منشورة",REGISTRATION_OPEN:"التسجيل مفتوح",REGISTRATION_CLOSED:"التسجيل مغلق",IN_PROGRESS:"قيد التنفيذ",COMPLETED:"مكتملة",CANCELLED:"ملغاة",ARCHIVED:"مؤرشفة"};function A(E){return R[E]||E||"—"}export{R as T,A as t};

@@ -18,16 +18,24 @@
     "navAbout": "About us",
     "navContact": "Contact us",
     "menuOpen": "Open menu",
-    "menuClose": "Close menu"
+    "menuClose": "Close menu",
+    "navImpact": "Impact",
+    "navPathways": "Pathways",
+    "navFieldTraining": "Field Training",
+    "navBtec": "BTEC",
+    "navMicroCredentials": "Micro-Credentials",
+    "navEcosystem": "Ecosystem"
   },
   "hero": {
     "mainTitle": "eprojecto",
-    "headline": "One platform for training courses, micro-credentials, and field training",
-    "title": "One platform for training courses, micro-credentials, and field training",
-    "description": "Manage registration, cohorts, sessions, attendance, tasks, assessments, reports, and certificates in a single system. Field training is available through the university portal only.",
-    "ctaRegister": "Create student account",
+    "headline": "From Academic Knowledge to Professional Competence.",
+    "title": "From Academic Knowledge to Professional Competence.",
+    "description": "An integrated digital ecosystem connecting academic education, practical training, professional development, and career readiness.",
+    "ctaPrimary": "Start Your Training Journey",
+    "ctaSecondary": "Explore Our Training Pathways",
+    "ctaRegister": "Start Your Training Journey",
     "ctaLogin": "Enter platform",
-    "ctaExplore": "Explore portals",
+    "ctaExplore": "Explore Our Training Pathways",
     "trustBadge": "Trusted by academic and training institutions",
     "partnersLine": "Supported by a network of academic and institutional partners",
     "companyTitle": "About BATMAN TECHNOLOGY",
@@ -345,6 +353,409 @@
     "privacy": "Privacy",
     "accountDeletion": "Account deletion",
     "terms": "Terms",
-    "tagline": "Training courses · Micro-credentials · Field training"
+    "tagline": "Training courses · Micro-credentials · Field training",
+    "corporateSite": "BAT TECHNO website",
+    "qualificationsNote": "eprojecto does not award BTEC qualifications; universities do."
+  },
+  "impact": {
+    "eyebrow": "Impact",
+    "title": "Platform numbers, with clear definitions",
+    "subtitle": "Live indicators come from eprojecto only. Field training partners come from a verified partnership register.",
+    "aria": "Impact indicators",
+    "ftCard": {
+      "kicker": "Verified partnership register",
+      "label": "Partner universities with field training cooperation agreements",
+      "hint": "A fixed count from the academic register, not the number of universities onboarded on the platform."
+    },
+    "items": {
+      "universities": {
+        "label": "Universities on the platform",
+        "hint": "Active university records in the system"
+      },
+      "microCredentials": {
+        "label": "Micro-credential programs",
+        "hint": "Programs defined on the platform"
+      },
+      "cohorts": {
+        "label": "Learning cohorts",
+        "hint": "All recorded cohorts"
+      },
+      "attendance": {
+        "label": "Session attendance rate",
+        "hint": "Platform-wide"
+      },
+      "certificates": {
+        "label": "Certificates issued on EPROJECTO",
+        "hint": "Platform-issued certificates"
+      }
+    },
+    "footnote": "These indicators are computed from eprojecto data only and do not represent BAT TECHNO company-wide statistics. A dash (—) appears when no value is available yet."
+  },
+  "academicPartners": {
+    "eyebrow": "Academic partners",
+    "title": "Academic Partnerships Shaping the Future",
+    "subtitle": "We work with universities and educational institutions to advance field training and applied learning, and to help students build the professional skills needed for the labour market.",
+    "ft": {
+      "title": "Field training cooperation agreements",
+      "subtitle": "Universities confirmed in the verified partnership register."
+    },
+    "collab": {
+      "title": "Academic collaboration and events",
+      "subtitle": "Collaboration and academic recognition.",
+      "note": "Being listed in this section does not by itself mean a signed field training agreement."
+    },
+    "ministry": {
+      "title": "Government partner"
+    },
+    "strategic": {
+      "title": "Strategic partnership",
+      "subtitle": "A partnership on training and digital transformation. Not a university, and not part of the field training university count."
+    },
+    "categories": {
+      "fieldTrainingConfirmed": "Field training: confirmed agreement",
+      "cooperationConfirmed": "Cooperation agreement",
+      "collaboration": "Academic collaboration",
+      "legacyCollaboration": "Academic collaboration (legacy listing)",
+      "ministry": "Ministry",
+      "strategic": "Strategic partner"
+    },
+    "programs": {
+      "fieldTraining": "Field training",
+      "dualStudy": "Dual study",
+      "microCredentials": "Micro-credentials"
+    },
+    "agreementDate": "Press announcement: {{date}}",
+    "visitWebsite": "Visit {{name}} website"
+  },
+  "pathways": {
+    "eyebrow": "Pathways",
+    "title": "Four pathways, one platform",
+    "subtitle": "Pathways work together inside eprojecto, while academic qualifications remain the universities' responsibility.",
+    "items": {
+      "fieldTraining": {
+        "title": "Field Training",
+        "desc": "Training applications, sessions, attendance, tasks, final evaluation, and reports through the university portal.",
+        "audience": "Students at partner universities",
+        "cta": "Field training details"
+      },
+      "btecIt": {
+        "title": "BTEC Information Technology",
+        "desc": "Operational support for field training of students on their university's BTEC IT pathway.",
+        "audience": "BTEC IT students",
+        "cta": "BTEC details"
+      },
+      "btecBusiness": {
+        "title": "BTEC Business",
+        "desc": "Operational support for field training of students on the BTEC Business pathway in structured workplaces.",
+        "audience": "BTEC Business students",
+        "cta": "BTEC details"
+      },
+      "microCredentials": {
+        "title": "Micro-Credentials",
+        "desc": "Short programs run through cohorts, assessments, and certificates on the platform.",
+        "audience": "Universities and training institutions",
+        "cta": "Micro-credential details"
+      }
+    }
+  },
+  "fieldTraining": {
+    "eyebrow": "Field training",
+    "title": "Structured field training from first application to final report",
+    "subtitle": "Every step is documented: who trains, when they attended, what they delivered, and how they were assessed.",
+    "portalNote": "Field training is available through the university portal.",
+    "capabilitiesTitle": "What the platform supports today",
+    "capabilities": {
+      "applications": {
+        "title": "Applications and participants",
+        "desc": "Submit and review applications, and manage trainees for each training opportunity."
+      },
+      "sessions": {
+        "title": "Training sessions",
+        "desc": "Schedule and follow sessions between instructors and trainees."
+      },
+      "attendance": {
+        "title": "Attendance tracking",
+        "desc": "Session attendance, including QR-code check-in for students."
+      },
+      "tasks": {
+        "title": "Tasks and submissions",
+        "desc": "Required tasks, submissions, and trainee self-evaluation."
+      },
+      "lectures": {
+        "title": "Recorded lectures",
+        "desc": "Recorded content tied to the training opportunity, with student progress tracking."
+      },
+      "eligibility": {
+        "title": "Eligibility and results",
+        "desc": "Review student eligibility and finalize results."
+      },
+      "templates": {
+        "title": "Official evaluation templates",
+        "desc": "Upload the university's DOCX evaluation form, keeping its branding, while student data is filled in."
+      },
+      "reports": {
+        "title": "Multi-level reports",
+        "desc": "Reports for the student, the university, and the system, including pre/post comparison."
+      }
+    },
+    "diagnostic": {
+      "badge": "PRE",
+      "title": "Diagnostic assessment before starting",
+      "desc": "Measures the trainee's starting level and is compared with the post result in reports."
+    },
+    "grading": {
+      "title": "Field training grade distribution",
+      "total": "100",
+      "parts": {
+        "attendance": "Attendance",
+        "post": "Post assessment",
+        "tasks": "Tasks",
+        "professional": "Professional evaluation"
+      }
+    }
+  },
+  "btec": {
+    "eyebrow": "BTEC",
+    "title": "BTEC pathways: qualifications from the university, training organized through eprojecto",
+    "subtitle": "eprojecto connects BTEC and dual-study students to structured field training covering registration, supervision, and academic reporting.",
+    "disclaimer": {
+      "title": "Important note",
+      "body": "eprojecto is not a Pearson BTEC awarding body. Qualifications are awarded by universities under Pearson BTEC rules and regulations."
+    },
+    "it": {
+      "tag": "IT",
+      "title": "BTEC Information Technology",
+      "desc": "For students enrolled on the BTEC IT pathway through their university portal.",
+      "points": {
+        "one": "Field training aligned with the technical specialization",
+        "two": "Attendance, tasks, and evaluation documented in the platform",
+        "three": "Academic reports for supervisors and the university"
+      }
+    },
+    "business": {
+      "tag": "BUSINESS",
+      "title": "BTEC Business",
+      "desc": "For students enrolled on the BTEC Business pathway through their university portal.",
+      "points": {
+        "one": "Field training in structured workplaces",
+        "two": "Tracking of professional progress and final evaluation",
+        "three": "Academic reports for supervisors and the university"
+      }
+    },
+    "dual": {
+      "title": "Dual study",
+      "body": "Press coverage of the Al-Ahliyya Amman University and Isra University agreements covers dual study together with field training."
+    }
+  },
+  "microCredentials": {
+    "eyebrow": "Micro-credentials",
+    "title": "Short programs with a clear path from design to certificate",
+    "subtitle": "Programs are created and run through cohorts and assessments on the platform, and a platform certificate is issued on completion.",
+    "showcase": {
+      "title": "What is a micro-credential here?",
+      "desc": "A program that a university or institution configures on eprojecto and delivers through cohorts, sessions, and assessments. It is not automatically a Pearson BTEC qualification.",
+      "notice": "Live programs depend on what each institution configures on the platform."
+    },
+    "journeyTitle": "The micro-credential path",
+    "steps": {
+      "design": {
+        "title": "Design the program",
+        "desc": "Define the track and program from the admin panel."
+      },
+      "cohort": {
+        "title": "Open a cohort",
+        "desc": "Enroll learners in a cohort and sessions."
+      },
+      "assess": {
+        "title": "Assess",
+        "desc": "Tasks, submissions, and grades."
+      },
+      "certificate": {
+        "title": "Platform certificate",
+        "desc": "A digital eprojecto certificate is issued on completion."
+      }
+    },
+    "passport": {
+      "badge": "Future",
+      "title": "Skills Passport",
+      "desc": "A planned concept that would gather achievements into one skills record. Not available today, and there is no public badge directory for verification."
+    }
+  },
+  "certifications": {
+    "eyebrow": "Certificates and exams",
+    "title": "A clear line between the platform certificate and Certiport exams",
+    "subtitle": "Each credential is attributed to the party that issues it.",
+    "certiport": {
+      "badge": "Authorized testing center",
+      "title": "Certiport through BATMAN TECHNOLOGY",
+      "body": "BATMAN TECHNOLOGY is a Certiport Authorized Testing Center. Exams are delivered under Certiport rules through the company, and are not an automatic part of eprojecto courses."
+    },
+    "cards": {
+      "platform": {
+        "title": "Platform certificates",
+        "desc": "Digital certificates issued inside eprojecto once program requirements are met."
+      },
+      "prep": {
+        "title": "Exam preparation",
+        "desc": "Some press coverage mentions preparation pathways within university cooperation. Ask BAT TECHNO or your university about exam scheduling."
+      },
+      "boundary": {
+        "title": "Scope of recognition",
+        "desc": "Completing a course on eprojecto does not automatically mean passing a Certiport exam or earning a BTEC qualification."
+      }
+    },
+    "link": "BAT TECHNO website"
+  },
+  "studentJourney": {
+    "eyebrow": "Student journey",
+    "title": "From choosing a portal to the final report",
+    "subtitle": "The actual steps a trainee goes through in the platform.",
+    "steps": {
+      "portal": {
+        "title": "Choose a portal",
+        "desc": "Sign in through the university or institution portal.",
+        "cta": "Choose your portal"
+      },
+      "account": {
+        "title": "Create an account",
+        "desc": "Register a student account to begin.",
+        "cta": "Create student account"
+      },
+      "apply": {
+        "title": "Apply for an opportunity",
+        "desc": "Submit your application for an available field training opportunity."
+      },
+      "diagnostic": {
+        "title": "Diagnostic (PRE)",
+        "desc": "A level check before training starts."
+      },
+      "train": {
+        "title": "Train and complete tasks",
+        "desc": "Attend sessions, then complete and submit tasks."
+      },
+      "evaluate": {
+        "title": "Evaluation and report",
+        "desc": "Post assessment, professional evaluation, and a final report."
+      }
+    }
+  },
+  "solutions": {
+    "eyebrow": "Solutions",
+    "title": "Who is eprojecto built for?",
+    "subtitle": "Dedicated portals for each organization, instead of one system that fits nobody.",
+    "universities": {
+      "title": "For universities",
+      "desc": "Manage field training, students, supervisors, and academic reports.",
+      "points": {
+        "one": "Training opportunities and applications",
+        "two": "Attendance, tasks, and evaluation",
+        "three": "University templates and reports"
+      },
+      "cta": "Open the university portal"
+    },
+    "institutions": {
+      "title": "For training institutions",
+      "desc": "Manage courses, micro-credentials, cohorts, assessments, and certificates.",
+      "points": {
+        "one": "Courses, cohorts, and sessions",
+        "two": "Assessments and grades",
+        "three": "Digital certificates and reports"
+      },
+      "cta": "Register an institution"
+    }
+  },
+  "ecosystem": {
+    "eyebrow": "BAT TECHNO ecosystem",
+    "title": "eprojecto is part of a family of platforms",
+    "subtitle": "Platforms in the BAT TECHNO digital world, as shown on the corporate website.",
+    "disclaimer": "Showing these platforms here does not imply automatic integration of accounts, certificates, or data.",
+    "platforms": {
+      "eprojecto": "Field training and academic operations. This platform.",
+      "studyzhouse": "A platform in the BAT TECHNO ecosystem.",
+      "bildazo": "A platform in the BAT TECHNO ecosystem.",
+      "orderzhouse": "A platform in the BAT TECHNO ecosystem.",
+      "gigzhouse": "A platform in the BAT TECHNO ecosystem."
+    },
+    "current": "You are here",
+    "visit": "Corporate website"
+  },
+  "empowerment": {
+    "eyebrow": "National initiative",
+    "title": "Empowering 100,000 Jordanians for digital work",
+    "badge": "Target, not yet achieved",
+    "numberLabel": "BAT TECHNO initiative target",
+    "body": "The initiative aims to train and qualify 100,000 Jordanians for digital work. This is an ambitious corporate goal, not a count of eprojecto trainees.",
+    "disclaimer": "This number is not linked to any counter or database inside the platform.",
+    "cta": "Learn about the initiative"
+  },
+  "news": {
+    "eyebrow": "Academic news",
+    "title": "Milestones in academic partnerships",
+    "subtitle": "Only what has been published, with no photos or unverified details.",
+    "source": "Source: {{name}}",
+    "sourceAddustour": "Addustour newspaper",
+    "sourceBattechno": "BAT TECHNO website",
+    "undated": "Date not published here",
+    "items": {
+      "aau": {
+        "title": "Cooperation agreement with Al-Ahliyya Amman University",
+        "body": "Press coverage reported a cooperation agreement covering field training, dual study, and micro-credentials."
+      },
+      "isra": {
+        "title": "Cooperation agreement with Isra University",
+        "body": "Press coverage reported a cooperation agreement on field training and dual study for IT programs."
+      },
+      "ttu": {
+        "title": "Tafila Technical University",
+        "body": "A memorandum of understanding on field training for IT students."
+      },
+      "mutah": {
+        "title": "Mutah University",
+        "body": "A cooperation agreement with Mutah University."
+      }
+    }
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Straight answers",
+    "subtitle": "What students and universities ask most.",
+    "items": {
+      "btec": {
+        "q": "Does eprojecto award me a BTEC?",
+        "a": "No. Your university awards BTEC qualifications and academic degrees. eprojecto organizes field training and academic operations only."
+      },
+      "microCredential": {
+        "q": "What is a micro-credential on the platform?",
+        "a": "A program configured by a university or institution and delivered through cohorts and assessments. It is not automatically a Pearson BTEC qualification."
+      },
+      "certiport": {
+        "q": "Where do I take Certiport exams?",
+        "a": "Through BATMAN TECHNOLOGY's Certiport Authorized Testing Center. Ask your university or BAT TECHNO channels about scheduling."
+      },
+      "fieldTraining": {
+        "q": "How do I access field training?",
+        "a": "Field training is available through the university portal. Choose your portal on the sign-in page, then create a student account."
+      },
+      "partners": {
+        "q": "How many partner universities do you have?",
+        "a": "This page shows confirmed field training universities from a verified partnership register, kept separate from academic collaborations. The number of universities onboarded on the platform is a different figure."
+      },
+      "stats": {
+        "q": "What do the numbers mean?",
+        "a": "They are indicators from eprojecto's own data with defined scope. Where no value is available, a dash (—) appears instead of an estimate."
+      },
+      "initiative": {
+        "q": "Does 100,000 mean you trained that many people?",
+        "a": "No. It is a national target of the BAT TECHNO initiative, not a count of eprojecto trainees."
+      }
+    }
+  },
+  "partnershipCta": {
+    "eyebrow": "Partnerships",
+    "title": "Do you represent a university or institution?",
+    "body": "Get in touch with BAT TECHNO to discuss cooperation, field training, and micro-credentials.",
+    "primary": "Contact via the BAT TECHNO website",
+    "secondary": "Register an institution on the platform",
+    "note": "This section has no contact form; communication goes through the corporate website."
   }
 }

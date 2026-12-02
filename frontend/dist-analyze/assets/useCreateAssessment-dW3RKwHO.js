@@ -1,0 +1,1 @@
+import{a as t,b as a}from"./tanstack-query-DICeth5A.js";import{a as n,c as r}from"./useAssessments-CcuWbSap.js";function i(){const s=t();return a({mutationFn:e=>r(e),onSuccess:()=>{s.invalidateQueries({queryKey:n.all})}})}export{i as u};

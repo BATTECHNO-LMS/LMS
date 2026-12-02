@@ -1,0 +1,1 @@
+import{o as e,p as a,q as c}from"./index-4SlQMdG_.js";async function i(n){const t=await e.get(`${a.sessions}/${n}/attendance`);return c(t)}async function r(n,t){const s=await e.post(`${a.sessions}/${n}/attendance`,t);return c(s)}async function d(n,t){const s=await e.put(`${a.attendanceRecords}/${n}`,t);return c(s)}export{i as f,r as s,d as u};

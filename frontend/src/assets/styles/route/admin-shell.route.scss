@@ -1,0 +1,11 @@
+// Lazy route stylesheet — loaded with authenticated admin/academic shell.
+@use '../pages/admin-pages';
+@use '../pages/crud-pages';
+@use '../components/activity-audit';
+@use '../components/assessment-ui';
+@use '../components/course-content';
+@use '../components/submission-ui';
+@use '../components/task-submission';
+@use '../components/trainee-assessment';
+@use '../components/training-evaluation';
+@use '../components/training-reports';

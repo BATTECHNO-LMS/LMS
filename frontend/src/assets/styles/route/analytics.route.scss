@@ -1,0 +1,5 @@
+// Lazy route stylesheet — analytics dashboards only.
+@use '../pages/analytics';
+@use '../components/analytics-cards';
+@use '../components/analytics-filters';
+@use '../components/analytics-charts';

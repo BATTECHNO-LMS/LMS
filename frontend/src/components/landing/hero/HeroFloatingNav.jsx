@@ -10,10 +10,11 @@ import { PORTAL_ENTRIES, PORTAL_SELECTION_PATH } from '../../../constants/portal
 import { INTERNSHIP_JOURNEY_PATH } from '../../../constants/publicRoutes.js';
 
 const NAV_LINKS = [
-  { href: '#portal-entry', key: 'header.navPortals' },
-  { href: '#journey', key: 'header.navJourney' },
-  { href: '#capabilities', key: 'header.navCapabilities' },
+  { href: '#impact', key: 'header.navImpact' },
   { href: '#partners', key: 'header.navPartners' },
+  { href: '#field-training', key: 'header.navFieldTraining' },
+  { href: '#btec', key: 'header.navBtec' },
+  { href: '#micro-credentials', key: 'header.navMicroCredentials' },
 ];
 
 /**

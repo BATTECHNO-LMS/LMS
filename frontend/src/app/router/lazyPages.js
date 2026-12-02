@@ -368,6 +368,10 @@ export const AnnouncementsPage = lazyNamed(
   () => import('../../pages/admin/contentHub/AnnouncementsPage.jsx'),
   'AnnouncementsPage'
 );
+export const HomepageManagementPage = lazyNamed(
+  () => import('../../pages/admin/contentHub/HomepageManagementPage.jsx'),
+  'HomepageManagementPage'
+);
 export const ContextualHelpAdminPage = lazyNamed(
   () => import('../../pages/admin/contentHub/ContextualHelpAdminPage.jsx'),
   'ContextualHelpAdminPage'

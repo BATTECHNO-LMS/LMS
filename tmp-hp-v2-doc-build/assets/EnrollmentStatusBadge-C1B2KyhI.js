@@ -1,0 +1,1 @@
+import{j as r}from"./react-vendor-CCvOV8qn.js";import{S as s}from"./StatusBadge-CYXEqqHa.js";const a={pending:"warning",enrolled:"success",completed:"success",rejected:"danger",cancelled:"danger",withdrawn:"muted"};function d({status:e,label:n}){const t=a[e]??"info";return r.jsx(s,{variant:t,children:n})}export{d as E};

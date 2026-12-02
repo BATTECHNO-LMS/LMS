@@ -43,6 +43,16 @@ export function HomeFooter() {
                 </a>
               </li>
               <li>
+                <a
+                  href="https://battechno.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="landing-footer__link"
+                >
+                  {t('footer.corporateSite')}
+                </a>
+              </li>
+              <li>
                 <Link to="/privacy-policy" className="landing-footer__link">
                   {t('footer.privacy')}
                 </Link>
@@ -75,6 +85,7 @@ export function HomeFooter() {
           <span className="landing-footer__divider" aria-hidden />
           <div className="landing-footer__meta">
             <p>{t('footer.rights', { year: String(year) })}</p>
+            <p>{t('footer.qualificationsNote')}</p>
           </div>
         </div>
       </div>

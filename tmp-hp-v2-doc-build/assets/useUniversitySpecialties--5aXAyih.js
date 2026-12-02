@@ -1,0 +1,1 @@
+import{u as i}from"./tanstack-query-DICeth5A.js";import{J as r}from"./index-BI9M04cd.js";function a(e){return i({queryKey:["auth","registerUniversitySpecialties",e],queryFn:()=>r(e),enabled:!!e,staleTime:5*60*1e3})}export{a as u};

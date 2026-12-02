@@ -1,0 +1,1 @@
+import{j as i}from"./react-vendor-CCvOV8qn.js";import{a as m,L as h,C as o,D as x}from"./index-4SlQMdG_.js";function j({permission:r,anyOf:e,children:u}){const{user:t,isAuthReady:a}=m();if(!a)return i.jsx(h,{});let s=!0;return e!=null&&e.length?s=e.some(n=>o(t,n)):r&&(s=o(t,r)),s?u:i.jsx(x,{})}export{j as P};

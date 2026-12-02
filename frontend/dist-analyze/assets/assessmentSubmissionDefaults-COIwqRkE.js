@@ -1,0 +1,1 @@
+const r={file_upload:"file",repo_link:"repo_url",text_response:"text_response"},o={file:"file_upload",repo_url:"repo_link",text_response:"text_response",mixed:"file_upload"};function i(e){return r[e]||"file"}function p(e){return e&&o[e]||"file_upload"}export{p as a,i as p};

@@ -1,0 +1,1 @@
+import{j as e}from"./react-vendor-CCvOV8qn.js";import{u as i,N as r}from"./react-router-B_xAidoW.js";function a(){const{id:t}=i();return t?e.jsx(r,{to:`/student/field-training/${t}?tab=overview`,replace:!0}):e.jsx(r,{to:"/student/field-training",replace:!0})}export{a as StudentFieldTrainingProgressRedirect};

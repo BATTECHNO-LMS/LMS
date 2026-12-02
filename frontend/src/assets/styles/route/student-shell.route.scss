@@ -1,0 +1,7 @@
+// Lazy route stylesheet — loaded with student/trainee authenticated shell.
+@use '../pages/student';
+@use '../components/course-content';
+@use '../components/submission-ui';
+@use '../components/task-submission';
+@use '../components/trainee-assessment';
+@use '../pages/field-training';

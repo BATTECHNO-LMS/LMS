@@ -1,0 +1,1 @@
+import{u as r}from"./tanstack-query-DICeth5A.js";import{c as t,a as n}from"./useCohorts-CiQKPsKG.js";function o(e,a={}){return r({queryKey:t.attendanceSummary(e),queryFn:()=>n(e),enabled:!!e,...a})}export{o as u};

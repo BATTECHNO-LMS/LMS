@@ -22,6 +22,7 @@ import {
   Inbox,
   BarChart3,
   LineChart,
+  LayoutTemplate,
 } from 'lucide-react';
 import { ROLES, canonicalizeRoleCode, isLegacyDeprecatedRole } from './roles.js';
 
@@ -106,6 +107,7 @@ export const ADMIN_NAV_GROUPS = [
       entry('/admin/content-hub/tours', 'admin.items.contentHubTours', Map, [S, Ad]),
       entry('/admin/content-hub/popups', 'admin.items.contentHubPopups', MessageSquare, [S, Ad]),
       entry('/admin/content-hub/announcements', 'admin.items.contentHubAnnouncements', Megaphone, [S, Ad]),
+      entry('/admin/content-hub/homepage', 'admin.items.contentHubHomepage', LayoutTemplate, [S, Ad]),
       entry('/admin/content-hub/notifications', 'admin.items.contentHubNotifications', Bell, [S, Ad], {
         end: true,
       }),

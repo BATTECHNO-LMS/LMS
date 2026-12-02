@@ -1,0 +1,1 @@
+import{u as r}from"./tanstack-query-DICeth5A.js";import{a as t,f as a}from"./useAssessments-CcuWbSap.js";function o(e,s={}){return r({queryKey:t.detail(e),queryFn:()=>a(e),enabled:!!e,...s})}export{o as u};

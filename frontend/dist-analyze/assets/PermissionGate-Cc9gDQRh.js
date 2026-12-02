@@ -1,0 +1,1 @@
+import"./react-vendor-CCvOV8qn.js";import{a as n,I as i}from"./index-4SlQMdG_.js";function P({permission:r,anyOf:e,children:l,fallback:u=null}){const{user:t}=n(),s=t==null?void 0:t.role;let o=!0;return e!=null&&e.length?o=e.some(m=>i(s,m)):r&&(o=i(s,r)),o?l:u}export{P};

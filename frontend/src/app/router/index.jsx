@@ -106,6 +106,7 @@ export function AppRouter() {
             <Route path="content-hub/tours" element={<Pages.ToursPage />} />
             <Route path="content-hub/popups" element={<Pages.PopupsPage />} />
             <Route path="content-hub/announcements" element={<Pages.AnnouncementsPage />} />
+            <Route path="content-hub/homepage" element={<Pages.HomepageManagementPage />} />
             <Route path="content-hub/notifications" element={<Pages.NotificationRulesPage />} />
             <Route path="content-hub/notifications/send" element={<Pages.NotificationSendPage />} />
             <Route path="content-hub/notifications/deliveries" element={<Pages.NotificationDeliveriesPage />} />

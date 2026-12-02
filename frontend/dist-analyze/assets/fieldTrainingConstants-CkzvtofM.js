@@ -1,0 +1,1 @@
+const e=[{value:"onsite",labelKey:"modes.onsite"},{value:"remote",labelKey:"modes.remote"},{value:"hybrid",labelKey:"modes.hybrid"}],a=[{value:"draft",labelKey:"status.draft"},{value:"published",labelKey:"status.published"},{value:"in_progress",labelKey:"status.in_progress"},{value:"archived",labelKey:"status.archived"}];export{a as O,e as T};

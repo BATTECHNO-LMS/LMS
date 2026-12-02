@@ -1,0 +1,1 @@
+import{u as r}from"./tanstack-query-DICeth5A.js";import{c as i,f as s}from"./certificatesQueryKeys-Ug26fAAm.js";function c(e={},t={}){return r({queryKey:i.list(e),queryFn:()=>s(e),...t})}export{c as u};

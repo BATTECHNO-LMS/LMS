@@ -1,0 +1,1 @@
+import{j as t}from"./react-vendor-CCvOV8qn.js";import{l as a}from"./index-4SlQMdG_.js";function n({children:r,className:i}){return t.jsx("div",{className:a("admin-filter-bar",i),children:r})}export{n as A};

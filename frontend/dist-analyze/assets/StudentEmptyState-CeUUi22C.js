@@ -1,0 +1,1 @@
+import{j as a}from"./react-vendor-CCvOV8qn.js";import{E as o}from"./EmptyState-DTa1j41A.js";import{l as r}from"./index-4SlQMdG_.js";function n({className:t,...m}){return a.jsx(o,{className:r("empty-state--compact",t),...m})}export{n as S};

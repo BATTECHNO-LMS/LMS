@@ -1,0 +1,1 @@
+import{j as i}from"./react-vendor-CCvOV8qn.js";import{l as n}from"./index-4SlQMdG_.js";function m({children:r,className:a}){return i.jsx("div",{className:n("admin-action-bar",a),children:r})}export{m as A};

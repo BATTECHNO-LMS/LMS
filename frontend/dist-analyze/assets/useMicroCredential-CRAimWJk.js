@@ -1,0 +1,1 @@
+import{u as o}from"./tanstack-query-DICeth5A.js";import{m as a,f as t}from"./useMicroCredentials-BClfZAim.js";function i(e,r={}){return o({queryKey:a.detail(e),queryFn:()=>t(e),enabled:!!e,...r})}export{i as u};

@@ -1,0 +1,1 @@
+import{R as t,v as a}from"./index-4SlQMdG_.js";function i(o){const n=Array.isArray(o==null?void 0:o.roles)&&o.roles.length?o.roles:o!=null&&o.role?[o.role]:[];return a(n.map(String))}function r(o){return i(o).some(n=>[t.SUPER_ADMIN,t.ADMIN].includes(n))}export{r as c};

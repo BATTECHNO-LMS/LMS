@@ -1,0 +1,1 @@
+import{u as o}from"./tanstack-query-DICeth5A.js";import{s as r,f as n}from"./useSessions-DaTNc_gu.js";function t(e,s={}){return o({queryKey:r.detail(e),queryFn:()=>n(e),enabled:!!e,...s})}export{t as u};

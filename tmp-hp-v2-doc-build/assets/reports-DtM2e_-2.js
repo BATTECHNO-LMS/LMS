@@ -1,0 +1,1 @@
+const t="التقارير",s="تقارير تشغيلية مولدة من بيانات فعلية.",e={universities:"الجامعات",cohorts:"الدفعات",attendance:"الحضور",assessments:"التقييمات",recognition:"الاعتراف",certificates:"الشهادات"},o={exportCsv:"تصدير CSV",exportJson:"تصدير JSON"},n={title:t,description:s,types:e,actions:o};export{o as actions,n as default,s as description,t as title,e as types};

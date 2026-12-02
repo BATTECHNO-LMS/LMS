@@ -1,0 +1,1 @@
+import{j as a}from"./react-vendor-CCvOV8qn.js";import{A as t}from"./AdminPageHeader-D9EJUeyO.js";import{k as s}from"./index-BI9M04cd.js";function d({className:e,...r}){return a.jsx(t,{className:s("student-page-header",e),...r})}export{d as S};

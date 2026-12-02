@@ -1,0 +1,1 @@
+function a(s){const t={};if(!(s!=null&&s.issues))return t;for(const e of s.issues){const o=e.path.join(".")||"_root";t[o]||(t[o]=e.message)}return t}function n(s,t){const e=s.safeParse(t);return e.success?{ok:!0,data:e.data,errors:{}}:{ok:!1,data:null,errors:a(e.error)}}export{n as s};
