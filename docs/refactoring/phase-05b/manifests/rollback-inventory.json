@@ -1,0 +1,13 @@
+{
+  "phase": "5b",
+  "head": "30e78ee99ed37fb4f02e074da44d20e99be0ba53",
+  "services": {
+    "fieldTrainingEvaluation.service.js": {"beforeLoc": 3354, "afterLoc": 2218},
+    "trainingPrograms.service.js": {"beforeLoc": 2316, "afterLoc": 1700},
+    "fieldTraining.service.js": {"beforeLoc": 1994, "afterLoc": 928},
+    "fieldTraining.workflowService.js": {"beforeLoc": 2058, "afterLoc": 2008},
+    "users.service.js": {"beforeLoc": 1316, "afterLoc": 1316, "deferred": true},
+    "help.service.js": {"beforeLoc": 1680, "afterLoc": 1680, "deferred": true}
+  },
+  "rollback": "docs/refactoring/phase-05b/rollback-snapshot/"
+}

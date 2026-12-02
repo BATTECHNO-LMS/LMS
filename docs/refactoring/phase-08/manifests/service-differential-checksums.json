@@ -1,0 +1,31 @@
+{
+  "eval": {
+    "currentBytes": 90378,
+    "currentSha256": "32b82506671a583536ace263e4b796edce9ea0b2a01c4dd542a3ea781eea7b5b",
+    "snapshotExists": true,
+    "snapshotBytes": 136001,
+    "snapshotSha256": "27801ddf9d0bb7f8cc02bafb93d948589fa9b82db2e68c0541ba1a4379ff8af8",
+    "identical": false
+  },
+  "tp": {
+    "currentBytes": 64673,
+    "currentSha256": "81536491c274f30c87e76435bd1780a94e2564744dad922b128dd99737fc3784",
+    "snapshotExists": true,
+    "snapshotBytes": 87426,
+    "snapshotSha256": "435fa3161f6e58fce1eccefdaee0143f8600339a4663cba0cd43581dd83d025f",
+    "identical": false
+  },
+  "ft": {
+    "currentBytes": 35655,
+    "currentSha256": "644f4eda301f84a8480478f7bdc24186957a255fa203c5333499a8fe05a92481",
+    "snapshotExists": true,
+    "snapshotBytes": 79231,
+    "snapshotSha256": "ef92f004858b06496336e6a6f04fde431d0da0e40fdbc8735d482ba4f2723d7f",
+    "identical": false
+  },
+  "workflow": {
+    "currentBytes": 74884,
+    "currentSha256": "ea10536b537e5c41c5b7ef9489c6eb652d9ae519d4ea625f00bcd04718bf02a9",
+    "note": "no phase-05b full-file snapshot; helpers extracted"
+  }
+}

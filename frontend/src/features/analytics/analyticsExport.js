@@ -1,5 +1,10 @@
-import * as XLSX from 'xlsx';
 import { downloadAnalyticsPdf, downloadAnalyticsExcel } from './analytics.service.js';
+
+/** Lazy-load xlsx only when a client-side workbook export is requested. */
+async function loadXlsx() {
+  return import('xlsx');
+}
+
 const KPI_KEYS = [
   'universities',
   'microCredentials',
@@ -51,12 +56,12 @@ function downloadBlob(blob, filename) {
   URL.revokeObjectURL(url);
 }
 
-function sheetFromJson(rows, emptyMessage) {
+function sheetFromJson(XLSX, rows, emptyMessage) {
   if (!rows?.length) return XLSX.utils.aoa_to_sheet([[emptyMessage]]);
   return XLSX.utils.json_to_sheet(rows);
 }
 
-function buildWorkbook(data, filters, t) {
+function buildWorkbook(XLSX, data, filters, t) {
   const wb = XLSX.utils.book_new();
   const kpis = data?.kpis ?? {};
 
@@ -64,7 +69,7 @@ function buildWorkbook(data, filters, t) {
     metric: t(KPI_I18N_PATH[key]),
     value: key === 'attendanceRatePct' ? `${kpis[key] ?? 0}%` : kpis[key] ?? 0,
   }));
-  XLSX.utils.book_append_sheet(wb, sheetFromJson(kpiRows, t('export.emptySheet')), 'KPIs');
+  XLSX.utils.book_append_sheet(wb, sheetFromJson(XLSX, kpiRows, t('export.emptySheet')), 'KPIs');
 
   const uni = (data?.universitiesOverview ?? []).map((u) => ({
     id: u.id,
@@ -73,18 +78,18 @@ function buildWorkbook(data, filters, t) {
     students: u.students,
     recognitionRequests: u.recognitionRequests,
   }));
-  XLSX.utils.book_append_sheet(wb, sheetFromJson(uni, t('export.emptySheet')), 'Universities');
+  XLSX.utils.book_append_sheet(wb, sheetFromJson(XLSX, uni, t('export.emptySheet')), 'Universities');
 
-  XLSX.utils.book_append_sheet(wb, sheetFromJson(data?.enrollmentGrowth ?? [], t('export.emptySheet')), 'Enrollment');
-  XLSX.utils.book_append_sheet(wb, sheetFromJson(data?.cohortStatus ?? [], t('export.emptySheet')), 'CohortStatus');
-  XLSX.utils.book_append_sheet(wb, sheetFromJson(data?.assessmentHealth ?? [], t('export.emptySheet')), 'Assessments');
-  XLSX.utils.book_append_sheet(wb, sheetFromJson(data?.attendanceTrend ?? [], t('export.emptySheet')), 'Attendance');
-  XLSX.utils.book_append_sheet(wb, sheetFromJson(data?.evidenceAnalytics ?? [], t('export.emptySheet')), 'Evidence');
-  XLSX.utils.book_append_sheet(wb, sheetFromJson(data?.qaIntegrityBar ?? [], t('export.emptySheet')), 'QA_Integrity');
-  XLSX.utils.book_append_sheet(wb, sheetFromJson(data?.recognitionFunnel ?? [], t('export.emptySheet')), 'Recognition');
-  XLSX.utils.book_append_sheet(wb, sheetFromJson(data?.certificatesByMonth ?? [], t('export.emptySheet')), 'Cert_Months');
-  XLSX.utils.book_append_sheet(wb, sheetFromJson(data?.certificatesByUniversity ?? [], t('export.emptySheet')), 'Cert_Uni');
-  XLSX.utils.book_append_sheet(wb, sheetFromJson(data?.certificatesByCredential ?? [], t('export.emptySheet')), 'Cert_MC');
+  XLSX.utils.book_append_sheet(wb, sheetFromJson(XLSX, data?.enrollmentGrowth ?? [], t('export.emptySheet')), 'Enrollment');
+  XLSX.utils.book_append_sheet(wb, sheetFromJson(XLSX, data?.cohortStatus ?? [], t('export.emptySheet')), 'CohortStatus');
+  XLSX.utils.book_append_sheet(wb, sheetFromJson(XLSX, data?.assessmentHealth ?? [], t('export.emptySheet')), 'Assessments');
+  XLSX.utils.book_append_sheet(wb, sheetFromJson(XLSX, data?.attendanceTrend ?? [], t('export.emptySheet')), 'Attendance');
+  XLSX.utils.book_append_sheet(wb, sheetFromJson(XLSX, data?.evidenceAnalytics ?? [], t('export.emptySheet')), 'Evidence');
+  XLSX.utils.book_append_sheet(wb, sheetFromJson(XLSX, data?.qaIntegrityBar ?? [], t('export.emptySheet')), 'QA_Integrity');
+  XLSX.utils.book_append_sheet(wb, sheetFromJson(XLSX, data?.recognitionFunnel ?? [], t('export.emptySheet')), 'Recognition');
+  XLSX.utils.book_append_sheet(wb, sheetFromJson(XLSX, data?.certificatesByMonth ?? [], t('export.emptySheet')), 'Cert_Months');
+  XLSX.utils.book_append_sheet(wb, sheetFromJson(XLSX, data?.certificatesByUniversity ?? [], t('export.emptySheet')), 'Cert_Uni');
+  XLSX.utils.book_append_sheet(wb, sheetFromJson(XLSX, data?.certificatesByCredential ?? [], t('export.emptySheet')), 'Cert_MC');
 
   const filterRows = [
     { field: t('filters.university'), value: filters.universityId || t('filters.all') },
@@ -100,7 +105,7 @@ function buildWorkbook(data, filters, t) {
   return wb;
 }
 
-function appendPowerBiReadmeSheet(wb, filters, t) {
+function appendPowerBiReadmeSheet(XLSX, wb, filters, t) {
   const base = resolveApiBase();
   const apiPath = `${base}/api/${import.meta.env.VITE_API_VERSION || 'v1'}/analytics/overview`;
   const qs = new URLSearchParams();
@@ -137,9 +142,10 @@ export async function exportAnalyticsExcel({ filters }) {
  * Same tables as Excel + PowerBI sheet with import / API hints.
  * @param {{ data: object; filters: object; t: (k: string, o?: object) => string }} params
  */
-export function exportAnalyticsPowerBi({ data, filters, t }) {
-  const wb = buildWorkbook(data, filters, t);
-  appendPowerBiReadmeSheet(wb, filters, t);
+export async function exportAnalyticsPowerBi({ data, filters, t }) {
+  const XLSX = await loadXlsx();
+  const wb = buildWorkbook(XLSX, data, filters, t);
+  appendPowerBiReadmeSheet(XLSX, wb, filters, t);
   const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
   const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
   downloadBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `lms-analytics-powerbi-${stamp}.xlsx`);

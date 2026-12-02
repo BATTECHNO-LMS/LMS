@@ -83,6 +83,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: 24),
                         AppTextField(
+                          key: const Key('login_email'),
                           controller: _email,
                           label: l10n.email,
                           keyboardType: TextInputType.emailAddress,
@@ -92,6 +93,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: 12),
                         PasswordField(
+                          key: const Key('login_password'),
                           controller: _password,
                           label: l10n.password,
                           validator: (v) =>
@@ -119,6 +121,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ),
                           ),
                         PrimaryButton(
+                          key: const Key('login_submit'),
                           label: l10n.login,
                           isLoading: auth.isLoading,
                           onPressed: _submit,

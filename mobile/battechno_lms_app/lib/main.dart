@@ -8,6 +8,9 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   // Avoid blocking the first frame / splash on network font downloads
   // (common hang on emulators and restricted networks).
-  GoogleFonts.config.allowRuntimeFetching = false;
+  // Integration tests may enable runtime fetching via --dart-define=INTEGRATION_TEST=true
+  // when fonts are not bundled as assets.
+  const integrationTest = bool.fromEnvironment('INTEGRATION_TEST');
+  GoogleFonts.config.allowRuntimeFetching = integrationTest;
   runApp(const ProviderScope(child: BattechnoLmsApp()));
 }

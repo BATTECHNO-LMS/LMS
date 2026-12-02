@@ -1,0 +1,23 @@
+{
+  "phase": 6,
+  "head": "30e78ee99ed37fb4f02e074da44d20e99be0ba53",
+  "branch": "main",
+  "files": [
+    "frontend/src/lib/queryClient.js",
+    "frontend/src/lib/queryDefaults.js",
+    "frontend/src/lib/queryKeys.js",
+    "frontend/src/lib/sseManager.js",
+    "frontend/src/services/apiClient.js",
+    "frontend/src/components/navigation/NotificationBell.jsx",
+    "frontend/src/components/contentCms/AnnouncementsHost.jsx",
+    "frontend/src/components/contentCms/ManagedPopupsHost.jsx",
+    "frontend/src/components/help/FieldTrainingTourHost.jsx",
+    "frontend/src/features/analytics/useCommandCenter.js",
+    "frontend/src/features/notifications/hooks/*",
+    "frontend/src/features/student/hooks/useStudentDashboardSummary.js",
+    "frontend/package.json",
+    "frontend/tests/network/*",
+    "backend/scripts/phase6-isolated-concurrency.js"
+  ],
+  "rollback": "Restore copies from docs/refactoring/phase-06/rollback-snapshot/ for snapshotted files; delete NEW queryKeys.js, sseManager.js, tests/network/*, phase6 script."
+}

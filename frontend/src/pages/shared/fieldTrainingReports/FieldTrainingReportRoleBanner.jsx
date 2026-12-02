@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { resolveReportRoleContext } from './reportCapabilities.js';
+import '../../../features/fieldTraining/styles/ensureFieldTrainingStyles.js';
 
 export function FieldTrainingReportRoleBanner({ user, mode, capabilities }) {
   const { t } = useTranslation('fieldTrainingReports');

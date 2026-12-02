@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, RotateCcw, Video } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '../../features/fieldTraining/styles/ensureFieldTrainingStyles.js';
 import { PagePermissionGate } from '../../components/permissions/PagePermissionGate.jsx';
 import { UI_PERMISSION } from '../../constants/permissions.js';
 import { StatusBadge } from '../../components/admin/StatusBadge.jsx';

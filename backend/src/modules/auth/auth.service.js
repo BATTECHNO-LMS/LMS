@@ -27,7 +27,11 @@ const {
   messageForCode,
   maskEmail,
 } = require('../../utils/authErrorCatalog');
-const { evaluatePortalAccess, throwIfPortalMismatch } = require('./portalAccess');
+const {
+  evaluatePortalAccess,
+  throwIfPortalMismatch,
+  inferUnambiguousPortalType,
+} = require('./portalAccess');
 
 function isGlobalFromRoleRecords(roleRecords) {
   const code = (env.SUPER_ADMIN_ROLE_CODE || 'super_admin').toLowerCase();
@@ -632,7 +636,8 @@ async function loginWithCredentials(validated, attempt) {
   }
 
   assertAccountUsable(user);
-  const loginContext = await resolveLoginContext(user, validated.portalType);
+  const portalType = await resolvePortalTypeForLogin(user, validated.portalType);
+  const loginContext = await resolveLoginContext(user, portalType);
 
   // A correct password is not a full login for MFA accounts: no session, no JWT until the
   // second factor (or mandatory enrollment) completes on a short-lived single-use challenge.
@@ -649,7 +654,7 @@ async function loginWithCredentials(validated, attempt) {
     const challenge = await mfaService.createChallenge({
       userId: user.id,
       purpose,
-      portalType: validated.portalType || null,
+      portalType: portalType || null,
       ipAddress: validated.ipAddress || null,
       userAgent: validated.userAgent || null,
     });
@@ -668,7 +673,7 @@ async function loginWithCredentials(validated, attempt) {
   return finalizeLogin({
     user,
     loginContext,
-    portalType: validated.portalType || null,
+    portalType: portalType || null,
     ipAddress: validated.ipAddress || null,
     userAgent: validated.userAgent || null,
     loginMethod: 'PASSWORD',
@@ -717,6 +722,44 @@ function assertAccountUsable(user) {
       AUTH_ERROR_CODES.ACCOUNT_INACTIVE
     );
   }
+}
+
+/**
+ * Prefer explicit portalType. For legacy clients that omit it, infer only when
+ * the authenticated account has exactly one eligible portal.
+ */
+async function resolvePortalTypeForLogin(user, explicitPortalType) {
+  if (explicitPortalType === 'UNIVERSITY' || explicitPortalType === 'INSTITUTION') {
+    return explicitPortalType;
+  }
+
+  const { roleRecords } = await authRepository.loadRolesAndPermissions(user.id);
+  const isGlobal = isGlobalFromRoleRecords(roleRecords);
+  const { prisma } = require('../../config/db');
+  const assignmentRows = await prisma.user_organization_assignments.findMany({
+    where: { user_id: user.id, is_active: true },
+    include: {
+      organizations: { select: { id: true, type: true, status: true } },
+    },
+  });
+
+  const inferred = inferUnambiguousPortalType({
+    assignments: assignmentRows,
+    primaryUniversityId: user.primary_university_id,
+    isGlobal,
+  });
+  if (inferred.portalType) return inferred.portalType;
+
+  throw new ApiError(
+    401,
+    messageForCode(AUTH_ERROR_CODES.PORTAL_REQUIRED),
+    {
+      code: AUTH_ERROR_CODES.PORTAL_REQUIRED,
+      reason: inferred.reason,
+      availablePortals: inferred.availablePortals,
+    },
+    AUTH_ERROR_CODES.PORTAL_REQUIRED
+  );
 }
 
 /** Roles, assignments and portal access for this login (re-evaluated again when MFA completes). */

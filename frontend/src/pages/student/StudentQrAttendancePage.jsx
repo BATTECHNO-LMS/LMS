@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import '../../features/fieldTraining/styles/ensureFieldTrainingStyles.js';
 import { confirmQrAttendance } from '../../features/fieldTraining/fieldTraining.service.js';
 import { getApiErrorMessage } from '../../services/apiHelpers.js';
 import { useAuth } from '../../features/auth/index.js';

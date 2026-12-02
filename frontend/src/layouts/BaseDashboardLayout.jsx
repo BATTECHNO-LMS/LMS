@@ -9,6 +9,7 @@ import { FieldTrainingTourHost } from '../components/help/FieldTrainingTourHost.
 import { useAuth } from '../features/auth/index.js';
 import { getPageTitleForPath, getDashboardNavGroups } from '../constants/navigation.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
+import { I18N_DASHBOARD_NAMESPACES, ensureI18nNamespaces } from '../i18n/index.js';
 
 /**
  * Single dashboard shell for admin, instructor, student, and reviewer.
@@ -21,6 +22,19 @@ export function BaseDashboardLayout({ brand }) {
   const location = useLocation();
   const isMobileShell = useMediaQuery('(max-width: 1024px)');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [i18nReady, setI18nReady] = useState(() =>
+    I18N_DASHBOARD_NAMESPACES.every((ns) => i18n.hasResourceBundle(i18n.language, ns))
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    ensureI18nNamespaces(I18N_DASHBOARD_NAMESPACES, i18n.language).then(() => {
+      if (!cancelled) setI18nReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [i18n.language]);
 
   const resolvedBrand = brand ?? tCommon('brand');
 
@@ -70,6 +84,14 @@ export function BaseDashboardLayout({ brand }) {
   }, [pageTitle, resolvedBrand, tCommon, i18n.language]);
 
   const drawerOpen = isMobileShell && sidebarOpen;
+
+  if (!i18nReady) {
+    return (
+      <div className="layout layout--dashboard" aria-busy="true">
+        <div className="layout-dashboard__main" />
+      </div>
+    );
+  }
 
   return (
     <div

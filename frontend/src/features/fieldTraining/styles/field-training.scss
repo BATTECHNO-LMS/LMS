@@ -1,0 +1,9 @@
+/**
+ * Field Training feature stylesheet entry.
+ * Loaded only from FT routes / student layout (attendance popup), not via app.scss.
+ */
+@use '../../../assets/styles/pages/field-training';
+@use '../../../assets/styles/components/training-evaluation';
+@use '../../../assets/styles/components/training-reports';
+/* FT manage assessments tab uses the shared assessment builder look. */
+@use '../../../assets/styles/pages/assessment-builder';

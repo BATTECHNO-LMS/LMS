@@ -1,0 +1,110 @@
+{
+  "measuredAt": "2026-11-29T21:35:19.768Z",
+  "issue": "P8A-NET-001",
+  "route": "/student/dashboard",
+  "observationWindows": {
+    "routeReadyMs": 17484,
+    "initialRequestCount": 11,
+    "first30sRequestCount": 11
+  },
+  "inventory": {
+    "initial": [
+      {
+        "path": "/api/auth/me",
+        "count": 2,
+        "class": "auth_bootstrap"
+      },
+      {
+        "path": "/api/v1/onboarding/active",
+        "count": 2,
+        "class": "background_or_chrome"
+      },
+      {
+        "path": "/api/v1/auth/session/activity",
+        "count": 1,
+        "class": "auth_bootstrap"
+      },
+      {
+        "path": "/api/v1/student/field-training/attendance-window/active",
+        "count": 1,
+        "class": "required_dependent"
+      },
+      {
+        "path": "/api/v1/notifications/unread-count",
+        "count": 1,
+        "class": "background_or_chrome"
+      },
+      {
+        "path": "/api/v1/announcements/active",
+        "count": 1,
+        "class": "background_or_chrome"
+      },
+      {
+        "path": "/api/v1/popups/active",
+        "count": 1,
+        "class": "background_or_chrome"
+      },
+      {
+        "path": "/api/v1/student/dashboard-summary",
+        "count": 1,
+        "class": "required_initial"
+      },
+      {
+        "path": "/api/v1/student/onboarding/field-training",
+        "count": 1,
+        "class": "background_or_chrome"
+      }
+    ],
+    "first30s": [
+      {
+        "path": "/api/auth/me",
+        "count": 2,
+        "class": "auth_bootstrap"
+      },
+      {
+        "path": "/api/v1/onboarding/active",
+        "count": 2,
+        "class": "background_or_chrome"
+      },
+      {
+        "path": "/api/v1/auth/session/activity",
+        "count": 1,
+        "class": "auth_bootstrap"
+      },
+      {
+        "path": "/api/v1/student/field-training/attendance-window/active",
+        "count": 1,
+        "class": "required_dependent"
+      },
+      {
+        "path": "/api/v1/notifications/unread-count",
+        "count": 1,
+        "class": "background_or_chrome"
+      },
+      {
+        "path": "/api/v1/announcements/active",
+        "count": 1,
+        "class": "background_or_chrome"
+      },
+      {
+        "path": "/api/v1/popups/active",
+        "count": 1,
+        "class": "background_or_chrome"
+      },
+      {
+        "path": "/api/v1/student/dashboard-summary",
+        "count": 1,
+        "class": "required_initial"
+      },
+      {
+        "path": "/api/v1/student/onboarding/field-training",
+        "count": 1,
+        "class": "background_or_chrome"
+      }
+    ]
+  },
+  "medianHistorical": 29,
+  "clsLabApiCount": 27,
+  "pass": true,
+  "duplicateFlags": []
+}

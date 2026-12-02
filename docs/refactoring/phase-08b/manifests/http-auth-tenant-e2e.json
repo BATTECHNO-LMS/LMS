@@ -1,0 +1,57 @@
+{
+  "measuredAt": "2026-11-29T18:37:51.245Z",
+  "passed": 9,
+  "failed": 0,
+  "results": [
+    {
+      "name": "health",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "name": "health_ready",
+      "ok": true,
+      "status": 200,
+      "note": "ready may check DB"
+    },
+    {
+      "name": "login_invalid_password",
+      "ok": true,
+      "status": 401
+    },
+    {
+      "name": "login_student_a",
+      "ok": true,
+      "status": 200,
+      "hasToken": true
+    },
+    {
+      "name": "login_admin_b_mfa_gate",
+      "ok": "MFA_ENROLLMENT_REQUIRED",
+      "status": 200,
+      "hasToken": false,
+      "mfaStatus": "MFA_ENROLLMENT_REQUIRED"
+    },
+    {
+      "name": "login_restricted_denied_or_flagged",
+      "ok": true,
+      "status": 403
+    },
+    {
+      "name": "auth_me_student_a",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "name": "student_denied_admin_opportunity",
+      "ok": true,
+      "status": 403
+    },
+    {
+      "name": "logout_student_a",
+      "ok": true,
+      "status": 200
+    }
+  ],
+  "capturedEmails": 0
+}

@@ -1,0 +1,463 @@
+{
+  "node": "v24.16.0",
+  "platform": "win32",
+  "isolated": true,
+  "databaseUrlSafe": {
+    "ok": true
+  },
+  "databaseHost": "127.0.0.1:1 (synthetic never-connect)",
+  "measurements": [
+    {
+      "label": "require_env",
+      "ms": 8.5707,
+      "memBefore": {
+        "rssMb": 47.22,
+        "heapUsedMb": 4.55,
+        "heapTotalMb": 6.45
+      },
+      "memAfter": {
+        "rssMb": 47.89,
+        "heapUsedMb": 5.06,
+        "heapTotalMb": 6.45
+      },
+      "result": {
+        "env": {
+          "NODE_ENV": "test",
+          "PORT": 4000,
+          "API_VERSION": "v1",
+          "DATABASE_URL": "postgresql://isolated_test:isolated_test@127.0.0.1:1/eprojecto_isolated_never_connect",
+          "PRISMA_CONNECTION_LIMIT": 10,
+          "PRISMA_POOL_TIMEOUT": 20,
+          "JWT_SECRET": "isolated-test-jwt-secret-do-not-use-in-prod-0123456789abcdef",
+          "JWT_EXPIRES_IN": "7d",
+          "JWT_ISSUER": "",
+          "JWT_AUDIENCE": "",
+          "JWT_SECRET_MIN_LENGTH": 32,
+          "UPLOAD_DIR": "C:\\Users\\bahaa\\AppData\\Local\\Temp\\eprojecto-isolated-uploads",
+          "PUBLIC_BASE_URL": "",
+          "STORAGE_BACKEND": "local",
+          "S3_PUBLIC_BASE_URL": "",
+          "R2_ACCOUNT_ID": "",
+          "R2_ACCESS_KEY_ID": "",
+          "R2_SECRET_ACCESS_KEY": "",
+          "R2_BUCKET_NAME": "lms-uploads",
+          "R2_ENDPOINT": "",
+          "R2_REGION": "auto",
+          "R2_PUBLIC_BASE_URL": "",
+          "CORS_ORIGINS": [],
+          "YOUTUBE_API_KEY": "",
+          "YOUTUBE_PLAYLIST_MAX_ITEMS": 400,
+          "YOUTUBE_API_TIMEOUT_MS": 15000,
+          "RECORDED_LECTURE_COMPLETION_PERCENT": 90,
+          "TRUST_PROXY": false,
+          "TRUST_PROXY_CONFIG": {
+            "subnets": [
+              "loopback"
+            ],
+            "hops": 1
+          },
+          "TRUST_UPSTREAM_REQUEST_ID": false,
+          "API_RATE_LIMIT_ENABLED": true,
+          "AUTH_IDLE_TIMEOUT_MINUTES": 30,
+          "AUTH_IDLE_WARNING_MINUTES": 5,
+          "AUTH_SESSION_ABSOLUTE_TIMEOUT_HOURS": 12,
+          "AUTH_SESSION_CACHE_TTL_MS": 10000,
+          "AUTH_SESSION_ACTIVITY_WRITE_THROTTLE_SECONDS": 30,
+          "AUTH_SESSION_PRESENCE_WRITE_THROTTLE_SECONDS": 60,
+          "AUTH_SESSION_SWEEP_INTERVAL_MS": 300000,
+          "MFA_ENABLED": true,
+          "MFA_ENCRYPTION_KEY": "",
+          "MFA_REQUIRED_ROLE_CODES": [
+            "super_admin",
+            "admin"
+          ],
+          "MFA_CHALLENGE_TTL_MINUTES": 5,
+          "MFA_MAX_ATTEMPTS": 5,
+          "MFA_USER_LOCK_THRESHOLD": 10,
+          "MFA_USER_LOCK_MINUTES": 15,
+          "MFA_STEP_UP_MAX_AGE_MINUTES": 10,
+          "MFA_RECOVERY_CODE_COUNT": 10,
+          "MFA_ISSUER": "eprojecto",
+          "AUDIT_NAVIGATION_DEDUPE_MINUTES": 30,
+          "RATE_LIMIT_WINDOW_MS": 900000,
+          "RATE_LIMIT_MAX": 1200,
+          "AUTH_RATE_LIMIT_MAX": 40,
+          "OTP_RATE_LIMIT_MAX": 30,
+          "LOGIN_FAILURE_FREE_ATTEMPTS": 5,
+          "LOGIN_FAILURE_BASE_COOLDOWN_SECONDS": 30,
+          "LOGIN_FAILURE_MAX_COOLDOWN_SECONDS": 900,
+          "LOGIN_FAILURE_IP_FREE_ATTEMPTS": 30,
+          "LOGIN_FAILURE_ACCOUNT_ALERT_THRESHOLD": 20,
+          "ATTENDANCE_POLL_RATE_LIMIT_MAX": 240,
+          "RECORDED_LECTURE_HEARTBEAT_RATE_LIMIT_MAX": 90,
+          "RECORDED_LECTURE_HEARTBEAT_RATE_LIMIT_WINDOW_MS": 60000,
+          "STUDENT_ROLE_CODE": "student",
+          "SUPER_ADMIN_ROLE_CODE": "super_admin",
+          "ADMIN_READ_ROLE_CODES": [
+            "super_admin",
+            "admin"
+          ],
+          "USER_WRITE_ROLE_CODES": [
+            "super_admin"
+          ],
+          "USER_ACTIVATE_ROLE_CODES": [
+            "super_admin",
+            "admin"
+          ],
+          "UNIVERSITY_WRITE_ROLE_CODES": [
+            "super_admin"
+          ],
+          "CURRICULUM_READ_ROLE_CODES": [
+            "super_admin",
+            "admin",
+            "instructor"
+          ],
+          "CURRICULUM_WRITE_ROLE_CODES": [
+            "super_admin",
+            "admin"
+          ],
+          "DELIVERY_READ_ROLE_CODES": [
+            "super_admin",
+            "admin",
+            "instructor"
+          ],
+          "DELIVERY_WRITE_ROLE_CODES": [
+            "super_admin",
+            "admin",
+            "instructor"
+          ],
+          "ACADEMIC_READ_ROLE_CODES": [
+            "super_admin",
+            "admin",
+            "instructor",
+            "student"
+          ],
+          "ACADEMIC_WRITE_ROLE_CODES": [
+            "super_admin",
+            "admin",
+            "instructor"
+          ],
+          "EVIDENCE_READ_ROLE_CODES": [
+            "super_admin",
+            "admin",
+            "instructor",
+            "reviewer"
+          ],
+          "EVIDENCE_WRITE_ROLE_CODES": [
+            "super_admin",
+            "admin",
+            "instructor"
+          ],
+          "QA_OVERSIGHT_ROLE_CODES": [
+            "super_admin",
+            "admin"
+          ],
+          "RISK_INTEGRITY_ROLE_CODES": [
+            "super_admin",
+            "admin",
+            "instructor"
+          ],
+          "RECOGNITION_READ_ROLE_CODES": [
+            "super_admin",
+            "admin",
+            "reviewer"
+          ],
+          "RECOGNITION_WRITE_ROLE_CODES": [
+            "super_admin",
+            "admin"
+          ],
+          "CERTIFICATE_WRITE_ROLE_CODES": [
+            "super_admin",
+            "admin"
+          ],
+          "CERTIFICATE_READ_ROLE_CODES": [
+            "super_admin",
+            "admin",
+            "instructor",
+            "student",
+            "reviewer"
+          ],
+          "AUDIT_LOG_READ_ROLE_CODES": [
+            "super_admin",
+            "admin"
+          ],
+          "REPORT_READ_ROLE_CODES": [
+            "super_admin",
+            "admin",
+            "reviewer"
+          ],
+          "ENROLLMENT_DECISION_ROLE_CODES": [
+            "super_admin",
+            "admin"
+          ],
+          "FIELD_TRAINING_ADMIN_ROLE_CODES": [
+            "super_admin",
+            "admin"
+          ],
+          "FIELD_TRAINING_INSTRUCTOR_ROLE_CODES": [
+            "instructor"
+          ],
+          "FIELD_TRAINING_MANAGE_ROLE_CODES": [
+            "super_admin",
+            "admin"
+          ],
+          "FIELD_TRAINING_EXTERNAL_SUPERVISOR_ROLE_CODES": [
+            "external_supervisor"
+          ],
+          "ATTENDANCE_QR_ROTATION_SECONDS": 45,
+          "ATTENDANCE_QR_WINDOW_SECONDS": 600,
+          "AI_PROVIDER": "",
+          "OPENAI_API_KEY": "",
+          "GEMINI_API_KEY": "",
+          "AI_MODEL": "",
+          "AI_RATE_LIMIT_MAX": 20,
+          "AI_RATE_LIMIT_WINDOW_MS": 900000,
+          "FILE_UPLOAD_RATE_LIMIT_MAX": 30,
+          "FILE_UPLOAD_RATE_LIMIT_WINDOW_MS": 900000,
+          "FIELD_TRAINING_AI_RATE_LIMIT_MAX": 10,
+          "FIELD_TRAINING_AI_RATE_LIMIT_WINDOW_MS": 900000,
+          "RESEND_API_KEY": "",
+          "RESEND_FROM_EMAIL": "no-reply@lms.battechno.com",
+          "EMAIL_OTP_EXPIRY_MINUTES": 10,
+          "EMAIL_OTP_RESEND_COOLDOWN_SECONDS": 60,
+          "EMAIL_OTP_MAX_ATTEMPTS": 5,
+          "PASSWORD_RESET_OTP_EXPIRY_MINUTES": 10,
+          "PASSWORD_RESET_OTP_RESEND_COOLDOWN_SECONDS": 60,
+          "PASSWORD_RESET_OTP_MAX_ATTEMPTS": 5,
+          "PASSWORD_RESET_TOKEN_EXPIRY_MINUTES": 10,
+          "PERF_LOGGING": false,
+          "AUTH_CONTEXT_CACHE_TTL_MS": 15000,
+          "AUTH_CONTEXT_CACHE_MAX": 2000
+        }
+      }
+    },
+    {
+      "label": "require_scoring",
+      "ms": 4.1849,
+      "memBefore": {
+        "rssMb": 47.89,
+        "heapUsedMb": 5.06,
+        "heapTotalMb": 6.45
+      },
+      "memAfter": {
+        "rssMb": 48.24,
+        "heapUsedMb": 5.35,
+        "heapTotalMb": 6.45
+      },
+      "result": {}
+    },
+    {
+      "label": "require_policy",
+      "ms": 1630.2493,
+      "memBefore": {
+        "rssMb": 48.24,
+        "heapUsedMb": 5.35,
+        "heapTotalMb": 6.45
+      },
+      "memAfter": {
+        "rssMb": 49.28,
+        "heapUsedMb": 5.14,
+        "heapTotalMb": 7.45
+      },
+      "result": {
+        "POLICY_FAMILY": {
+          "MANUAL_APPROVED_OVERRIDE": "MANUAL_APPROVED_OVERRIDE",
+          "HISTORICAL_APPROVED_RESULT": "HISTORICAL_APPROVED_RESULT",
+          "FIXED_COMPONENTS_V1": "FIXED_COMPONENTS_V1",
+          "LEGACY_WEIGHTED_V1": "LEGACY_WEIGHTED_V1"
+        },
+        "RESULT_SOURCE_KIND": {
+          "APPROVED_OVERLAY": "APPROVED_OVERLAY",
+          "LIVE_CALCULATION": "LIVE_CALCULATION"
+        },
+        "INVALID_COMBINATION": {
+          "ELIGIBLE_EXPELLED": "ELIGIBLE_EXPELLED",
+          "ELIGIBLE_FAILED": "ELIGIBLE_FAILED",
+          "ELIGIBLE_BELOW_THRESHOLD": "ELIGIBLE_BELOW_THRESHOLD",
+          "SCORE_OUT_OF_RANGE": "SCORE_OUT_OF_RANGE",
+          "COMPONENT_OVER_MAX": "COMPONENT_OVER_MAX"
+        },
+        "CURRENT_DEFAULT_SCORING_POLICY": {
+          "family": "FIXED_COMPONENTS_V1",
+          "version": 1,
+          "code": "FIXED_COMPONENTS_20_20_40_20_V1",
+          "attendanceMax": 20,
+          "postMax": 20,
+          "tasksMax": 40,
+          "behaviorMax": 20,
+          "total": 100,
+          "qualificationThreshold": 80,
+          "renormalizeMissingComponents": false,
+          "requireAllRequiredTasksSubmitted": false,
+          "preAssessmentInScore": false,
+          "hoursInScore": false
+        },
+        "PRIMARY_TAFILA_OPPORTUNITY_ID": "4d9466cb-127b-42f2-ac08-88e7fcc7c7df",
+        "SECONDARY_TAFILA_OPPORTUNITY_ID": "01666ebc-bfc1-4948-87a5-2add3f641c65"
+      }
+    },
+    {
+      "label": "require_lazy_exceljs_helper",
+      "ms": 0.5511,
+      "memBefore": {
+        "rssMb": 49.28,
+        "heapUsedMb": 5.14,
+        "heapTotalMb": 7.45
+      },
+      "memAfter": {
+        "rssMb": 49.3,
+        "heapUsedMb": 5.15,
+        "heapTotalMb": 7.45
+      },
+      "result": {}
+    },
+    {
+      "label": "exceljs_first_load",
+      "ms": 1934.5699,
+      "memBefore": {
+        "rssMb": 49.3,
+        "heapUsedMb": 5.15,
+        "heapTotalMb": 7.45
+      },
+      "memAfter": {
+        "rssMb": 65.97,
+        "heapUsedMb": 14.27,
+        "heapTotalMb": 30.41
+      },
+      "result": {
+        "stream": {
+          "xlsx": {}
+        },
+        "ValueType": {
+          "Null": 0,
+          "Merge": 1,
+          "Number": 2,
+          "String": 3,
+          "Date": 4,
+          "Hyperlink": 5,
+          "Formula": 6,
+          "SharedString": 7,
+          "RichText": 8,
+          "Boolean": 9,
+          "Error": 10
+        },
+        "FormulaType": {
+          "None": 0,
+          "Master": 1,
+          "Shared": 2
+        },
+        "RelationshipType": {
+          "None": 0,
+          "OfficeDocument": 1,
+          "Worksheet": 2,
+          "CalcChain": 3,
+          "SharedStrings": 4,
+          "Styles": 5,
+          "Theme": 6,
+          "Hyperlink": 7
+        },
+        "DocumentType": {
+          "Xlsx": 1
+        },
+        "ReadingOrder": {
+          "LeftToRight": 1,
+          "RightToLeft": 2
+        },
+        "ErrorValue": {
+          "NotApplicable": "#N/A",
+          "Ref": "#REF!",
+          "Name": "#NAME?",
+          "DivZero": "#DIV/0!",
+          "Null": "#NULL!",
+          "Value": "#VALUE!",
+          "Num": "#NUM!"
+        }
+      }
+    },
+    {
+      "label": "exceljs_cached_reload",
+      "ms": 0.0625,
+      "memBefore": {
+        "rssMb": 65.97,
+        "heapUsedMb": 14.27,
+        "heapTotalMb": 30.41
+      },
+      "memAfter": {
+        "rssMb": 65.97,
+        "heapUsedMb": 14.27,
+        "heapTotalMb": 30.41
+      },
+      "result": {
+        "stream": {
+          "xlsx": {}
+        },
+        "ValueType": {
+          "Null": 0,
+          "Merge": 1,
+          "Number": 2,
+          "String": 3,
+          "Date": 4,
+          "Hyperlink": 5,
+          "Formula": 6,
+          "SharedString": 7,
+          "RichText": 8,
+          "Boolean": 9,
+          "Error": 10
+        },
+        "FormulaType": {
+          "None": 0,
+          "Master": 1,
+          "Shared": 2
+        },
+        "RelationshipType": {
+          "None": 0,
+          "OfficeDocument": 1,
+          "Worksheet": 2,
+          "CalcChain": 3,
+          "SharedStrings": 4,
+          "Styles": 5,
+          "Theme": 6,
+          "Hyperlink": 7
+        },
+        "DocumentType": {
+          "Xlsx": 1
+        },
+        "ReadingOrder": {
+          "LeftToRight": 1,
+          "RightToLeft": 2
+        },
+        "ErrorValue": {
+          "NotApplicable": "#N/A",
+          "Ref": "#REF!",
+          "Name": "#NAME?",
+          "DivZero": "#DIV/0!",
+          "Null": "#NULL!",
+          "Value": "#VALUE!",
+          "Num": "#NUM!"
+        }
+      }
+    },
+    {
+      "label": "require_app_express",
+      "ms": 3505.0229,
+      "memBefore": {
+        "rssMb": 65.97,
+        "heapUsedMb": 14.27,
+        "heapTotalMb": 30.41
+      },
+      "memAfter": {
+        "rssMb": 125.91,
+        "heapUsedMb": 58.75,
+        "heapTotalMb": 106.79
+      }
+    }
+  ],
+  "idleMem": {
+    "rssMb": 125.91,
+    "heapUsedMb": 58.99,
+    "heapTotalMb": 106.79
+  },
+  "loadedModuleCount": 1395,
+  "activeHandlesApprox": 2,
+  "activeRequestsApprox": 0
+}

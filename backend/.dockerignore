@@ -14,5 +14,9 @@ tmp
 *.pem
 *.key
 qa
+qa-artifacts
 tests/fixtures/large
 .nyc_output
+docs
+*.md
+!README.md

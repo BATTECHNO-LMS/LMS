@@ -1,0 +1,6 @@
+{
+  "phase": 7,
+  "head": "30e78ee99ed37fb4f02e074da44d20e99be0ba53",
+  "rollback": "docs/refactoring/phase-07/source-artwork + rollback-snapshot/index.html",
+  "scripts": ["check-asset-budget.mjs", "svgo.config.mjs", "prepare-landing-illustrations.js"]
+}

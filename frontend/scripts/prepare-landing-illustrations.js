@@ -38,11 +38,8 @@ const FILES = [
   ['Webinar-bro.svg', 'hero-instructor-sessions.svg'],
   ['Certification-pana.svg', 'hero-certificate.svg'],
   ['Blog post-bro.svg', 'hero-academic-reports.svg'],
-  ['Certification-pana.svg', 'trust-verification.svg'],
-  ['Webinar-bro.svg', 'portals-illustration.svg'],
-  ['Blog post-bro.svg', 'journey-flow.svg'],
   ['Online learning-amico.svg', 'features-dashboard.svg'],
-  ['Learning-bro.svg', 'cta-academic-illustration.svg'],
+  // Phase 7: portals/journey/trust/cta sections reuse the hero SVGs above (identical recolors).
 ];
 
 function recolorSvg(content) {

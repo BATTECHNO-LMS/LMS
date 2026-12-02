@@ -1,0 +1,8 @@
+{
+  "project": "eprojecto-phase8b",
+  "database": "eprojecto_phase8b_test",
+  "port": 55432,
+  "runId": "1b57a497f5f49f8f",
+  "createdAt": "2026-12-01T07:23:51.016Z",
+  "note": "Synthetic disposable Phase 8B only — never production"
+}

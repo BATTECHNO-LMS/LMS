@@ -1,0 +1,9 @@
+[2026-12-01T09:10:50.085Z] WARN SECURITY_EVENT {
+  requestId: 'd08f4526-e132-4d68-9194-7299b8fed210',
+  eventCode: 'AUTHORIZATION_DENIED',
+  securityCategory: 'AUTHORIZATION',
+  severity: 'WARNING',
+  outcome: 'DENIED',
+  reason: 'FORBIDDEN',
+  route: '/:id/tasks'
+}

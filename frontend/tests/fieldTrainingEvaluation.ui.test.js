@@ -131,9 +131,14 @@ describe('evaluation template tab validation source', () => {
   });
 
   it('hides the native file chooser and keeps generate-missing in the incomplete section', () => {
+    // DOCX upload must go through DocxTemplateDropzone (visually hidden native input).
+    assert.match(tabSource, /DocxTemplateDropzone/);
     assert.match(dropzoneSource, /className="file-dropzone__input"/);
     assert.match(dropzoneSource, /accept="\.docx/);
-    assert.doesNotMatch(tabSource, /<input[^>]*type="file"/);
+    // Excel template upload may use a separate hidden native input — not a visible DOCX chooser.
+    assert.match(tabSource, /accept="\.xlsx/);
+    assert.match(tabSource, /type="file"/);
+    assert.match(tabSource, /\bhidden\b/);
     const incompleteAt = tabSource.indexOf("t('manage.incompleteCard')");
     const generateInIncomplete = tabSource.indexOf("t('manage.generateReady')", incompleteAt);
     const uploadAt = tabSource.indexOf("t('manage.uploadPrimary')");

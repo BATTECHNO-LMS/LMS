@@ -12,6 +12,51 @@ const { AUTH_ERROR_CODES, messageForCode } = require('../../utils/authErrorCatal
  * }} input
  * @param {'UNIVERSITY'|'INSTITUTION'|undefined|null} portalType
  */
+function classifyPortalEligibility(input) {
+  const active = (input.assignments || []).filter(
+    (a) => a?.organizations && String(a.organizations.status || '').toLowerCase() === 'active'
+  );
+  const institutionIds = active
+    .filter((a) => a.organizations.type === 'INSTITUTION')
+    .map((a) => a.organization_id);
+  const universityIds = active
+    .filter((a) => a.organizations.type === 'UNIVERSITY')
+    .map((a) => a.organization_id);
+  const hasUniversity = universityIds.length > 0 || Boolean(input.primaryUniversityId);
+  const hasInstitution = institutionIds.length > 0;
+  return { active, institutionIds, universityIds, hasUniversity, hasInstitution };
+}
+
+/**
+ * Legacy clients may omit portalType. Infer only when exactly one portal is eligible.
+ * Never infers for global/super-admin or multi-portal accounts.
+ * @returns {{ portalType: 'UNIVERSITY'|'INSTITUTION'|null, reason: string, availablePortals: string[] }}
+ */
+function inferUnambiguousPortalType(input) {
+  if (input.isGlobal) {
+    return {
+      portalType: null,
+      reason: 'ambiguous_global',
+      availablePortals: ['UNIVERSITY', 'INSTITUTION'],
+    };
+  }
+  const { hasUniversity, hasInstitution } = classifyPortalEligibility(input);
+  if (hasUniversity && !hasInstitution) {
+    return { portalType: 'UNIVERSITY', reason: 'university_only', availablePortals: ['UNIVERSITY'] };
+  }
+  if (hasInstitution && !hasUniversity) {
+    return { portalType: 'INSTITUTION', reason: 'institution_only', availablePortals: ['INSTITUTION'] };
+  }
+  if (hasUniversity && hasInstitution) {
+    return {
+      portalType: null,
+      reason: 'ambiguous_multi',
+      availablePortals: ['UNIVERSITY', 'INSTITUTION'],
+    };
+  }
+  return { portalType: null, reason: 'none', availablePortals: [] };
+}
+
 function evaluatePortalAccess(input, portalType) {
   if (!portalType) {
     return {
@@ -25,17 +70,8 @@ function evaluatePortalAccess(input, portalType) {
     return { allowed: true, reason: 'super_admin', matchingOrganizationIds: [] };
   }
 
-  const active = (input.assignments || []).filter(
-    (a) => a?.organizations && String(a.organizations.status || '').toLowerCase() === 'active'
-  );
-  const institutionIds = active
-    .filter((a) => a.organizations.type === 'INSTITUTION')
-    .map((a) => a.organization_id);
-  const universityIds = active
-    .filter((a) => a.organizations.type === 'UNIVERSITY')
-    .map((a) => a.organization_id);
-  const hasUniversity = universityIds.length > 0 || Boolean(input.primaryUniversityId);
-  const hasInstitution = institutionIds.length > 0;
+  const { institutionIds, universityIds, hasUniversity, hasInstitution } =
+    classifyPortalEligibility(input);
 
   if (portalType === 'INSTITUTION') {
     if (!hasInstitution) {
@@ -138,6 +174,8 @@ module.exports = {
   evaluatePortalAccess,
   throwIfPortalMismatch,
   applyPortalScope,
+  inferUnambiguousPortalType,
+  classifyPortalEligibility,
   UNIVERSITY_PORTAL_ROLES,
   INSTITUTION_PORTAL_ROLES,
 };

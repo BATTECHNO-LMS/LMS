@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
+import '../../features/fieldTraining/styles/ensureFieldTrainingStyles.js';
 import { AdminPageHeader } from '../../components/admin/AdminPageHeader.jsx';
 import { ContextualHelpButton } from '../../components/help/ContextualHelpButton.jsx';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner.jsx';

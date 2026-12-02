@@ -8,7 +8,7 @@ import { BrandLogo } from '../../../components/common/BrandLogo.jsx';
 import { AuthBackgroundDecor } from '../../../pages/auth/AuthBackgroundDecor.jsx';
 import { AuthVisualPanel } from '../../../pages/auth/AuthVisualPanel.jsx';
 import { AUTH_MOTION_EASE } from '../../../pages/auth/authMotion.js';
-import registerIllustration from '../../../assets/landing/illustrations/journey-flow.svg';
+import registerIllustration from '../../../assets/landing/illustrations/hero-academic-reports.svg';
 import { useDocumentTitle } from '../../../hooks/useDocumentTitle.js';
 
 export function RegisterPage() {

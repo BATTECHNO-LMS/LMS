@@ -6,10 +6,15 @@ qa-artifacts/field-training/screenshots/
 qa-artifacts/field-training/playwright-raw/
 qa-artifacts/**/*.webm
 qa-artifacts/**/*.zip
+qa-artifacts/**/test-results/
+qa-artifacts/**/playwright-report/
 node_modules/
 dist/
 build/
 coverage/
+frontend/dist/
+backend/coverage/
+backend/tmp/
 *.log
 .env
 .env.*
@@ -18,3 +23,15 @@ frontend/.env
 backend/.env
 storage/
 uploads/
+.nyc_output/
+playwright-report/
+test-results/
+
+# Local QA harness runtimes / data (do not publish)
+qa/**/pgdata/
+qa/**/runtime/
+qa/**/*.zip
+
+# Oversized local build artifacts (GitHub 100MB limit)
+*.apk
+*.aab

@@ -58,7 +58,7 @@ export function AnnouncementsHost({
   externalPopupWinner = undefined,
   onPopupCandidatesChange,
 } = {}) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -66,10 +66,11 @@ export function AnnouncementsHost({
   const viewedRef = useRef(loadViewedSet());
   const viewTimers = useRef(new Map());
 
+  const announcementsKey = ['cms', 'announcements', 'active', user?.id ?? 'anonymous'];
   const { data } = useQuery({
-    queryKey: ['cms', 'announcements', 'active'],
+    queryKey: announcementsKey,
     queryFn: fetchActiveAnnouncements,
-    enabled: Boolean(isAuthenticated),
+    enabled: Boolean(isAuthenticated) && Boolean(user?.id),
     staleTime: 60_000,
     refetchOnWindowFocus: false,
   });
@@ -148,7 +149,7 @@ export function AnnouncementsHost({
     return () => clearTimeout(timer);
   }, [showPopup, popupWinner?.id]);
 
-  const invalidate = () => qc.invalidateQueries({ queryKey: ['cms', 'announcements', 'active'] });
+  const invalidate = () => qc.invalidateQueries({ queryKey: announcementsKey });
 
   const hideLocal = (id) => setHiddenIds((prev) => new Set(prev).add(id));
 

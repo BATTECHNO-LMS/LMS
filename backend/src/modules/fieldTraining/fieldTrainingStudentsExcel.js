@@ -1,6 +1,6 @@
 'use strict';
 
-const ExcelJS = require('exceljs');
+const { getExcelJS } = require('../../shared/lazy/exceljs');
 const dates = require('./fieldTrainingReport.dates');
 const labels = require('./fieldTrainingReport.labels');
 const { extractUniversityNumberFromEmail } = require('./universityNumberFromEmail');
@@ -246,7 +246,7 @@ function buildStudentsExcelFilename({ opportunityTitle, stamp } = {}) {
 }
 
 async function exportFieldTrainingStudentsExcel(sources, { opportunityTitle } = {}) {
-  const wb = new ExcelJS.Workbook();
+  const wb = new (getExcelJS()).Workbook();
   wb.creator = 'eprojecto';
   wb.created = new Date();
 

@@ -136,6 +136,14 @@ test('database has completed_training_hours and legacy rows default to 0', async
     t.skip('DATABASE_URL not set');
     return;
   }
+  // Phase 5/8A isolation preload injects a never-connect synthetic URL — do not attempt Prisma I/O.
+  if (
+    process.env.EPROJECTO_ISOLATED_TEST === '1' ||
+    /127\.0\.0\.1:1|eprojecto_isolated_never_connect/i.test(process.env.DATABASE_URL)
+  ) {
+    t.skip('isolated test harness — real DB column check deferred to Phase 8B');
+    return;
+  }
 
   const { PrismaClient } = require('@prisma/client');
   const prisma = new PrismaClient();

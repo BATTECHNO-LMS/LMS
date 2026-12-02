@@ -2,10 +2,22 @@ const path = require('path');
 const { filterDeprecatedFromRoleAllowlist } = require('../utils/runtimeRoles');
 const { resolveTrustProxyConfig, buildTrustProxyFn } = require('./trustProxy');
 
-// Resolve backend/.env regardless of process cwd (e.g. monorepo root).
-require('dotenv').config({
-  path: path.join(__dirname, '..', '..', '.env'),
-});
+/**
+ * Isolated unit/smoke tests must set EPROJECTO_ISOLATED_TEST=1 (or BATTECHNO_SKIP_DOTENV=1)
+ * BEFORE requiring this module so production backend/.env (and Neon DATABASE_URL) cannot load.
+ * Integration tests that intentionally use a guarded local TEST_DATABASE_URL must NOT set this.
+ */
+const skipDotenv =
+  process.env.EPROJECTO_ISOLATED_TEST === '1' ||
+  process.env.BATTECHNO_SKIP_DOTENV === '1' ||
+  process.env.EPROJECTO_SKIP_DOTENV === '1';
+
+if (!skipDotenv) {
+  // Resolve backend/.env regardless of process cwd (e.g. monorepo root).
+  require('dotenv').config({
+    path: path.join(__dirname, '..', '..', '.env'),
+  });
+}
 
 function parseRoleCodes(csv) {
   if (!csv || typeof csv !== 'string') return [];

@@ -1,0 +1,218 @@
+{
+  "node": "v24.16.0",
+  "platform": "win32",
+  "isolated": true,
+  "databaseUrlSafe": {
+    "ok": true
+  },
+  "phase": "5b",
+  "measurements": [
+    {
+      "label": "require_env",
+      "ms": 19.19,
+      "memBefore": {
+        "rssMb": 47.75,
+        "heapUsedMb": 4.92,
+        "heapTotalMb": 6.45
+      },
+      "memAfter": {
+        "rssMb": 48.34,
+        "heapUsedMb": 5.44,
+        "heapTotalMb": 6.7
+      },
+      "resultType": "object"
+    },
+    {
+      "label": "require_scoring",
+      "ms": 9.69,
+      "memBefore": {
+        "rssMb": 48.34,
+        "heapUsedMb": 5.92,
+        "heapTotalMb": 6.7
+      },
+      "memAfter": {
+        "rssMb": 49.64,
+        "heapUsedMb": 5.25,
+        "heapTotalMb": 7.7
+      },
+      "resultType": "object"
+    },
+    {
+      "label": "require_evaluation_facade",
+      "ms": 287.82,
+      "memBefore": {
+        "rssMb": 49.64,
+        "heapUsedMb": 5.25,
+        "heapTotalMb": 7.7
+      },
+      "memAfter": {
+        "rssMb": 76.27,
+        "heapUsedMb": 21.58,
+        "heapTotalMb": 35.26
+      },
+      "resultType": "object"
+    },
+    {
+      "label": "require_trainingPrograms_facade",
+      "ms": 22.12,
+      "memBefore": {
+        "rssMb": 76.27,
+        "heapUsedMb": 21.58,
+        "heapTotalMb": 35.26
+      },
+      "memAfter": {
+        "rssMb": 77.65,
+        "heapUsedMb": 23.06,
+        "heapTotalMb": 35.26
+      },
+      "resultType": "object"
+    },
+    {
+      "label": "require_lazy_exceljs_helper",
+      "ms": 0.53,
+      "memBefore": {
+        "rssMb": 77.65,
+        "heapUsedMb": 23.07,
+        "heapTotalMb": 35.26
+      },
+      "memAfter": {
+        "rssMb": 77.67,
+        "heapUsedMb": 23.09,
+        "heapTotalMb": 35.26
+      },
+      "resultType": "object"
+    },
+    {
+      "label": "exceljs_first_load",
+      "ms": 241.3,
+      "memBefore": {
+        "rssMb": 77.67,
+        "heapUsedMb": 23.09,
+        "heapTotalMb": 35.26
+      },
+      "memAfter": {
+        "rssMb": 93.41,
+        "heapUsedMb": 37.17,
+        "heapTotalMb": 56.97
+      },
+      "resultType": "object"
+    },
+    {
+      "label": "exceljs_cached",
+      "ms": 0.03,
+      "memBefore": {
+        "rssMb": 93.41,
+        "heapUsedMb": 37.17,
+        "heapTotalMb": 56.97
+      },
+      "memAfter": {
+        "rssMb": 93.41,
+        "heapUsedMb": 37.17,
+        "heapTotalMb": 56.97
+      },
+      "resultType": "object"
+    },
+    {
+      "label": "require_app",
+      "ms": 922.71,
+      "memBefore": {
+        "rssMb": 93.41,
+        "heapUsedMb": 37.17,
+        "heapTotalMb": 56.97
+      },
+      "memAfter": {
+        "rssMb": 129.09,
+        "heapUsedMb": 59.73,
+        "heapTotalMb": 101.88
+      },
+      "resultType": "function"
+    }
+  ],
+  "eventLoop": {
+    "sampleMs": 58.51,
+    "p50": 0.025,
+    "p95": 0.081,
+    "max": 57.777
+  },
+  "concurrency": [
+    {
+      "concurrency": 1,
+      "total": 20,
+      "errors": 0,
+      "elapsedMs": 72.87,
+      "throughputRps": 274.45,
+      "p50": 1.87,
+      "p95": 4.61,
+      "p99": 31.69,
+      "mem": {
+        "rssMb": 140.09,
+        "heapUsedMb": 61.65,
+        "heapTotalMb": 102.63
+      }
+    },
+    {
+      "concurrency": 10,
+      "total": 200,
+      "errors": 0,
+      "elapsedMs": 180.87,
+      "throughputRps": 1105.76,
+      "p50": 6.94,
+      "p95": 25.82,
+      "p99": 45.54,
+      "mem": {
+        "rssMb": 149.2,
+        "heapUsedMb": 59.82,
+        "heapTotalMb": 109.79
+      }
+    },
+    {
+      "concurrency": 25,
+      "total": 500,
+      "errors": 0,
+      "elapsedMs": 178.76,
+      "throughputRps": 2797.07,
+      "p50": 7.99,
+      "p95": 17.94,
+      "p99": 27.6,
+      "mem": {
+        "rssMb": 168.86,
+        "heapUsedMb": 61.68,
+        "heapTotalMb": 117.79
+      }
+    },
+    {
+      "concurrency": 50,
+      "total": 1000,
+      "errors": 0,
+      "elapsedMs": 218.75,
+      "throughputRps": 4571.45,
+      "p50": 9.31,
+      "p95": 19.2,
+      "p99": 29.35,
+      "mem": {
+        "rssMb": 171.27,
+        "heapUsedMb": 70.2,
+        "heapTotalMb": 118.04
+      }
+    }
+  ],
+  "excelSynthetic": {
+    "runs": 5,
+    "firstMs": 6.79,
+    "medianMs": 8.34,
+    "p95Ms": 36.71,
+    "memAfter": {
+      "rssMb": 173.65,
+      "heapUsedMb": 54.62,
+      "heapTotalMb": 120.04
+    }
+  },
+  "idleMem": {
+    "rssMb": 173.65,
+    "heapUsedMb": 54.62,
+    "heapTotalMb": 120.04
+  },
+  "loadedModuleCount": 1408,
+  "activeHandlesApprox": 2,
+  "appRequireMs": 922.71
+}

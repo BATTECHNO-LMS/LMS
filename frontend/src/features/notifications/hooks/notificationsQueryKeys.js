@@ -1,7 +1,9 @@
+import { queryKeys } from '../../../lib/queryKeys.js';
+
 export const notificationsKeys = {
-  all: ['notifications'],
-  list: (params) => [...notificationsKeys.all, 'list', params],
-  detail: (id) => [...notificationsKeys.all, 'detail', id],
-  unreadCount: () => [...notificationsKeys.all, 'unread-count'],
-  preferences: () => [...notificationsKeys.all, 'preferences'],
+  all: queryKeys.notifications.all,
+  list: (params, userId) => queryKeys.notifications.list(userId, params),
+  detail: (id) => [...queryKeys.notifications.all, 'detail', id],
+  unreadCount: (userId) => queryKeys.notifications.unreadCount(userId),
+  preferences: () => [...queryKeys.notifications.all, 'preferences'],
 };

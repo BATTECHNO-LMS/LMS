@@ -17,7 +17,7 @@ import {
 } from '../../features/auth/auth.service.js';
 import { getApiErrorMessage } from '../../services/apiHelpers.js';
 import { getStorageItem, setStorageItem, storageKeys } from '../../utils/storage.js';
-import registerIllustration from '../../assets/landing/illustrations/journey-flow.svg';
+import registerIllustration from '../../assets/landing/illustrations/hero-academic-reports.svg';
 
 const COOLDOWN_SECONDS = 60;
 

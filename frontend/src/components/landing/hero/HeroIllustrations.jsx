@@ -16,7 +16,16 @@ export function HeroIllustrationColumn() {
           className={`hero-deco-illus hero-deco-illus--${position}`}
         >
           <span className="hero-deco-illus__halo" />
-          <img src={src} alt="" className="hero-deco-illus__img" loading="eager" decoding="async" />
+          <img
+            src={src}
+            alt=""
+            className="hero-deco-illus__img"
+            width={280}
+            height={220}
+            loading={index === 0 ? 'eager' : 'lazy'}
+            decoding="async"
+            fetchPriority={index === 0 ? 'high' : 'low'}
+          />
         </motion.figure>
       ))}
     </aside>

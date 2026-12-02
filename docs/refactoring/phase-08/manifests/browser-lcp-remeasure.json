@@ -1,0 +1,642 @@
+{
+  "measuredAt": "2026-11-29T18:05:11.920Z",
+  "note": "Laboratory CDP/PerformanceObserver; not field INP",
+  "routes": {
+    "public_home": {
+      "samples": [
+        {
+          "index": 0,
+          "kind": "cold",
+          "lcpMs": 2476,
+          "cls": 0.017555158500514402,
+          "longTasks": 1,
+          "longTaskMs": 306,
+          "fcpMs": 696,
+          "dclMs": 380.8000000715256,
+          "loadMs": 381.3000000715256,
+          "transferSizeSum": 366379,
+          "encodedBodySizeSum": 360079,
+          "resourceCount": 23,
+          "domNodes": 726,
+          "reactHook": false,
+          "apiCount": 2,
+          "wallMs": 5918,
+          "heap": {
+            "usedMb": 7.67,
+            "totalMb": 11
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        },
+        {
+          "index": 1,
+          "kind": "warm",
+          "lcpMs": 1100,
+          "cls": 0.004913755867412551,
+          "longTasks": 1,
+          "longTaskMs": 52,
+          "fcpMs": 212,
+          "dclMs": 106.39999997615814,
+          "loadMs": 107.60000002384186,
+          "transferSizeSum": 5700,
+          "encodedBodySizeSum": 359165,
+          "resourceCount": 22,
+          "domNodes": 726,
+          "reactHook": false,
+          "apiCount": 2,
+          "wallMs": 4551,
+          "heap": {
+            "usedMb": 7.96,
+            "totalMb": 11.25
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        },
+        {
+          "index": 2,
+          "kind": "warm",
+          "lcpMs": 1000,
+          "cls": 0.004913755867412551,
+          "longTasks": 0,
+          "longTaskMs": 0,
+          "fcpMs": 152,
+          "dclMs": 83.29999995231628,
+          "loadMs": 83.89999997615814,
+          "transferSizeSum": 5700,
+          "encodedBodySizeSum": 359165,
+          "resourceCount": 22,
+          "domNodes": 726,
+          "reactHook": false,
+          "apiCount": 2,
+          "wallMs": 4457,
+          "heap": {
+            "usedMb": 8.07,
+            "totalMb": 11.25
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        },
+        {
+          "index": 3,
+          "kind": "warm",
+          "lcpMs": 1060,
+          "cls": 0.004913755867412551,
+          "longTasks": 1,
+          "longTaskMs": 58,
+          "fcpMs": 172,
+          "dclMs": 92.39999997615814,
+          "loadMs": 93.20000004768372,
+          "transferSizeSum": 5700,
+          "encodedBodySizeSum": 359165,
+          "resourceCount": 22,
+          "domNodes": 726,
+          "reactHook": false,
+          "apiCount": 2,
+          "wallMs": 4519,
+          "heap": {
+            "usedMb": 7.82,
+            "totalMb": 11
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        },
+        {
+          "index": 4,
+          "kind": "warm",
+          "lcpMs": 1040,
+          "cls": 0.004913755867412551,
+          "longTasks": 1,
+          "longTaskMs": 52,
+          "fcpMs": 168,
+          "dclMs": 88.19999992847443,
+          "loadMs": 89.10000002384186,
+          "transferSizeSum": 5700,
+          "encodedBodySizeSum": 359165,
+          "resourceCount": 22,
+          "domNodes": 726,
+          "reactHook": false,
+          "apiCount": 2,
+          "wallMs": 4501,
+          "heap": {
+            "usedMb": 7.93,
+            "totalMb": 11.5
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        }
+      ],
+      "median": {
+        "lcpMs": 1060,
+        "fcpMs": 172,
+        "cls": 0.004913755867412551,
+        "wallMs": 4519,
+        "apiCount": 2,
+        "transferSizeSum": 5700,
+        "domNodes": 726,
+        "longTaskMs": 52
+      },
+      "variability": {
+        "lcpMs": {
+          "min": 1000,
+          "max": 2476
+        },
+        "cls": {
+          "min": 0.004913755867412551,
+          "max": 0.017555158500514402
+        }
+      }
+    },
+    "student_dashboard": {
+      "samples": [
+        {
+          "index": 0,
+          "kind": "cold",
+          "lcpMs": 1112,
+          "cls": 0.20916756981953016,
+          "longTasks": 0,
+          "longTaskMs": 0,
+          "fcpMs": 148,
+          "dclMs": 88.69999992847443,
+          "loadMs": 89.39999997615814,
+          "transferSizeSum": 174773,
+          "encodedBodySizeSum": 402550,
+          "resourceCount": 125,
+          "domNodes": 458,
+          "reactHook": false,
+          "apiCount": 27,
+          "wallMs": 5168,
+          "heap": {
+            "usedMb": 6.2,
+            "totalMb": 9.75
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        },
+        {
+          "index": 1,
+          "kind": "warm",
+          "lcpMs": 956,
+          "cls": 0.20916049382716048,
+          "longTasks": 0,
+          "longTaskMs": 0,
+          "fcpMs": 172,
+          "dclMs": 106.39999997615814,
+          "loadMs": 107.20000004768372,
+          "transferSizeSum": 29100,
+          "encodedBodySizeSum": 402550,
+          "resourceCount": 125,
+          "domNodes": 458,
+          "reactHook": false,
+          "apiCount": 27,
+          "wallMs": 4992,
+          "heap": {
+            "usedMb": 6.26,
+            "totalMb": 10
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        },
+        {
+          "index": 2,
+          "kind": "warm",
+          "lcpMs": 928,
+          "cls": 0.20916049382716048,
+          "longTasks": 0,
+          "longTaskMs": 0,
+          "fcpMs": 156,
+          "dclMs": 94.39999997615814,
+          "loadMs": 94.89999997615814,
+          "transferSizeSum": 29100,
+          "encodedBodySizeSum": 402550,
+          "resourceCount": 125,
+          "domNodes": 458,
+          "reactHook": false,
+          "apiCount": 27,
+          "wallMs": 5008,
+          "heap": {
+            "usedMb": 6.21,
+            "totalMb": 10.25
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        },
+        {
+          "index": 3,
+          "kind": "warm",
+          "lcpMs": 904,
+          "cls": 0.20916756981953016,
+          "longTasks": 0,
+          "longTaskMs": 0,
+          "fcpMs": 140,
+          "dclMs": 82,
+          "loadMs": 83.5,
+          "transferSizeSum": 29100,
+          "encodedBodySizeSum": 402550,
+          "resourceCount": 125,
+          "domNodes": 458,
+          "reactHook": false,
+          "apiCount": 27,
+          "wallMs": 4937,
+          "heap": {
+            "usedMb": 6.25,
+            "totalMb": 9.5
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        },
+        {
+          "index": 4,
+          "kind": "warm",
+          "lcpMs": 912,
+          "cls": 0.20916756981953016,
+          "longTasks": 0,
+          "longTaskMs": 0,
+          "fcpMs": 148,
+          "dclMs": 88.10000002384186,
+          "loadMs": 88.5,
+          "transferSizeSum": 29100,
+          "encodedBodySizeSum": 402550,
+          "resourceCount": 125,
+          "domNodes": 458,
+          "reactHook": false,
+          "apiCount": 27,
+          "wallMs": 4939,
+          "heap": {
+            "usedMb": 6.2,
+            "totalMb": 9.75
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        }
+      ],
+      "median": {
+        "lcpMs": 928,
+        "fcpMs": 148,
+        "cls": 0.20916756981953016,
+        "wallMs": 4992,
+        "apiCount": 27,
+        "transferSizeSum": 29100,
+        "domNodes": 458,
+        "longTaskMs": 0
+      },
+      "variability": {
+        "lcpMs": {
+          "min": 904,
+          "max": 1112
+        },
+        "cls": {
+          "min": 0.20916049382716048,
+          "max": 0.20916756981953016
+        }
+      }
+    },
+    "admin_dashboard": {
+      "samples": [
+        {
+          "index": 0,
+          "kind": "cold",
+          "lcpMs": 852,
+          "cls": 0.000056417700161822704,
+          "longTasks": 0,
+          "longTaskMs": 0,
+          "fcpMs": 152,
+          "dclMs": 85.20000004768372,
+          "loadMs": 86,
+          "transferSizeSum": 27223,
+          "encodedBodySizeSum": 326228,
+          "resourceCount": 96,
+          "domNodes": 313,
+          "reactHook": false,
+          "apiCount": 19,
+          "wallMs": 4800,
+          "heap": {
+            "usedMb": 5.23,
+            "totalMb": 8.25
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        },
+        {
+          "index": 1,
+          "kind": "warm",
+          "lcpMs": 960,
+          "cls": 0.000056417700161822704,
+          "longTasks": 0,
+          "longTaskMs": 0,
+          "fcpMs": 196,
+          "dclMs": 97.5,
+          "loadMs": 98.19999992847443,
+          "transferSizeSum": 22800,
+          "encodedBodySizeSum": 326228,
+          "resourceCount": 96,
+          "domNodes": 313,
+          "reactHook": false,
+          "apiCount": 19,
+          "wallMs": 4928,
+          "heap": {
+            "usedMb": 5.23,
+            "totalMb": 8
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        },
+        {
+          "index": 2,
+          "kind": "warm",
+          "lcpMs": 1108,
+          "cls": 0.000027159556112825788,
+          "longTasks": 0,
+          "longTaskMs": 0,
+          "fcpMs": 296,
+          "dclMs": 184.79999995231628,
+          "loadMs": 185.89999997615814,
+          "transferSizeSum": 22800,
+          "encodedBodySizeSum": 326228,
+          "resourceCount": 96,
+          "domNodes": 313,
+          "reactHook": false,
+          "apiCount": 19,
+          "wallMs": 5078,
+          "heap": {
+            "usedMb": 5.21,
+            "totalMb": 8.5
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        },
+        {
+          "index": 3,
+          "kind": "warm",
+          "lcpMs": 860,
+          "cls": 0.000056417700161822704,
+          "longTasks": 0,
+          "longTaskMs": 0,
+          "fcpMs": 144,
+          "dclMs": 86.39999997615814,
+          "loadMs": 86.89999997615814,
+          "transferSizeSum": 22800,
+          "encodedBodySizeSum": 326228,
+          "resourceCount": 96,
+          "domNodes": 313,
+          "reactHook": false,
+          "apiCount": 19,
+          "wallMs": 4816,
+          "heap": {
+            "usedMb": 5.22,
+            "totalMb": 8.5
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        },
+        {
+          "index": 4,
+          "kind": "warm",
+          "lcpMs": 868,
+          "cls": 0.000056417700161822704,
+          "longTasks": 0,
+          "longTaskMs": 0,
+          "fcpMs": 152,
+          "dclMs": 91.19999992847443,
+          "loadMs": 91.79999995231628,
+          "transferSizeSum": 22800,
+          "encodedBodySizeSum": 326228,
+          "resourceCount": 96,
+          "domNodes": 313,
+          "reactHook": false,
+          "apiCount": 19,
+          "wallMs": 4802,
+          "heap": {
+            "usedMb": 5.21,
+            "totalMb": 8
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        }
+      ],
+      "median": {
+        "lcpMs": 868,
+        "fcpMs": 152,
+        "cls": 0.000056417700161822704,
+        "wallMs": 4816,
+        "apiCount": 19,
+        "transferSizeSum": 22800,
+        "domNodes": 313,
+        "longTaskMs": 0
+      },
+      "variability": {
+        "lcpMs": {
+          "min": 852,
+          "max": 1108
+        },
+        "cls": {
+          "min": 0.000027159556112825788,
+          "max": 0.000056417700161822704
+        }
+      }
+    },
+    "student_ft": {
+      "samples": [
+        {
+          "index": 0,
+          "kind": "cold",
+          "lcpMs": 996,
+          "cls": 0.020600583794152947,
+          "longTasks": 0,
+          "longTaskMs": 0,
+          "fcpMs": 184,
+          "dclMs": 101.79999995231628,
+          "loadMs": 102.29999995231628,
+          "transferSizeSum": 50259,
+          "encodedBodySizeSum": 406675,
+          "resourceCount": 129,
+          "domNodes": 226,
+          "reactHook": false,
+          "apiCount": 28,
+          "wallMs": 5046,
+          "heap": {
+            "usedMb": 5.62,
+            "totalMb": 9
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        },
+        {
+          "index": 1,
+          "kind": "warm",
+          "lcpMs": 880,
+          "cls": 0.020600583794152947,
+          "longTasks": 0,
+          "longTaskMs": 0,
+          "fcpMs": 156,
+          "dclMs": 87,
+          "loadMs": 87.79999995231628,
+          "transferSizeSum": 30000,
+          "encodedBodySizeSum": 406675,
+          "resourceCount": 129,
+          "domNodes": 226,
+          "reactHook": false,
+          "apiCount": 28,
+          "wallMs": 4908,
+          "heap": {
+            "usedMb": 5.62,
+            "totalMb": 8.75
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        },
+        {
+          "index": 2,
+          "kind": "warm",
+          "lcpMs": 916,
+          "cls": 0.020600583794152947,
+          "longTasks": 0,
+          "longTaskMs": 0,
+          "fcpMs": 156,
+          "dclMs": 90.70000004768372,
+          "loadMs": 91.20000004768372,
+          "transferSizeSum": 30000,
+          "encodedBodySizeSum": 406675,
+          "resourceCount": 129,
+          "domNodes": 226,
+          "reactHook": false,
+          "apiCount": 28,
+          "wallMs": 4997,
+          "heap": {
+            "usedMb": 5.83,
+            "totalMb": 8.5
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        },
+        {
+          "index": 3,
+          "kind": "warm",
+          "lcpMs": 884,
+          "cls": 0.020600583794152947,
+          "longTasks": 0,
+          "longTaskMs": 0,
+          "fcpMs": 156,
+          "dclMs": 88.30000007152557,
+          "loadMs": 88.80000007152557,
+          "transferSizeSum": 30000,
+          "encodedBodySizeSum": 406675,
+          "resourceCount": 129,
+          "domNodes": 226,
+          "reactHook": false,
+          "apiCount": 28,
+          "wallMs": 4946,
+          "heap": {
+            "usedMb": 5.83,
+            "totalMb": 8.5
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        },
+        {
+          "index": 4,
+          "kind": "warm",
+          "lcpMs": 912,
+          "cls": 0.020600583794152947,
+          "longTasks": 0,
+          "longTaskMs": 0,
+          "fcpMs": 148,
+          "dclMs": 94.5,
+          "loadMs": 95,
+          "transferSizeSum": 30000,
+          "encodedBodySizeSum": 406675,
+          "resourceCount": 129,
+          "domNodes": 226,
+          "reactHook": false,
+          "apiCount": 28,
+          "wallMs": 4960,
+          "heap": {
+            "usedMb": 5.62,
+            "totalMb": 9
+          },
+          "reactMeasures": {
+            "count": 0,
+            "totalMs": 0,
+            "names": []
+          }
+        }
+      ],
+      "median": {
+        "lcpMs": 912,
+        "fcpMs": 156,
+        "cls": 0.020600583794152947,
+        "wallMs": 4960,
+        "apiCount": 28,
+        "transferSizeSum": 30000,
+        "domNodes": 226,
+        "longTaskMs": 0
+      },
+      "variability": {
+        "lcpMs": {
+          "min": 880,
+          "max": 996
+        },
+        "cls": {
+          "min": 0.020600583794152947,
+          "max": 0.020600583794152947
+        }
+      }
+    }
+  }
+}

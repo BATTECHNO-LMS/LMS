@@ -1,0 +1,117 @@
+[
+    {
+        "path":  "backend\\prisma\\schema.prisma",
+        "sha256":  "2BAA9741071B6FCE6C0765434FF24FF45637C74DED943C6041EB0033EF5237D5",
+        "bytes":  207689
+    },
+    {
+        "path":  "docs\\refactoring\\phase-09-final-certification\\03_CMS_MIGRATION_PROPOSAL.sql",
+        "sha256":  "E9E2D2A754EE28CD97512103F9F7D3CAC86B40656B4A6E1068467941254231B7",
+        "bytes":  6223
+    },
+    {
+        "path":  "docs\\refactoring\\phase-09-final-certification\\migration-candidate\\20261201120000_cms_schema_alignment.sql",
+        "sha256":  "E9E2D2A754EE28CD97512103F9F7D3CAC86B40656B4A6E1068467941254231B7",
+        "bytes":  6223
+    },
+    {
+        "path":  "mobile\\battechno_lms_app\\lib\\features\\auth\\data\\auth_repository.dart",
+        "sha256":  "E9F29060F9FECF249249909C0255D035BB18BD7BCDEE2D87B06A5CE2D8798E67",
+        "bytes":  4504
+    },
+    {
+        "path":  "mobile\\battechno_lms_app\\lib\\main.dart",
+        "sha256":  "8E3B02E6C43EFF9FE63AC8E77B7EAE188A86388EC73B394CE0B9D6B9C17C63AD",
+        "bytes":  696
+    },
+    {
+        "path":  "mobile\\battechno_lms_app\\integration_test\\authenticated_student_test.dart",
+        "sha256":  "B70892EC713ED10871E8952453B7E41C4909F50193506CED397924A3B242D89B",
+        "bytes":  3059
+    },
+    {
+        "path":  "mobile\\battechno_lms_app\\android\\gradle\\wrapper\\gradle-wrapper.properties",
+        "sha256":  "594A00250EF7A36609A01F3263BF5ED63963AFAF9CA9F82F2CD1DE0F6F056383",
+        "bytes":  207
+    },
+    {
+        "path":  "mobile\\battechno_lms_app\\android\\settings.gradle.kts",
+        "sha256":  "815F612157AB01B68BC45108946C9622FEADCDD951A30679DF8EBCFA948DBE2A",
+        "bytes":  891
+    },
+    {
+        "path":  "mobile\\battechno_lms_app\\build\\app\\outputs\\flutter-apk\\app-debug.apk",
+        "sha256":  "1A0A92431F8D65BF7BAE604E5769BE081DDC47E326794742338A6D057524C5DC",
+        "bytes":  168874809
+    },
+    {
+        "path":  "D:\\LMS\\docs\\refactoring\\phase-09-final-certification\\01_PRISMA_ENUM_CERTIFICATION.md",
+        "sha256":  "716FBCC87EF5D203B2864E35C6348DC4483375CC93EA410B63EF431C00062AB0",
+        "bytes":  813
+    },
+    {
+        "path":  "D:\\LMS\\docs\\refactoring\\phase-09-final-certification\\02_CMS_MIGRATION_SAFETY_REVIEW.md",
+        "sha256":  "E8F9EC47FADCF83D4BB85423BC7527AA071F799C62AD60CB7943334CD53939A5",
+        "bytes":  1831
+    },
+    {
+        "path":  "D:\\LMS\\docs\\refactoring\\phase-09-final-certification\\04_FRESH_AND_UPGRADE_MIGRATION_TESTS.md",
+        "sha256":  "3CB4696A4714F930F484588026065A4ADF0A9E6DA5E508E6782E19571F559B3C",
+        "bytes":  931
+    },
+    {
+        "path":  "D:\\LMS\\docs\\refactoring\\phase-09-final-certification\\05_CMS_TENANT_SECURITY_TESTS.md",
+        "sha256":  "20D96B2DD9220262E1FC1F376D3CA54DEED5FBC24A5939CAC4F67A3CB555CAF6",
+        "bytes":  896
+    },
+    {
+        "path":  "D:\\LMS\\docs\\refactoring\\phase-09-final-certification\\06_SCHEMA_BACKWARD_COMPATIBILITY.md",
+        "sha256":  "B89FB2C4E153F8BC390443ACE492C09898AB29A0840CADE2F683837D6B2C0AFC",
+        "bytes":  1190
+    },
+    {
+        "path":  "D:\\LMS\\docs\\refactoring\\phase-09-final-certification\\07_ANDROID_INTEGRATION_TEST_RESULTS.md",
+        "sha256":  "DC289745080DEF3A8111779A2F0375D7193E4D12731B0DF5FEA0B457970111B9",
+        "bytes":  986
+    },
+    {
+        "path":  "D:\\LMS\\docs\\refactoring\\phase-09-final-certification\\08_ANDROID_TOOLCHAIN_COMPATIBILITY.md",
+        "sha256":  "8226F6D05C7B7C428BCBADC91B4FE9330DB38F748D3C40B4E7204CCC36BC7E7B",
+        "bytes":  712
+    },
+    {
+        "path":  "D:\\LMS\\docs\\refactoring\\phase-09-final-certification\\10_FINAL_REGRESSION_RESULTS.md",
+        "sha256":  "34AE6F6ADD034805F10012C6AEB005B76F9EC863E733E2CD9880C9757EFDBE0A",
+        "bytes":  964
+    },
+    {
+        "path":  "D:\\LMS\\docs\\refactoring\\phase-09-final-certification\\12_OWNER_APPROVAL_PACKAGE.md",
+        "sha256":  "445F051F7084812936720F63C793D0C4E3603EEAC2F3BECF89F05ABA611E8C9F",
+        "bytes":  1284
+    },
+    {
+        "path":  "D:\\LMS\\docs\\refactoring\\phase-09-final-certification\\13_FINAL_RELEASE_CERTIFICATION.md",
+        "sha256":  "27D99F51DF90B9A2C452249E3E4757FA275BFF9785D1E17881EB1F0BD97D10DC",
+        "bytes":  1345
+    },
+    {
+        "path":  "D:\\LMS\\docs\\refactoring\\phase-09-final-certification\\03_CMS_MIGRATION_PROPOSAL.sql",
+        "sha256":  "E9E2D2A754EE28CD97512103F9F7D3CAC86B40656B4A6E1068467941254231B7",
+        "bytes":  6223
+    },
+    {
+        "path":  "qa\\phase-08b\\runtime\\flutter\\bin\\cache\\artifacts\\engine\\windows-x64\\flutter_tester.exe",
+        "sha256":  "47DCBD2BF2D35EDC9FDA71934815B883903EDA251FD3F4BE44D2668C67CD98B6",
+        "bytes":  40337408
+    },
+    {
+        "path":  "docs\\refactoring\\phase-09-final-certification\\09_WDAC_DIAGNOSTICS.md",
+        "sha256":  "4D43609EF05E1C11BF3151852B1F4CFDE82A621A6596875E7474A0773AE37D42",
+        "bytes":  1156
+    },
+    {
+        "path":  "docs\\refactoring\\phase-09-final-certification\\11_FINAL_CANDIDATE_CHECKSUMS.md",
+        "sha256":  "FD777FFB6C141D0BD2292C471C9A7525DDC09875170BAA7991F861BEF57CA459",
+        "bytes":  1702
+    }
+]

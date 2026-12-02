@@ -12,4 +12,7 @@ coverage
 playwright-report
 test-results
 qa
+qa-artifacts
 .nyc_output
+*.md
+!README.md

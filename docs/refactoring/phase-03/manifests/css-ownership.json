@@ -1,0 +1,25 @@
+{
+  "phase": 3,
+  "globalRemoved": [
+    "pages/field-training",
+    "components/training-evaluation",
+    "components/training-reports",
+    "pages/assessment-builder",
+    "pages/analytics",
+    "components/analytics-cards",
+    "components/analytics-filters",
+    "components/analytics-charts"
+  ],
+  "featureEntries": [
+    "features/fieldTraining/styles/ensureFieldTrainingStyles.js",
+    "features/analytics/styles/ensureAnalyticsStyles.js",
+    "features/assessments/styles/ensureAssessmentBuilderStyles.js"
+  ],
+  "viteAfter": {
+    "indexCssKb": 225.52,
+    "indexCssGzipKb": 36.8,
+    "fieldTrainingCssKb": 194.54,
+    "analyticsCssKb": 19.26,
+    "assessmentBuilderCssKb": 19.13
+  }
+}

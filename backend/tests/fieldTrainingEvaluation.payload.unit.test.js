@@ -193,8 +193,12 @@ describe('field training evaluation template payload', () => {
       path.join(__dirname, '../src/modules/fieldTraining/fieldTrainingEvaluation.service.js'),
       'utf8'
     );
+    const generationHelpersSrc = readFileSync(
+      path.join(__dirname, '../src/modules/fieldTraining/fieldTrainingEvaluation.generation.helpers.js'),
+      'utf8'
+    );
     assert.match(serviceSrc, /function buildFillFields\(ctx, evaluation/);
-    assert.match(serviceSrc, /return buildFieldTrainingEvaluationTemplatePayload/);
+    assert.match(generationHelpersSrc, /return buildFieldTrainingEvaluationTemplatePayload/);
     assert.match(serviceSrc, /(?:const|let) fillFields = buildFillFields\(/);
     assert.match(serviceSrc, /previewApplicationPayload/);
   });

@@ -1,4 +1,4 @@
-const ExcelJS = require('exceljs');
+const { getExcelJS } = require('../../shared/lazy/exceljs');
 const exportRepo = require('./analyticsExcelExport.repository');
 
 const CREATOR = 'eprojecto';
@@ -637,7 +637,7 @@ function addReportNotesSheet(wb, data) {
 async function generateAnalyticsExcel(filters, authUser = {}) {
   const data = await exportRepo.fetchExcelExportData(filters, authUser);
 
-  const wb = new ExcelJS.Workbook();
+  const wb = new (getExcelJS()).Workbook();
   wb.creator = CREATOR;
   wb.created = data.generatedAt;
   wb.modified = data.generatedAt;

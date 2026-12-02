@@ -1,8 +1,8 @@
-import portalsIllustration from '../../../assets/landing/illustrations/portals-illustration.svg';
-import journeyFlow from '../../../assets/landing/illustrations/journey-flow.svg';
+import portalsIllustration from '../../../assets/landing/illustrations/hero-instructor-sessions.svg';
+import journeyFlow from '../../../assets/landing/illustrations/hero-academic-reports.svg';
 import featuresDashboard from '../../../assets/landing/illustrations/features-dashboard.svg';
-import trustVerification from '../../../assets/landing/illustrations/trust-verification.svg';
-import ctaAcademic from '../../../assets/landing/illustrations/cta-academic-illustration.svg';
+import trustVerification from '../../../assets/landing/illustrations/hero-certificate.svg';
+import ctaAcademic from '../../../assets/landing/illustrations/hero-student-learning.svg';
 
 /** @typedef {'portals' | 'journey' | 'features' | 'trust' | 'cta'} LandingDecoSection */
 
@@ -16,7 +16,11 @@ import ctaAcademic from '../../../assets/landing/illustrations/cta-academic-illu
  * @property {number} [opacity]
  */
 
-/** @type {ReadonlyArray<LandingIllustration>} */
+/**
+ * Phase 7: reuse hero illustration files where prepare-landing-illustrations
+ * produced identical recolored SVGs (avoids duplicate asset downloads).
+ * @type {ReadonlyArray<LandingIllustration>}
+ */
 export const LANDING_ILLUSTRATIONS = [
   {
     id: 'portals',

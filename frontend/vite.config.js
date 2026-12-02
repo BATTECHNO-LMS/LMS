@@ -23,7 +23,18 @@ export default defineConfig({
       },
     },
     watch: {
-      ignored: ['**/dist/**', '**/node_modules/**', '**/.git/**', '**/uploads/**'],
+      ignored: [
+        '**/dist/**',
+        '**/node_modules/**',
+        '**/.git/**',
+        '**/uploads/**',
+        '**/storage/**',
+        '**/coverage/**',
+        '**/qa-artifacts/**',
+        '**/backend/tmp/**',
+        '**/playwright-report/**',
+        '**/test-results/**',
+      ],
     },
   },
   build: {
@@ -32,11 +43,14 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) return;
+          // Keep optional heavy libs isolated (loaded only with their consumers).
           if (id.includes('xlsx')) return 'xlsx';
           if (id.includes('framer-motion')) return 'framer-motion';
           if (id.includes('react-icons')) return 'react-icons';
           if (id.includes('recharts')) return 'recharts';
-          if (id.includes('lucide-react')) return 'lucide';
+          // Do NOT force lucide-react into a shared preloaded chunk — that pulled
+          // every used icon into the initial modulepreload graph. Let Rollup
+          // tree-shake icons into the chunks that import them.
           if (id.includes('@tanstack')) return 'tanstack-query';
           if (id.includes('react-router')) return 'react-router';
           if (id.includes('i18next') || id.includes('react-i18next')) return 'i18n';

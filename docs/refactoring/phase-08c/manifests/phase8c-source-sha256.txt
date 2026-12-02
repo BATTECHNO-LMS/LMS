@@ -1,0 +1,5 @@
+5ed27c2bd6024b528f4a884ba828d6a27cfdb09f9ece61b906da4227d13a3a2a  frontend/src/assets/styles/pages/_student.scss
+b95d2821a86442be16393fc830a7c3d5d9d8e0da42cfc71b978fb63abbef466f  frontend/src/components/student/StudentDashboardSkeleton.jsx
+56f2f0cdbfc5e7ab45deada091ea692338b28ee81550fd3c2b488de6d4ba0e40  backend/src/modules/auth/currentAuthContext.js
+a2c08add44f612a44055254f20fcb1d940df525dcc0afef4ea6b63c1fff503a7  qa/phase-08c/scripts/ft-terminal-lifecycle.cjs
+d4832f1f50c45ab830fbf9b47525c3a59d0b98dc938c6d78b613aec5b86b25dc  qa/phase-08c/scripts/browser-e2e-real.cjs

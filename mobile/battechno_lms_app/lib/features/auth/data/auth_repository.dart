@@ -16,7 +16,12 @@ class AuthRepository {
   }) async {
     final data = await _client.postJson(
       _client.endpoints.login,
-      body: {'email': email.trim().toLowerCase(), 'password': password},
+      body: {
+        'email': email.trim().toLowerCase(),
+        'password': password,
+        // Backend login validation requires portalType (UNIVERSITY|INSTITUTION).
+        'portalType': 'UNIVERSITY',
+      },
     );
     final token = data['token']?.toString();
     if (token == null || token.isEmpty) {

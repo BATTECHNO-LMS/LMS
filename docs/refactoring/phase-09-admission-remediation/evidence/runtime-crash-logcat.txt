@@ -1,0 +1,402 @@
+--------- beginning of system
+12-01 10:51:33.222 I/ActivityManager(  669): Force stopping com.battechno.lms appid=10209 user=0: from pid 5128
+12-01 10:51:33.224 I/AppsFilter(  669): interaction: PackageSetting{8b97cb6 com.android.microdroid.empty_payload/10202} -> PackageSetting{d87fba3 com.battechno.lms/10209} BLOCKED
+12-01 10:51:33.227 I/AppWidgetServiceImpl(  669): Received broadcast: android.intent.action.PACKAGE_RESTARTED on user 0
+12-01 10:51:33.228 I/AppWidgetServiceImpl(  669): Updating package stopped masked state for uid 10209 package com.battechno.lms isStopped true
+--------- beginning of main
+12-01 10:51:33.228 D/CarrierSvcBindHelper( 1288): onHandleForceStop: [com.battechno.lms]
+12-01 10:51:33.229 D/CarrierSvcBindHelper( 1288): No carrier app for: 0
+12-01 10:51:33.354 D/AndroidRuntime( 5131): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-01 10:51:33.360 I/AndroidRuntime( 5131): Using default boot image
+12-01 10:51:33.360 I/AndroidRuntime( 5131): Leaving lock profiling enabled
+12-01 10:51:33.362 I/app_process( 5131): Core platform API reporting enabled, enforcing=false
+12-01 10:51:33.362 I/app_process( 5131): Using CollectorTypeCMC GC.
+12-01 10:51:33.473 D/nativeloader( 5131): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-01 10:51:33.491 D/nativeloader( 5131): Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-01 10:51:33.492 D/app_process( 5131): u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+12-01 10:51:33.492 D/app_process( 5131): I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+12-01 10:51:33.493 D/nativeloader( 5131): Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-01 10:51:33.494 D/nativeloader( 5131): Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-01 10:51:33.498 W/app_process( 5131): Unexpected CPU variant for x86: x86_64.
+12-01 10:51:33.498 W/app_process( 5131): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-01 10:51:33.535 D/nativeloader( 5131): Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-01 10:51:33.536 D/AndroidRuntime( 5131): Calling main entry com.android.commands.monkey.Monkey
+12-01 10:51:33.538 W/Monkey  ( 5131): args: [-p, com.battechno.lms, -c, android.intent.category.LAUNCHER, 1]
+12-01 10:51:33.538 W/Monkey  ( 5131):  arg: "-p"
+12-01 10:51:33.539 W/Monkey  ( 5131):  arg: "com.battechno.lms"
+12-01 10:51:33.540 W/Monkey  ( 5131):  arg: "-c"
+12-01 10:51:33.540 W/Monkey  ( 5131):  arg: "android.intent.category.LAUNCHER"
+12-01 10:51:33.540 W/Monkey  ( 5131):  arg: "1"
+12-01 10:51:33.540 W/Monkey  ( 5131): data="com.battechno.lms"
+12-01 10:51:33.540 W/Monkey  ( 5131): data="android.intent.category.LAUNCHER"
+12-01 10:51:33.574 W/ActivityManager(  669): registerReceiverWithFeature: no app for null
+12-01 10:51:33.593 W/ActivityTaskManager(  669): callingPackage for (uid=2000, pid=5131) has no WPC
+12-01 10:51:33.596 W/OptProp (  669): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_OVERRIDE
+12-01 10:51:33.596 W/OptProp (  669): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_USER_ASPECT_RATIO_FULLSCREEN_OVERRIDE
+12-01 10:51:33.596 W/OptProp (  669): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE
+12-01 10:51:33.596 V/GrammaticalInflectionUtils(  669): AttributionSource: AttributionSource { uid = 10209, packageName = null, attributionTag = null, token = android.os.Binder@ae1d616, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-01 10:51:33.596 W/OptProp (  669): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+12-01 10:51:33.597 W/OptProp (  669): Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+12-01 10:51:33.611 I/ActivityTaskManager(  669): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.battechno.lms/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-01 10:51:33.616 V/WindowManagerShell( 1116): Transition requested (#33): android.os.BinderProxy@2f1023a TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.battechno.lms/.MainActivity } baseActivity=ComponentInfo{com.battechno.lms/com.battechno.lms.MainActivity} topActivity=ComponentInfo{com.battechno.lms/com.battechno.lms.MainActivity} origActivity=null realActivity=ComponentInfo{com.battechno.lms/com.battechno.lms.MainActivity} numActivities=1 lastActiveTime=538482 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@227ceeb} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{c0e448 com.battechno.lms.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 33 }
+12-01 10:51:33.622 W/SplitSelectStateCtor( 1390): Missing session instanceIds
+12-01 10:51:33.622 D/StatsLog( 1390): LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED
+12-01 10:51:33.624 V/GrammaticalInflectionUtils(  669): AttributionSource: AttributionSource { uid = 10209, packageName = null, attributionTag = null, token = android.os.Binder@ae1d616, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-01 10:51:33.633 I/AppsFilter(  669): interaction: PackageSetting{8b97cb6 com.android.microdroid.empty_payload/10202} -> PackageSetting{48d5082 com.battechno.lms/10209} BLOCKED
+12-01 10:51:33.644 I/TopTaskTracker( 1390): onTaskMovedToFront: (moved taskInfo to front) taskId=10, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.battechno.lms/.MainActivity }
+12-01 10:51:33.650 W/IPCThreadState(  485): Sending oneway calls to frozen process.
+12-01 10:51:33.653 D/WindowManagerShell( 1116): setLauncherKeepClearAreaHeight: visible=false, height=527
+12-01 10:51:33.653 I/Monkey  ( 5131): Events injected: 1
+12-01 10:51:33.656 I/BpBinder(  468): onLastStrongRef automatically unlinking death recipients: 
+12-01 10:51:33.682 D/SplashScreenView( 1116): Build android.window.SplashScreenView{cd67d19 V.E...... ......ID 0,0-0,0}
+12-01 10:51:33.682 D/SplashScreenView( 1116): Icon: view: android.widget.ImageView{bc711de V.ED..... ......I. 0,0-0,0 #1020504 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@ae86fbf size: 420
+12-01 10:51:33.682 D/SplashScreenView( 1116): Branding: view: android.view.View{3bdf68c G.ED..... ......I. 0,0-0,0 #1020503 android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-01 10:51:33.692 D/Zygote  (  426): Forked child process 5142
+12-01 10:51:33.693 W/ActivityManager(  669): Slow operation: 61ms so far, now at startProcess: returned from zygote!
+12-01 10:51:33.695 D/CoreBackPreview(  669): Window{95b7ef7 u0 Splash Screen com.battechno.lms}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7741b85, mPriority=0, mIsAnimationCallback=false}
+12-01 10:51:33.700 W/ActivityManager(  669): Slow operation: 62ms so far, now at startProcess: done updating battery stats
+12-01 10:51:33.700 W/ActivityManager(  669): Slow operation: 69ms so far, now at startProcess: building log message
+12-01 10:51:33.700 I/ActivityManager(  669): Start proc 5142:com.battechno.lms/u0a209 for next-top-activity {com.battechno.lms/com.battechno.lms.MainActivity}
+12-01 10:51:33.701 W/ActivityManager(  669): Slow operation: 69ms so far, now at startProcess: starting to update pids map
+12-01 10:51:33.701 I/netd    (  425): tetherGetStats() -> {[]} <1.36ms>
+12-01 10:51:33.714 W/ActivityManager(  669): Slow operation: 82ms so far, now at startProcess: done updating pids map
+12-01 10:51:33.731 I/m.battechno.lms( 5142): Late-enabling -Xcheck:jni
+12-01 10:51:33.749 I/AppWidgetServiceImpl(  669): Received broadcast: android.intent.action.PACKAGE_UNSTOPPED on user 0
+12-01 10:51:33.750 I/AppWidgetServiceImpl(  669): Updating package stopped masked state for uid 10209 package com.battechno.lms isStopped false
+12-01 10:51:33.750 I/Monkey  ( 5131): ## Network stats: elapsed time=116ms (0ms mobile, 0ms wifi, 116ms not connected)
+12-01 10:51:33.750 I/app_process( 5131): System.exit called, status: 0
+12-01 10:51:33.750 I/AndroidRuntime( 5131): VM exiting with result code 0.
+12-01 10:51:33.821 D/EGL_emulation( 1390): app_time_stats: avg=586.92ms min=16.60ms max=2927.75ms count=6
+12-01 10:51:33.825 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=2 frameNumber=247 -> producedId=2 frameNumber=102
+12-01 10:51:33.825 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:33.859 I/m.battechno.lms( 5142): Using CollectorTypeCMC GC.
+12-01 10:51:33.862 W/m.battechno.lms( 5142): Unexpected CPU variant for x86: x86_64.
+12-01 10:51:33.862 W/m.battechno.lms( 5142): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-01 10:51:33.889 I/adbd    (  471): jdwp connection from 5142
+12-01 10:51:33.890 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=2 frameNumber=247 -> producedId=2 frameNumber=103
+12-01 10:51:33.890 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:33.893 V/WindowManagerShell( 1116): onTransitionReady(transaction=2873333121907)
+12-01 10:51:33.894 V/WindowManagerShell( 1116): onTransitionReady (#33) android.os.BinderProxy@2f1023a: {id=33 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@d5ad042} m=OPEN f=NONE leash=Surface(name=Task=10)/@0x74e97b7 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@2af853} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd3a8b24 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}]}
+12-01 10:51:33.894 V/WindowManager(  669): Sent Transition (#33) createdAt=12-01 10:51:33.597 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.battechno.lms/.MainActivity } baseActivity=ComponentInfo{com.battechno.lms/com.battechno.lms.MainActivity} topActivity=ComponentInfo{com.battechno.lms/com.battechno.lms.MainActivity} origActivity=null realActivity=ComponentInfo{com.battechno.lms/com.battechno.lms.MainActivity} numActivities=1 lastActiveTime=538482 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{8bede32 Task{88f3c1b #10 type=standard I=com.battechno.lms/.MainActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{da40783 com.battechno.lms.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 33 }
+12-01 10:51:33.895 V/WindowManagerShell( 1116): Playing animation for (#33) android.os.BinderProxy@2f1023a@0
+12-01 10:51:33.896 V/WindowManagerShell( 1116):  try handler com.android.wm.shell.transition.DefaultMixedHandler@4965ac0
+12-01 10:51:33.896 V/WindowManagerShell( 1116):  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@42b53f9
+12-01 10:51:33.896 V/WindowManagerShell( 1116):  try handler com.android.wm.shell.pip.PipTransition@59ecf3e
+12-01 10:51:33.896 V/WindowManagerShell( 1116):  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@fb7519f
+12-01 10:51:33.896 V/WindowManagerShell( 1116):  try handler com.android.wm.shell.recents.RecentsTransitionHandler@be662ec
+12-01 10:51:33.896 V/ShellRecents( 1116): RecentsTransitionHandler.startAnimation: no controller found
+12-01 10:51:33.896 V/WindowManagerShell( 1116):  try handler com.android.wm.shell.splitscreen.StageCoordinator@1c436b5
+12-01 10:51:33.896 V/WindowManagerShell( 1116):  try handler com.android.wm.shell.transition.RemoteTransitionHandler@e34a14a
+12-01 10:51:33.896 V/WindowManagerShell( 1116): Transition doesn't have explicit remote, search filters for match for {id=33 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@d5ad042} m=OPEN f=NONE leash=Surface(name=Task=10)/@0x74e97b7 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@2af853} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd3a8b24 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}]}
+12-01 10:51:33.896 V/WindowManagerShell( 1116):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=undefined independent=true modes=[OPEN,TO_FRONT] flags=IN_TASK_WITH_EMBEDDED_ACTIVITY mustBeTask=false order=ANY topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null},{atype=undefined independent=true modes=[CLOSE,TO_BACK] flags=IN_TASK_WITH_EMBEDDED_ACTIVITY mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@d9ccf8b, appThread = android.app.IApplicationThread$Stub$Proxy@382e868, debugName = OverlaySwipeBack }}
+12-01 10:51:33.896 V/WindowManagerShell( 1116):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@f0332e8, appThread = android.app.IApplicationThread$Stub$Proxy@54f8d01, debugName = LauncherToDream }}
+12-01 10:51:33.897 V/WindowManagerShell( 1116):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@f9b87a6, appThread = android.app.IApplicationThread$Stub$Proxy@8f185e7, debugName = QuickstepLaunchHome }}
+12-01 10:51:33.897 V/WindowManagerShell( 1116):  Delegate animation for (#33) to null
+12-01 10:51:33.897 V/WindowManagerShell( 1116):  try handler com.android.wm.shell.transition.DefaultTransitionHandler@ec968bb
+12-01 10:51:33.897 V/WindowManagerShell( 1116): start default transition animation, info = {id=33 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@d5ad042} m=OPEN f=NONE leash=Surface(name=Task=10)/@0x74e97b7 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@2af853} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd3a8b24 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}]}
+12-01 10:51:33.897 V/WindowManagerShell( 1116): loadAnimation: anim=android.view.animation.AnimationSet@963de89 animAttr=0x13 type=OPEN isEntrance=false
+12-01 10:51:33.904 V/WindowManager(  669):     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-01 10:51:33.904 V/WindowManager(  669):     info={id=33 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+12-01 10:51:33.904 V/WindowManager(  669):         {WCT{RemoteToken{8bede32 Task{88f3c1b #10 type=standard I=com.battechno.lms/.MainActivity}}} m=OPEN f=NONE leash=Surface(name=Task=10)/@0x1b78da6 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},
+12-01 10:51:33.904 V/WindowManager(  669):         {WCT{RemoteToken{f99b400 Task{4e06937 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x261adb5 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}
+12-01 10:51:33.904 V/WindowManager(  669):     ]}
+12-01 10:51:33.936 D/nativeloader( 5142): Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-01 10:51:33.937 V/WindowManagerShell( 1116): loadAnimation: anim=android.view.animation.AnimationSet@d9f1ecb animAttr=0x12 type=OPEN isEntrance=true
+12-01 10:51:33.938 V/WindowManagerShell( 1116):  animated by com.android.wm.shell.transition.DefaultTransitionHandler@ec968bb
+12-01 10:51:33.941 W/Looper  ( 1116): Slow dispatch took 47ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@51bd5c1 m=0
+12-01 10:51:33.941 W/Looper  ( 1116): Slow delivery took 32ms wmshell.main h=android.os.Handler c=android.window.TaskOrganizer$1$$ExternalSyntheticLambda7@c410166 m=0
+12-01 10:51:33.949 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=2 frameNumber=247 -> producedId=2 frameNumber=104
+12-01 10:51:33.949 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:33.970 W/UserManagerService(  669): Requested status bar icon for non-badged user 0
+12-01 10:51:33.987 D/EGL_emulation( 1116): app_time_stats: avg=2955.38ms min=37.32ms max=14610.77ms count=5
+12-01 10:51:34.006 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=2 frameNumber=247 -> producedId=2 frameNumber=105
+12-01 10:51:34.006 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:34.022 D/EGL_emulation( 1390): app_time_stats: avg=2156.78ms min=11.14ms max=16467.59ms count=8
+12-01 10:51:34.074 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=2 frameNumber=247 -> producedId=2 frameNumber=106
+12-01 10:51:34.074 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:34.077 D/ApplicationLoaders( 5142): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-01 10:51:34.103 D/ApplicationLoaders( 5142): Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-01 10:51:34.104 W/ziparchive( 5142): Unable to open '/data/app/~~YvwG_P-EzSiZY187IADung==/com.battechno.lms-VTHtvq-mIvNV__zl3akoqg==/base.dm': No such file or directory
+12-01 10:51:34.104 W/ziparchive( 5142): Unable to open '/data/app/~~YvwG_P-EzSiZY187IADung==/com.battechno.lms-VTHtvq-mIvNV__zl3akoqg==/base.dm': No such file or directory
+12-01 10:51:34.243 W/Looper  ( 1116): Drained
+12-01 10:51:34.248 V/WindowManagerShell( 1116): Transition animation finished (aborted=false), notifying core (#33) android.os.BinderProxy@2f1023a@0
+12-01 10:51:34.254 V/WindowManager(  669): Finish Transition (#33): created at 12-01 10:51:33.597 collect-started=0.252ms request-sent=11.013ms started=23.541ms ready=289.874ms sent=292.213ms finished=653.773ms
+12-01 10:51:34.260 V/WindowManagerShell( 1116): Track 0 became idle
+12-01 10:51:34.260 V/WindowManagerShell( 1116): All active transition animations finished
+12-01 10:51:34.265 W/UserManagerService(  669): Requested status bar icon for non-badged user 0
+12-01 10:51:34.268 W/UserManagerService(  669): Requested status bar icon for non-badged user 0
+12-01 10:51:34.312 D/VRI[NexusLauncherActivity]( 1390): visibilityChanged oldVisibility=true newVisibility=false
+12-01 10:51:34.312 D/NexusLauncherModelDelegate( 1390): notifySmartspaceEvent: SmartspaceTargetEvent{mSmartspaceTarget=null, mSmartspaceActionId='null', mEventType=7}
+12-01 10:51:34.693 D/nativeloader( 5142): Configuring clns-7 for other apk /data/app/~~YvwG_P-EzSiZY187IADung==/com.battechno.lms-VTHtvq-mIvNV__zl3akoqg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~YvwG_P-EzSiZY187IADung==/com.battechno.lms-VTHtvq-mIvNV__zl3akoqg==/lib/x86_64:/data/app/~~YvwG_P-EzSiZY187IADung==/com.battechno.lms-VTHtvq-mIvNV__zl3akoqg==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.battechno.lms
+12-01 10:51:34.716 V/GraphicsEnvironment( 5142): Currently set values for:
+12-01 10:51:34.716 V/GraphicsEnvironment( 5142):   angle_gl_driver_selection_pkgs=[]
+12-01 10:51:34.716 V/GraphicsEnvironment( 5142):   angle_gl_driver_selection_values=[]
+12-01 10:51:34.717 V/GraphicsEnvironment( 5142): Global.Settings values are invalid: number of packages: 0, number of values: 0
+12-01 10:51:34.717 V/GraphicsEnvironment( 5142): Neither updatable production driver nor prerelease driver is supported.
+12-01 10:51:34.730 W/FirebaseApp( 5142): Default FirebaseApp failed to initialize because no default options were found. This usually means that com.google.gms:google-services was not applied to your gradle project.
+12-01 10:51:34.730 I/FirebaseInitProvider( 5142): FirebaseApp initialization unsuccessful
+12-01 10:51:34.731 D/FLTFireContextHolder( 5142): received application context.
+12-01 10:51:34.757 W/OptProp (  669): Cannot read opt property android.window.PROPERTY_COMPAT_ENABLE_FAKE_FOCUS
+12-01 10:51:34.779 E/TransactionExecutor( 5142): Failed to execute the transaction: tId:46408925 ClientTransaction{
+12-01 10:51:34.779 E/TransactionExecutor( 5142): tId:46408925   transactionItems=[
+12-01 10:51:34.779 E/TransactionExecutor( 5142): tId:46408925     LaunchActivityItem{activityToken=android.os.BinderProxy@74363a,intent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.battechno.lms/.MainActivity },ident=44705322,info=ActivityInfo{96d90f4 com.battechno.lms.MainActivity},curConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.40 fontWeightAdjustment=0},overrideConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.3 fontWeightAdjustment=0},deviceId=0,referrer=com.android.shell,procState=2,state=null,persistentState=null,pendingResults=null,pendingNewIntents=null,sceneTransitionInfo=null,profilerInfo=null,assistToken=android.os.BinderProxy@b5316e1,shareableActivityToken=android.os.BinderProxy@65f7c06,activityWindowInfo=ActivityWindowInfo{isEmbedded=false, taskBounds=Rect(0, 0 - 1080, 2400), taskFragmentBounds=Rect(0, 0 - 1080, 2400)}}
+12-01 10:51:34.779 E/TransactionExecutor( 5142): tId:46408925     ResumeActivityItem{mActivityToken=android.os.BinderProxy@74363a,procState=-1,updateProcState=false,isForward=true,shouldSendCompatFakeFocus=false}
+12-01 10:51:34.779 E/TransactionExecutor( 5142): tId:46408925     Target activity: Not found for token: android.os.BinderProxy@74363a
+12-01 10:51:34.779 E/TransactionExecutor( 5142): tId:46408925   ]
+12-01 10:51:34.779 E/TransactionExecutor( 5142): tId:46408925 }
+12-01 10:51:34.779 D/AndroidRuntime( 5142): Shutting down VM
+--------- beginning of crash
+12-01 10:51:34.786 E/AndroidRuntime( 5142): FATAL EXCEPTION: main
+12-01 10:51:34.786 E/AndroidRuntime( 5142): Process: com.battechno.lms, PID: 5142
+12-01 10:51:34.786 E/AndroidRuntime( 5142): java.lang.RuntimeException: Unable to instantiate activity ComponentInfo{com.battechno.lms/com.battechno.lms.MainActivity}: java.lang.ClassNotFoundException: Didn't find class "com.battechno.lms.MainActivity" on path: DexPathList[[zip file "/data/app/~~YvwG_P-EzSiZY187IADung==/com.battechno.lms-VTHtvq-mIvNV__zl3akoqg==/base.apk"],nativeLibraryDirectories=[/data/app/~~YvwG_P-EzSiZY187IADung==/com.battechno.lms-VTHtvq-mIvNV__zl3akoqg==/lib/x86_64, /data/app/~~YvwG_P-EzSiZY187IADung==/com.battechno.lms-VTHtvq-mIvNV__zl3akoqg==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3954)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4235)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:112)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at android.app.servertransaction.TransactionExecutor.executeNonLifecycleItem(TransactionExecutor.java:174)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:109)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:81)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2636)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at android.os.Looper.loopOnce(Looper.java:232)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at android.os.Looper.loop(Looper.java:317)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at android.app.ActivityThread.main(ActivityThread.java:8705)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at java.lang.reflect.Method.invoke(Native Method)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): Caused by: java.lang.ClassNotFoundException: Didn't find class "com.battechno.lms.MainActivity" on path: DexPathList[[zip file "/data/app/~~YvwG_P-EzSiZY187IADung==/com.battechno.lms-VTHtvq-mIvNV__zl3akoqg==/base.apk"],nativeLibraryDirectories=[/data/app/~~YvwG_P-EzSiZY187IADung==/com.battechno.lms-VTHtvq-mIvNV__zl3akoqg==/lib/x86_64, /data/app/~~YvwG_P-EzSiZY187IADung==/com.battechno.lms-VTHtvq-mIvNV__zl3akoqg==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at dalvik.system.BaseDexClassLoader.findClass(BaseDexClassLoader.java:259)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at java.lang.ClassLoader.loadClass(ClassLoader.java:637)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at java.lang.ClassLoader.loadClass(ClassLoader.java:573)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at android.app.AppComponentFactory.instantiateActivity(AppComponentFactory.java:95)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at androidx.core.app.CoreComponentFactory.instantiateActivity(CoreComponentFactory.java:44)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at android.app.Instrumentation.newActivity(Instrumentation.java:1448)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3941)
+12-01 10:51:34.786 E/AndroidRuntime( 5142): 	... 13 more
+12-01 10:51:34.797 I/DropBoxManagerService(  669): add tag=data_app_crash isTagEnabled=true flags=0x2
+12-01 10:51:34.798 W/ActivityTaskManager(  669):   Force finishing activity com.battechno.lms/.MainActivity
+12-01 10:51:34.799 V/WindowManagerShell( 1116): Transition requested (#34): android.os.BinderProxy@4b29c43 TransitionRequestInfo { type = CLOSE, triggerTask = null, pipTask = null, remoteTransition = null, displayChange = null, flags = 16, debugId = 34 }
+12-01 10:51:34.801 D/VRI[NexusLauncherActivity]( 1390): visibilityChanged oldVisibility=false newVisibility=true
+12-01 10:51:34.805 I/Process ( 5142): Sending signal. PID: 5142 SIG: 9
+12-01 10:51:34.806 D/NexusLauncherModelDelegate( 1390): notifySmartspaceEvent: SmartspaceTargetEvent{mSmartspaceTarget=null, mSmartspaceActionId='null', mEventType=6}
+12-01 10:51:34.807 I/BpBinder(  468): onLastStrongRef automatically unlinking death recipients: 
+12-01 10:51:34.847 I/ActivityManager(  669): Process com.battechno.lms (pid 5142) has died: fg  TOP 
+12-01 10:51:34.869 I/adbd    (  471): Remote process closed the socket (on MSG_PEEK)
+12-01 10:51:34.873 I/libprocessgroup(  669): Removed cgroup /sys/fs/cgroup/uid_10209/pid_5142
+12-01 10:51:34.900 I/TopTaskTracker( 1390): onTaskMovedToFront: (moved taskInfo to front) taskId=7, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity }
+12-01 10:51:34.905 I/Zygote  (  426): Process 5142 exited due to signal 9 (Killed)
+12-01 10:51:34.911 I/netd    (  425): tetherGetStats() -> {[]} <0.56ms>
+12-01 10:51:34.915 D/StatsLog( 1390): LAUNCHER_ONRESUME
+12-01 10:51:34.917 D/WindowManagerShell( 1116): setLauncherKeepClearAreaHeight: visible=true, height=527
+12-01 10:51:34.922 D/DisplayManagerService(  669): Drop pending events for gone uid 10209
+12-01 10:51:34.922 D/InetDiagMessage(  669): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-01 10:51:34.928 D/InetDiagMessage(  669): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-01 10:51:34.928 D/InetDiagMessage(  669): Destroyed live tcp sockets for uids={10209} in 7ms
+12-01 10:51:34.928 V/WindowManagerShell( 1116): onTransitionReady(transaction=2873333121926)
+12-01 10:51:34.928 V/WindowManagerShell( 1116): onTransitionReady (#34) android.os.BinderProxy@4b29c43: {id=34 t=CLOSE f=0x10 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@f4faaec} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0xa7b22c0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@987deb5} m=CLOSE f=NONE leash=Surface(name=Task=10)/@0xb847bf9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{3ef8618 token=android.os.Binder@16795fb})/@0xc4d73e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-01 10:51:34.930 V/WindowManagerShell( 1116): Playing animation for (#34) android.os.BinderProxy@4b29c43@0
+12-01 10:51:34.931 V/WindowManagerShell( 1116):  try handler com.android.wm.shell.transition.DefaultMixedHandler@4965ac0
+12-01 10:51:34.932 V/WindowManagerShell( 1116):  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@42b53f9
+12-01 10:51:34.932 V/WindowManagerShell( 1116):  try handler com.android.wm.shell.pip.PipTransition@59ecf3e
+12-01 10:51:34.932 V/WindowManagerShell( 1116):  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@fb7519f
+12-01 10:51:34.932 V/WindowManagerShell( 1116):  try handler com.android.wm.shell.recents.RecentsTransitionHandler@be662ec
+12-01 10:51:34.932 V/ShellRecents( 1116): RecentsTransitionHandler.startAnimation: no controller found
+12-01 10:51:34.932 V/WindowManagerShell( 1116):  try handler com.android.wm.shell.splitscreen.StageCoordinator@1c436b5
+12-01 10:51:34.932 V/WindowManagerShell( 1116):  try handler com.android.wm.shell.transition.RemoteTransitionHandler@e34a14a
+12-01 10:51:34.932 V/WindowManagerShell( 1116): Transition doesn't have explicit remote, search filters for match for {id=34 t=CLOSE f=0x10 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@f4faaec} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0xa7b22c0 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@987deb5} m=CLOSE f=NONE leash=Surface(name=Task=10)/@0xb847bf9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{3ef8618 token=android.os.Binder@16795fb})/@0xc4d73e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-01 10:51:34.932 V/WindowManagerShell( 1116):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=undefined independent=true modes=[OPEN,TO_FRONT] flags=IN_TASK_WITH_EMBEDDED_ACTIVITY mustBeTask=false order=ANY topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null},{atype=undefined independent=true modes=[CLOSE,TO_BACK] flags=IN_TASK_WITH_EMBEDDED_ACTIVITY mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@d9ccf8b, appThread = android.app.IApplicationThread$Stub$Proxy@382e868, debugName = OverlaySwipeBack }}
+12-01 10:51:34.933 V/WindowManagerShell( 1116):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@f0332e8, appThread = android.app.IApplicationThread$Stub$Proxy@54f8d01, debugName = LauncherToDream }}
+12-01 10:51:34.933 V/WindowManagerShell( 1116):  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@f9b87a6, appThread = android.app.IApplicationThread$Stub$Proxy@8f185e7, debugName = QuickstepLaunchHome }}
+12-01 10:51:34.933 D/RemoteTransitionHandler( 1116): Found filterPair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@f9b87a6, appThread = android.app.IApplicationThread$Stub$Proxy@8f185e7, debugName = QuickstepLaunchHome }}
+12-01 10:51:34.933 V/WindowManagerShell( 1116):  Delegate animation for (#34) to RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@f9b87a6, appThread = android.app.IApplicationThread$Stub$Proxy@8f185e7, debugName = QuickstepLaunchHome }
+12-01 10:51:34.942 E/FrameEvents( 1390): addRelease: Did not find frame.
+12-01 10:51:34.945 W/AppSearchIcing(  669): icing-search-engine.cc:321: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-01 10:51:34.946 D/QuickstepModelDelegate( 1390): notifyAppTargetEvent action=1 launchLocation=workspace/0/[-1,-1]/[1,1]
+12-01 10:51:34.947 D/StateManager( 1390): createAtomicAnimation - fromState: Background, toState: Normal, partial trace:
+12-01 10:51:34.947 D/StateManager( 1390): 	at com.android.quickstep.util.WorkspaceRevealAnim.prepareToAnimate(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:22)
+12-01 10:51:34.947 D/StateManager( 1390): 	at com.android.quickstep.util.WorkspaceRevealAnim.<init>(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:11)
+12-01 10:51:34.947 D/StateManager( 1390): 	at com.android.launcher3.QuickstepTransitionManager.createWallpaperOpenAnimations(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:735)
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): AppSearch 0-state cache not available, fallback to AGA
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): java.util.concurrent.CompletionException: java.util.NoSuchElementException: No value present
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): 	at java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:308)
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): 	at java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:323)
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): 	at java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:684)
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): 	at java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:486)
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): 	at java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2138)
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): 	at com.google.android.apps.nexuslauncher.allapps.E0.onResult(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:67)
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): 	at android.app.appsearch.SearchSessionUtil$1.lambda$onResult$0(go/retraceme 64eee9e9f568ff45978879ad2ff83146f2618ee8a88278736fbdf5fae931976e:144)
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): 	at android.app.appsearch.SearchSessionUtil$1.$r8$lambda$CEk3q8sDAQVhU3rQwVueB8FAj_M(go/retraceme 64eee9e9f568ff45978879ad2ff83146f2618ee8a88278736fbdf5fae931976e:1)
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): 	at android.app.appsearch.SearchSessionUtil$1$$ExternalSyntheticLambda0.run(go/retraceme 64eee9e9f568ff45978879ad2ff83146f2618ee8a88278736fbdf5fae931976e:22)
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): 	at android.os.Handler.handleCallback(Handler.java:959)
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): 	at android.os.Looper.loopOnce(Looper.java:232)
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): 	at android.os.Looper.loop(Looper.java:317)
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): 	at android.os.HandlerThread.run(HandlerThread.java:85)
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): Caused by: java.util.NoSuchElementException: No value present
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): 	at java.util.Optional.get(Optional.java:143)
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): 	at com.google.android.apps.nexuslauncher.allapps.E0.onResult(go/retraceme 31f9979659277bb965985aff1272c33e3c3c9e755b77166d20a2465454178f2c:28)
+12-01 10:51:34.947 D/OneSearchSuggestProvider( 1390): 	... 8 more
+12-01 10:51:34.952 D/OneSearchSuggestProvider( 1390): Established or reuse existing binder channel authority=com.google.android.googlequicksearchbox
+12-01 10:51:34.960 D/InetDiagMessage(  669): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-01 10:51:34.961 D/InetDiagMessage(  669): Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-01 10:51:34.962 D/InetDiagMessage(  669): Destroyed live tcp sockets for uids={20209} in 33ms
+12-01 10:51:35.013 I/AiAiEcho( 1647): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-01 10:51:35.014 I/AiAiEcho( 1647): EchoTargets: 
+12-01 10:51:35.014 I/AiAiEcho( 1647): Filtered by AiAi flag check: 
+12-01 10:51:35.014 I/AiAiEcho( 1647): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-01 10:51:35.017 I/AiAiEcho( 1647): Ranked targets strategy: SORT, count: 0, ranking metadata:  [CONTEXT ratelimit_period="10 SECONDS" ]
+12-01 10:51:35.018 I/AiAiEcho( 1647): #remoteViewsTwiddler: feature disabled.
+12-01 10:51:35.021 I/AiAiEcho( 1647): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-01 10:51:35.030 V/WindowManager(  669): Sent Transition (#34) createdAt=12-01 10:51:34.798 via request=TransitionRequestInfo { type = CLOSE, triggerTask = null, pipTask = null, remoteTransition = null, displayChange = null, flags = 16, debugId = 34 }
+12-01 10:51:35.033 V/WindowManager(  669):     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-01 10:51:35.034 V/WindowManager(  669):     info={id=34 t=CLOSE f=0x10 trk=0 r=[0@Point(0, 0)] c=[
+12-01 10:51:35.034 V/WindowManager(  669):         {WCT{RemoteToken{f99b400 Task{4e06937 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x261adb5 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},
+12-01 10:51:35.034 V/WindowManager(  669):         {WCT{RemoteToken{8bede32 Task{88f3c1b #10 type=standard I=com.battechno.lms/.MainActivity}}} m=CLOSE f=NONE leash=Surface(name=Task=10)/@0x1b78da6 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},
+12-01 10:51:35.034 V/WindowManager(  669):         {null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{3ef8618 token=android.os.Binder@16795fb})/@0x358d78f sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}
+12-01 10:51:35.034 V/WindowManager(  669):     ]}
+12-01 10:51:35.065 D/EGL_emulation( 1116): app_time_stats: avg=176.40ms min=2.44ms max=798.13ms count=5
+12-01 10:51:35.069 D/EGL_emulation( 1390): app_time_stats: avg=41.99ms min=2.36ms max=428.86ms count=13
+12-01 10:51:35.071 V/WindowManagerShell( 1116):  animated by com.android.wm.shell.transition.RemoteTransitionHandler@e34a14a
+12-01 10:51:35.071 W/Looper  ( 1116): Slow dispatch took 142ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@a0289d8 m=0
+12-01 10:51:35.073 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=2
+12-01 10:51:35.073 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:35.074 I/RanchuHwc(  447): logCompositionFallbackIfChanged: layer 23 CompositionType fallback from 2 to 1
+12-01 10:51:35.090 W/IPCThreadState(  485): Sending oneway calls to frozen process.
+12-01 10:51:35.094 I/RanchuHwc(  447): logCompositionFallbackIfChanged: layer 24 CompositionType fallback from 2 to 1
+12-01 10:51:35.095 D/SsBaseTemplateCard( 1390): No text view can be set up
+12-01 10:51:35.095 D/SsBaseTemplateCard( 1390): Passed-in item info is null
+12-01 10:51:35.095 D/SsBaseTemplateCard( 1390): Passed-in item info is null
+12-01 10:51:35.095 D/SsBaseTemplateCard( 1390): Passed-in item info is null
+12-01 10:51:35.095 I/SsBaseTemplateCard( 1390): Secondary card pane is null
+12-01 10:51:35.095 D/SearchTargetUtil( 1390): query= size=0
+12-01 10:51:35.172 W/UserManagerService(  669): Requested status bar icon for non-badged user 0
+12-01 10:51:35.175 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=3
+12-01 10:51:35.175 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:35.179 W/WindowOnBackDispatcher( 1116): sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$ExternalSyntheticLambda11@fae6dea
+12-01 10:51:35.184 D/CoreBackPreview(  669): Window{95b7ef7 u0 Splash Screen com.battechno.lms EXITING}: Setting back callback null
+12-01 10:51:35.186 W/InputManager-JNI(  669): Input channel object '95b7ef7 Splash Screen com.battechno.lms (client)' was disposed without first being removed with the input manager!
+12-01 10:51:35.222 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=4
+12-01 10:51:35.222 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:35.290 I/ImeTracker(  669): com.google.android.apps.nexuslauncher:9000008a: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-01 10:51:35.290 I/ImeTracker(  669): com.google.android.apps.nexuslauncher:9000008a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-01 10:51:35.296 I/GoogleInputMethodService( 2468): GoogleInputMethodService.onFinishInput():3157 
+12-01 10:51:35.298 I/GoogleInputMethodService( 2468): GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 0, locked = false
+12-01 10:51:35.298 I/GoogleInputMethodService( 2468): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.google.android.apps.nexuslauncher, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-01 10:51:35.300 W/ActivityTaskManager(  669): Activity top resumed state loss timeout for ActivityRecord{2aa262a u0 com.battechno.lms/.MainActivity t10 f} isExiting}
+12-01 10:51:35.300 I/GoogleInputMethodService( 2468): GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 1, locked = false
+12-01 10:51:35.301 I/AndroidIME( 2468): InputBundleManager.loadActiveInputBundleId():450 loadActiveInputBundleId: und-Latn-x-password, password
+12-01 10:51:35.309 W/PackageConfigPersister(  669): App-specific configuration not found for packageName: com.google.android.apps.nexuslauncher and userId: 0
+12-01 10:51:35.319 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=5
+12-01 10:51:35.319 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:35.334 V/WindowManagerShell( 1116): Transition animation finished (aborted=false), notifying core (#34) android.os.BinderProxy@4b29c43@0
+12-01 10:51:35.353 V/WindowManagerShell( 1116): Track 0 became idle
+12-01 10:51:35.353 V/WindowManagerShell( 1116): All active transition animations finished
+12-01 10:51:35.356 V/WindowManager(  669): Finish Transition (#34): created at 12-01 10:51:34.798 collect-started=0.029ms request-sent=0.055ms started=5.855ms ready=113.969ms sent=127.959ms finished=546.053ms
+12-01 10:51:35.382 W/UserManagerService(  669): Requested status bar icon for non-badged user 0
+12-01 10:51:35.382 W/UserManagerService(  669): Requested status bar icon for non-badged user 0
+12-01 10:51:35.446 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=6
+12-01 10:51:35.446 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:35.506 I/TopTaskTracker( 1390): onTaskRemoved: taskId=10
+12-01 10:51:35.506 I/TopTaskTracker( 1390): onTaskRemoved: taskId=10
+12-01 10:51:35.564 W/IPCThreadState(  669): Sending oneway calls to frozen process.
+12-01 10:51:35.567 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=7
+12-01 10:51:35.567 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:35.604 W/IPCThreadState(  669): Sending oneway calls to frozen process.
+12-01 10:51:35.610 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=8
+12-01 10:51:35.610 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:35.711 W/FrameTracker( 1390): Missed App frame:UNKNOWN: 76, 24213, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-01 10:51:35.711 W/FrameTracker( 1390): Missed SF frame:UNKNOWN: 76, 24213, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-01 10:51:35.711 W/FrameTracker( 1390): Missing HWUI jank callback for vsyncId: 24213, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-01 10:51:35.711 W/FrameTracker( 1390): Missed App frame:UNKNOWN: 74, 24242, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-01 10:51:35.711 W/FrameTracker( 1390): Missed SF frame:UNKNOWN: 74, 24242, 0, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-01 10:51:35.711 W/FrameTracker( 1390): Missing HWUI jank callback for vsyncId: 24242, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-01 10:51:35.712 W/FrameTracker( 1390): Missed App frame:UNKNOWN: 74, 24278, 214008890, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-01 10:51:35.712 W/FrameTracker( 1390): Missed SF frame:UNKNOWN: 74, 24278, 214008890, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-01 10:51:35.712 W/FrameTracker( 1390): Missed App frame:UNKNOWN: 74, 24344, 166500388, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-01 10:51:35.712 W/FrameTracker( 1390): Missed SF frame:UNKNOWN: 74, 24344, 166500388, CUJ=J<LAUNCHER_APP_CLOSE_TO_HOME_FALLBACK>
+12-01 10:51:35.782 I/system_server(  669): NativeAlloc concurrent mark compact GC freed 17MB AllocSpace bytes, 52(1024KB) LOS objects, 48% free, 25MB/49MB, paused 3.984ms,12.859ms total 736.212ms
+12-01 10:51:35.784 I/BpBinder(  669): onLastStrongRef automatically unlinking death recipients: 
+12-01 10:51:35.811 W/system_server(  669): ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/LatinIMEGooglePrebuilt/LatinIMEGooglePrebuilt.apk' with 1 weak references
+12-01 10:51:35.812 W/system_server(  669): ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/GoogleTTS/GoogleTTS.apk' with 1 weak references
+12-01 10:51:35.824 I/DropBoxManagerService(  669): add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-01 10:51:35.868 I/DropBoxManagerService(  669): add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-01 10:51:36.235 D/EGL_emulation( 1390): app_time_stats: avg=144.27ms min=28.94ms max=624.90ms count=8
+12-01 10:51:36.241 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=9
+12-01 10:51:36.241 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:36.291 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=10
+12-01 10:51:36.291 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:36.341 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=11
+12-01 10:51:36.341 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:36.394 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=12
+12-01 10:51:36.394 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:36.443 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=13
+12-01 10:51:36.443 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:36.495 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=14
+12-01 10:51:36.495 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:36.546 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=15
+12-01 10:51:36.546 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:36.595 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=16
+12-01 10:51:36.595 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:36.657 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=17
+12-01 10:51:36.657 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:36.691 W/IPCThreadState(  669): Sending oneway calls to frozen process.
+12-01 10:51:36.717 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=18
+12-01 10:51:36.717 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:36.782 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=19
+12-01 10:51:36.782 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:36.847 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=20
+12-01 10:51:36.848 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+--------- beginning of kernel
+12-01 10:51:36.829 I/servicemanager(    0): Notifying artd they don't (previously: do) have clients when we now have no record of a client
+12-01 10:51:36.852 I/servicemanager(    0): Caller(pid=4719,uid=1082,sid=u:r:artd:s0) Unregistering artd
+12-01 10:51:36.873 I/AidlLazyServiceRegistrar( 4719): Process has 0 (of 1 available) client(s) in use after notification artd has clients: 0
+12-01 10:51:36.873 I/AidlLazyServiceRegistrar( 4719): Trying to shut down the service. No clients in use for any service in process.
+12-01 10:51:36.859 I/BpBinder(    0): onLastStrongRef automatically unlinking death recipients:
+12-01 10:51:36.890 I/AidlLazyServiceRegistrar( 4719): Unregistered all clients and exiting
+12-01 10:51:36.880 I/init    (    0): Service 'artd' (pid 4719) exited with status 0 oneshot service took 99.745003 seconds in background
+12-01 10:51:36.886 I/init    (    0): Sending signal 9 to service 'artd' (pid 4719) process group...
+12-01 10:51:36.887 I/libprocessgroup(    0): Removed cgroup /sys/fs/cgroup/uid_1082/pid_4719
+12-01 10:51:36.914 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=21
+12-01 10:51:36.914 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:36.976 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=22
+12-01 10:51:36.976 D/OomAdjuster(  669): Not killing cached processes
+12-01 10:51:36.976 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:37.028 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=23
+12-01 10:51:37.028 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:37.080 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=24
+12-01 10:51:37.080 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:37.621 E/TaskPersister(  669): File error accessing recents directory (directory doesn't exist?).
+12-01 10:51:37.967 W/ProcessStats(  669): Tracking association SourceState{d12a989 com.google.android.gms.persistent/10143 BTop #6927} whose proc state 2 is better than process ProcessState{852121a com.google.android.gms/10143 pkg=com.google.android.gms} proc state 14 (98 skipped)
+12-01 10:51:38.397 D/EGL_emulation( 1390): app_time_stats: avg=112.85ms min=14.08ms max=1316.67ms count=16
+12-01 10:51:38.408 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=25
+12-01 10:51:38.408 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:38.459 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=26
+12-01 10:51:38.459 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:38.514 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=27
+12-01 10:51:38.514 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:38.568 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=28
+12-01 10:51:38.569 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:38.624 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=29
+12-01 10:51:38.624 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:38.678 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=30
+12-01 10:51:38.678 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:38.734 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=31
+12-01 10:51:38.734 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:38.792 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=32
+12-01 10:51:38.792 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:38.854 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=33
+12-01 10:51:38.854 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:38.922 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=34
+12-01 10:51:38.922 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:38.980 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=35
+12-01 10:51:38.980 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:39.036 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=36
+12-01 10:51:39.036 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:39.099 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=37
+12-01 10:51:39.099 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:39.158 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=38
+12-01 10:51:39.159 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:39.243 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=39
+12-01 10:51:39.243 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:39.290 E/SurfaceFlinger(  468): Out of order buffers detected for RequestedLayerState{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#104 parentId=103} producedId=3 frameNumber=247 -> producedId=3 frameNumber=40
+12-01 10:51:39.291 D/SurfaceFlinger(  468): TransactionTraceWriter: file=/data/misc/wmtrace/out_of_order_buffers_transactions_trace.winscope already exists
+12-01 10:51:39.880 I/logd    (    0): logdr: UID=2000 GID=2000 PID=5166 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

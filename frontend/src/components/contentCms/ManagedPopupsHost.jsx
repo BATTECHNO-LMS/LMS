@@ -41,17 +41,18 @@ export function ManagedPopupsHost({
   externalWinner = undefined,
   onCandidatesChange,
 } = {}) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const location = useLocation();
   const qc = useQueryClient();
   const [localDismissed, setLocalDismissed] = useState(() => new Set());
   const viewedRef = useRef(loadViewedSet());
   const viewTimerRef = useRef(null);
 
+  const popupsKey = ['cms', 'popups', 'active', user?.id ?? 'anonymous'];
   const { data } = useQuery({
-    queryKey: ['cms', 'popups', 'active'],
+    queryKey: popupsKey,
     queryFn: () => fetchActivePopups(),
-    enabled: Boolean(isAuthenticated),
+    enabled: Boolean(isAuthenticated) && Boolean(user?.id),
     staleTime: 60_000,
     refetchOnWindowFocus: false,
   });
@@ -106,7 +107,7 @@ export function ManagedPopupsHost({
     };
   }, [show, winner?.id]);
 
-  const invalidate = () => qc.invalidateQueries({ queryKey: ['cms', 'popups', 'active'] });
+  const invalidate = () => qc.invalidateQueries({ queryKey: popupsKey });
 
   const dismissMut = useMutation({
     mutationFn: () => dismissPopup(winner.id),

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -17,9 +17,14 @@ import { getRememberedPortalLoginPath, portalTypeFromToken } from '../../../util
 import { resolveAuthenticatedLandingRoute } from '../../../utils/resolveAuthenticatedLandingRoute.js';
 import { PORTAL_SELECTION_PATH } from '../../../constants/portalConfig.js';
 import { endCurrentSession } from '../session/sessionApi.js';
-import { SessionManager } from '../session/SessionManager.jsx';
-import { StepUpProvider } from '../mfa/components/StepUpProvider.jsx';
 import { getSecurityPathForUser } from '../../../utils/securityPath.js';
+
+const SessionManager = lazy(() =>
+  import('../session/SessionManager.jsx').then((m) => ({ default: m.SessionManager }))
+);
+const StepUpProvider = lazy(() =>
+  import('../mfa/components/StepUpProvider.jsx').then((m) => ({ default: m.StepUpProvider }))
+);
 import {
   AUTH_CHANNEL_NAME,
   LAST_ACTIVITY_PING_STORAGE_KEY,
@@ -402,8 +407,12 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={value}>
       {children}
-      {user ? <SessionManager onExpire={expireSession} onLogout={logout} /> : null}
-      {user ? <StepUpProvider securityPath={getSecurityPathForUser(user)} /> : null}
+      {user ? (
+        <Suspense fallback={null}>
+          <SessionManager onExpire={expireSession} onLogout={logout} />
+          <StepUpProvider securityPath={getSecurityPathForUser(user)} />
+        </Suspense>
+      ) : null}
     </AuthContext.Provider>
   );
 }

@@ -1,0 +1,1 @@
+Port 4008 is already in use. Stop the other process or set PORT in backend/.env.

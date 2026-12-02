@@ -1,4 +1,4 @@
-const ExcelJS = require('exceljs');
+const { getExcelJS } = require('../../shared/lazy/exceljs');
 
 const NAVY = 'FF1B2A4A';
 const WHITE = 'FFFFFFFF';
@@ -29,7 +29,7 @@ function addTable(ws, headers, rows) {
 }
 
 async function exportGlobalReportExcel(report) {
-  const wb = new ExcelJS.Workbook();
+  const wb = new (getExcelJS()).Workbook();
   wb.creator = 'eprojecto';
   const s = report.summary ?? {};
 

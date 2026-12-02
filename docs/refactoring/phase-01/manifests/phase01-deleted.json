@@ -1,0 +1,26 @@
+{
+  "phase": 1,
+  "date": "2026-11-29",
+  "head": "30e78ee99ed37fb4f02e074da44d20e99be0ba53",
+  "deletedFiles": [
+    "frontend/src/pages/admin/index.js",
+    "frontend/src/pages/auth/index.js",
+    "frontend/src/pages/student/index.js",
+    "frontend/src/pages/instructor/index.js",
+    "frontend/src/pages/reviewer/index.js"
+  ],
+  "removedExports": [
+    { "file": "frontend/src/app/router/lazyPages.js", "export": "HomePage" }
+  ],
+  "removedDependencies": [
+    { "package": "resend", "manifest": "backend/package.json" }
+  ],
+  "hygiene": [
+    ".gitignore",
+    "frontend/vite.config.js",
+    "frontend/.dockerignore",
+    "backend/.dockerignore",
+    ".vscode/settings.json"
+  ],
+  "rollbackDir": "docs/refactoring/phase-01/rollback-snapshot"
+}

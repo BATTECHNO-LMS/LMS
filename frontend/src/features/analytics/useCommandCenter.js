@@ -9,6 +9,8 @@ import {
 } from './commandCenter.service.js';
 import { triggerUnauthorized } from '../../services/authSessionBridge.js';
 import { isSessionEndCode } from '../auth/session/sessionPolicy.js';
+import { connectManagedEventSource } from '../../lib/sseManager.js';
+import { queryKeys } from '../../lib/queryKeys.js';
 
 const FILTER_KEYS = [
   'period',
@@ -67,25 +69,30 @@ export function useCommandCenter() {
   }, [searchParams, setSearchParams]);
 
   const overviewQuery = useQuery({
-    queryKey: ['analytics', 'command-center', filters],
+    queryKey: queryKeys.analytics.commandCenter(filters),
     queryFn: () => fetchCommandCenterOverview(filters),
     staleTime: 20_000,
     placeholderData: keepPreviousData,
     // Historical overview keeps its own refresh only while the live stream is down.
     refetchInterval: liveStatus === 'sse' ? false : 30_000,
+    refetchIntervalInBackground: false,
   });
 
   const filtersQuery = useQuery({
-    queryKey: ['analytics', 'command-center-filters', filters.organizationType, filters.organizationId],
+    queryKey: queryKeys.analytics.commandCenterFilters(
+      filters.organizationType,
+      filters.organizationId
+    ),
     queryFn: () => fetchCommandCenterFilters(filters),
     staleTime: 60_000,
   });
 
   const liveQuery = useQuery({
-    queryKey: ['analytics', 'command-center-live', filters],
+    queryKey: queryKeys.analytics.commandCenterLive(filters),
     queryFn: () => fetchCommandCenterLive(filters),
     staleTime: 8_000,
     refetchInterval: liveStatus === 'sse' ? false : 30_000,
+    refetchIntervalInBackground: false,
   });
 
   useEffect(() => {
@@ -93,74 +100,17 @@ export function useCommandCenter() {
   }, [overviewQuery.data?.generatedAt]);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof EventSource === 'undefined') {
-      setLiveStatus('polling');
-      return undefined;
-    }
-    let es;
-    let backoff = 2000;
-    let timer;
-    let stopped = false;
-
-    const connect = () => {
-      if (stopped || document.hidden) return;
-      if (es && es.readyState !== EventSource.CLOSED) return;
-      try {
-        es?.close();
-        es = new EventSource(commandCenterLiveUrl(filters));
-        es.addEventListener('snapshot', (event) => {
-          try {
-            const payload = JSON.parse(event.data);
-            setLive(payload);
-            setLiveStatus('sse');
-            setLastUpdated(payload.generatedAt || new Date().toISOString());
-            backoff = 2000;
-          } catch {
-            /* ignore malformed frames */
-          }
-        });
-        es.addEventListener('auth', (event) => {
-          setLiveStatus('auth');
-          es.close();
-          let code = null;
-          try {
-            code = JSON.parse(event.data)?.code || null;
-          } catch {
-            /* ignore */
-          }
-          if (isSessionEndCode(code)) triggerUnauthorized(code);
-        });
-        es.onerror = () => {
-          es.close();
-          es = undefined;
-          setLiveStatus('polling');
-          backoff = Math.min(backoff * 2, 30_000);
-          if (timer) window.clearTimeout(timer);
-          timer = window.setTimeout(connect, backoff);
-        };
-      } catch {
-        setLiveStatus('polling');
-      }
-    };
-
-    const onVis = () => {
-      if (document.hidden) {
-        es?.close();
-        es = undefined;
-        if (timer) window.clearTimeout(timer);
-        return;
-      }
-      connect();
-    };
-
-    connect();
-    document.addEventListener('visibilitychange', onVis);
-    return () => {
-      stopped = true;
-      document.removeEventListener('visibilitychange', onVis);
-      es?.close();
-      if (timer) window.clearTimeout(timer);
-    };
+    return connectManagedEventSource({
+      url: commandCenterLiveUrl(filters),
+      onSnapshot: (payload) => {
+        setLive(payload);
+        setLastUpdated(payload.generatedAt || new Date().toISOString());
+      },
+      onStatus: setLiveStatus,
+      onAuth: (code) => {
+        if (isSessionEndCode(code)) triggerUnauthorized(code);
+      },
+    });
   }, [filters]);
 
   useEffect(() => {

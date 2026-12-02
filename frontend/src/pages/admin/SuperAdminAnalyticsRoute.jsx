@@ -3,9 +3,10 @@ import { useAuth } from '../../features/auth/index.js';
 import { ROLES } from '../../constants/roles.js';
 import { UnauthorizedPage } from '../../components/permissions/UnauthorizedPage.jsx';
 import { AnalyticsCommandCenterPage } from './analytics/AnalyticsCommandCenterPage.jsx';
+import '../../features/analytics/styles/ensureAnalyticsStyles.js';
+import { I18nNamespaceGate } from '../../i18n/index.js';
 
-/** Command Center for super_admin and organization admin. */
-export function SuperAdminAnalyticsRoute() {
+function SuperAdminAnalyticsRouteInner() {
   const { user } = useAuth();
   const { t } = useTranslation('analytics');
   const allowed = user?.role === ROLES.SUPER_ADMIN || user?.role === ROLES.ADMIN || user?.isGlobal;
@@ -15,4 +16,13 @@ export function SuperAdminAnalyticsRoute() {
   }
 
   return <AnalyticsCommandCenterPage />;
+}
+
+/** Command Center for super_admin and organization admin. */
+export function SuperAdminAnalyticsRoute() {
+  return (
+    <I18nNamespaceGate ns={['analytics']}>
+      <SuperAdminAnalyticsRouteInner />
+    </I18nNamespaceGate>
+  );
 }

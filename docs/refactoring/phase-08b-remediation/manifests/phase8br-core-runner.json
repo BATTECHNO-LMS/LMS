@@ -1,0 +1,192 @@
+{
+  "measuredAt": "2026-11-29T18:54:49.130Z",
+  "suites": {
+    "SEC-AUTH": [
+      {
+        "name": "register_new_user",
+        "ok": true,
+        "status": 201,
+        "deliveryFailed": null
+      },
+      {
+        "name": "otp_captured_locally",
+        "ok": true,
+        "digits": 6
+      },
+      {
+        "name": "invalid_otp_rejected",
+        "ok": true,
+        "status": 400
+      },
+      {
+        "name": "otp_verify_success",
+        "ok": true,
+        "status": 200
+      },
+      {
+        "name": "otp_replay_rejected_or_already_verified",
+        "ok": true,
+        "status": 200,
+        "already": true
+      },
+      {
+        "name": "email_verified_persisted",
+        "ok": true,
+        "hasVerifiedAt": true
+      },
+      {
+        "name": "otp_rows_persisted",
+        "ok": true,
+        "count": 1
+      },
+      {
+        "name": "duplicate_registration_rejected",
+        "ok": true,
+        "status": 409
+      },
+      {
+        "name": "forgot_password_accepted",
+        "ok": true,
+        "status": 200
+      },
+      {
+        "name": "password_reset_otp_captured",
+        "ok": true,
+        "digits": 6
+      },
+      {
+        "name": "password_reset_otp_verified",
+        "ok": true,
+        "status": 200,
+        "hasResetToken": true
+      },
+      {
+        "name": "password_reset_success",
+        "ok": true,
+        "status": 200
+      },
+      {
+        "name": "login_after_reset_contract",
+        "ok": true,
+        "status": 403,
+        "hasToken": false
+      },
+      {
+        "name": "seeded_student_login",
+        "ok": true,
+        "status": 200
+      },
+      {
+        "name": "admin_a_mfa_session",
+        "ok": true,
+        "via": "enrolled",
+        "status": 200
+      },
+      {
+        "name": "admin_b_mfa_session",
+        "ok": true,
+        "via": "enrolled",
+        "status": 200
+      }
+    ],
+    "TENANT": [
+      {
+        "name": "student_denied_admin_opportunity",
+        "ok": true,
+        "status": 403
+      },
+      {
+        "name": "admin_b_denied_uni_a_opportunity",
+        "ok": true,
+        "status": 403,
+        "code": "SERVER_ERROR"
+      },
+      {
+        "name": "admin_b_hours_mutation_denied",
+        "ok": true,
+        "status": 403,
+        "code": "SERVER_ERROR"
+      },
+      {
+        "name": "admin_b_hours_not_persisted",
+        "ok": true,
+        "before": 0,
+        "after": 0
+      },
+      {
+        "name": "admin_a_same_tenant_opportunity_ok",
+        "ok": true,
+        "status": 200
+      },
+      {
+        "name": "student_b_apply_uni_a_denied",
+        "ok": true,
+        "status": 403
+      }
+    ],
+    "FT-LIFECYCLE": [
+      {
+        "name": "create_opportunity",
+        "ok": true,
+        "status": 201
+      },
+      {
+        "name": "publish_opportunity",
+        "ok": true,
+        "status": 200
+      },
+      {
+        "name": "student_lists_opportunities",
+        "ok": true,
+        "status": 200
+      },
+      {
+        "name": "student_apply",
+        "ok": true,
+        "status": 201
+      },
+      {
+        "name": "approve_application",
+        "ok": true,
+        "status": 200
+      },
+      {
+        "name": "set_completed_hours_140",
+        "ok": true,
+        "status": 200,
+        "code": null
+      },
+      {
+        "name": "hours_persisted_140",
+        "ok": true,
+        "hours": 140,
+        "training_status": "pre_assessment_pending",
+        "status": "approved"
+      },
+      {
+        "name": "progress_endpoint",
+        "ok": true,
+        "status": 200
+      }
+    ]
+  },
+  "emailSanitized": [
+    {
+      "purpose": "EMAIL_VERIFICATION",
+      "toMasked": "re***@synth-uni-a.test",
+      "at": 1795978490352,
+      "otpDigits": 6
+    },
+    {
+      "purpose": "PASSWORD_RESET",
+      "toMasked": "re***@synth-uni-a.test",
+      "at": 1795978490404,
+      "otpDigits": 6
+    }
+  ],
+  "summary": {
+    "passed": 30,
+    "failed": 0,
+    "total": 30
+  }
+}

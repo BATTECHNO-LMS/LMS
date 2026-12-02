@@ -1,0 +1,52 @@
+{
+  "measuredAt": "2026-11-29T17:51:04.283Z",
+  "entryChunk": {
+    "role": "entry",
+    "href": "/assets/index-Dq392h0C.js",
+    "raw": 287461,
+    "gzip": 83655
+  },
+  "modulepreloads": [
+    {
+      "role": "modulepreload",
+      "href": "/assets/react-vendor-CCvOV8qn.js",
+      "raw": 142232,
+      "gzip": 45575
+    },
+    {
+      "role": "modulepreload",
+      "href": "/assets/i18n-Co4clWl7.js",
+      "raw": 49500,
+      "gzip": 16255
+    },
+    {
+      "role": "modulepreload",
+      "href": "/assets/tanstack-query-DICeth5A.js",
+      "raw": 45073,
+      "gzip": 13430
+    },
+    {
+      "role": "modulepreload",
+      "href": "/assets/react-router-B_xAidoW.js",
+      "raw": 23329,
+      "gzip": 8597
+    }
+  ],
+  "initialJsGraph": {
+    "rawBytes": 547595,
+    "gzipBytes": 167512,
+    "fileCount": 5
+  },
+  "initialCss": {
+    "files": [
+      {
+        "href": "/assets/index-BoZpfuRk.css",
+        "raw": 225521,
+        "gzip": 36799
+      }
+    ],
+    "rawBytes": 225521,
+    "gzipBytes": 36799
+  },
+  "note": "Initial JS graph = entry script + all modulepreload links. Do not equate entry alone with cold transfer."
+}

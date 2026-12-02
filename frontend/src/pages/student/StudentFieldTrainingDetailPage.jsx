@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { NAVIGATION_MODULES, useNavigationActivity } from '../../features/activity/navigationActivity.js';
 import {
@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/common/Button.jsx';
 import { StatusBadge } from '../../components/admin/StatusBadge.jsx';
 import { FormTextarea } from '../../components/forms/FormTextarea.jsx';
+import { LoadingSpinner } from '../../components/common/LoadingSpinner.jsx';
 import {
   TRAINING_MODES,
   useApplyFieldTraining,
@@ -40,16 +41,18 @@ import {
 import { StudentTrainingTabNav } from './fieldTraining/components/StudentTrainingTabNav.jsx';
 import { ContextualHelpButton } from '../../components/help/ContextualHelpButton.jsx';
 import { StudentExpelledBanner } from './fieldTraining/components/StudentExpelledBanner.jsx';
-import { StudentOverviewTab } from './fieldTraining/components/StudentOverviewTab.jsx';
-import { StudentSessionsTab } from './fieldTraining/components/StudentSessionsTab.jsx';
-import { StudentAttendanceTab } from './fieldTraining/components/StudentAttendanceTab.jsx';
-import { StudentTasksTab } from './fieldTraining/components/StudentTasksTab.jsx';
-import { StudentAssessmentsTab } from './fieldTraining/components/StudentAssessmentsTab.jsx';
-import { StudentCompletionTab } from './fieldTraining/components/StudentCompletionTab.jsx';
-import { StudentEligibilityTab } from './fieldTraining/components/StudentEligibilityTab.jsx';
-import { StudentRecordedLecturesTab } from './fieldTraining/components/StudentRecordedLecturesTab.jsx';
-import { StudentLogbookTab } from './fieldTraining/components/StudentLogbookTab.jsx';
-import { StudentPortfolioTab } from './fieldTraining/components/StudentPortfolioTab.jsx';
+import {
+  StudentOverviewTab,
+  StudentSessionsTab,
+  StudentAttendanceTab,
+  StudentTasksTab,
+  StudentAssessmentsTab,
+  StudentCompletionTab,
+  StudentEligibilityTab,
+  StudentRecordedLecturesTab,
+  StudentLogbookTab,
+  StudentPortfolioTab,
+} from './fieldTraining/components/lazyStudentFtTabs.js';
 
 const ACTIVE_TRAINING = new Set([
   'pre_assessment_completed',
@@ -710,7 +713,9 @@ export function StudentFieldTrainingDetailPage() {
                   route={`/student/field-training/${id}`}
                 />
               </div>
-              <div className="ft-student-hub__panel">{tabContent}</div>
+              <div className="ft-student-hub__panel">
+                <Suspense fallback={<LoadingSpinner />}>{tabContent}</Suspense>
+              </div>
             </section>
           ) : (
             <div className="ft-student-detail__layout">

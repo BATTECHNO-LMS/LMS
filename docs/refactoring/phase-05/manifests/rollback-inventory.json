@@ -1,0 +1,17 @@
+{
+  "phase": 5,
+  "head": "30e78ee99ed37fb4f02e074da44d20e99be0ba53",
+  "branch": "main",
+  "note": "Restore by copying listed files from rollback-snapshot or git checkout of pre-phase paths. No secrets stored.",
+  "files": [
+    {"path": "backend/src/config/env.js", "change": "Skip dotenv when EPROJECTO_ISOLATED_TEST/BATTECHNO_SKIP_DOTENV"},
+    {"path": "backend/src/shared/lazy/exceljs.js", "change": "NEW lazy ExcelJS helper"},
+    {"path": "backend/src/modules/fieldTraining/fieldTrainingEvaluation.service.helpers.js", "change": "NEW extracted pure helpers"},
+    {"path": "backend/src/modules/fieldTraining/fieldTrainingEvaluation.service.js", "change": "Import helpers; remove duplicated pure helpers"},
+    {"path": "backend/src/modules/*/excel*.js and cohort/report excel modules", "change": "Replace require(exceljs) with getExcelJS()"},
+    {"path": "backend/tests/helpers/isolatedEnv.js", "change": "NEW isolation harness"},
+    {"path": "backend/tests/helpers/preloadIsolatedEnv.js", "change": "NEW unit-test preload"},
+    {"path": "backend/package.json", "change": "test:unit preload + new tests"}
+  ],
+  "rollback": "Copy env.js from rollback-snapshot/env.js (original HEAD copy if present); delete NEW files; restore excel require('exceljs') from git show HEAD for excel modules."
+}

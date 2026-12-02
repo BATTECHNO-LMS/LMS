@@ -1,0 +1,2 @@
+# Removed unused export (Phase 1). Restore by inserting before RegisterPage export:
+export const HomePage = lazyNamed(() => import('../../pages/Home.jsx'), 'Home');

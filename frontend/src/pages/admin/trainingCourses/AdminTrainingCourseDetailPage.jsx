@@ -15,6 +15,7 @@ import {
   UserRound,
   Target,
 } from 'lucide-react';
+import '../../../features/assessments/styles/ensureAssessmentBuilderStyles.js';
 import { AdminPageHeader } from '../../../components/admin/AdminPageHeader.jsx';
 import { SectionCard } from '../../../components/admin/SectionCard.jsx';
 import { AdminStatsGrid } from '../../../components/admin/AdminStatsGrid.jsx';

@@ -1,0 +1,15 @@
+path,size_bytes,classification,evidence,risk,proposed_action
+frontend/src/pages/admin/index.js,unknown,LIKELY_UNUSED,No imports of pages/*/index barrels found,low,Verify then delete barrels in Phase 1
+frontend/src/pages/auth/index.js,unknown,LIKELY_UNUSED,No barrel imports,low,Verify then delete
+frontend/src/pages/student/index.js,unknown,LIKELY_UNUSED,No barrel imports,low,Verify then delete
+frontend/src/pages/instructor/index.js,unknown,LIKELY_UNUSED,No barrel imports,low,Verify then delete
+frontend/src/pages/reviewer/index.js,unknown,LIKELY_UNUSED,No barrel imports,low,Verify then delete
+frontend/src/app/router/lazyPages.js#HomePage,n/a,LIKELY_UNUSED,lazyPages exports HomePage but router uses RootRedirect local lazy Home,low,Remove unused export
+frontend/src/features/landing/hooks/useCountUp.js,unknown,MERGE_CANDIDATE,Duplicate of components/landing/motion/useCountUp.js,low,Keep one after usage grep
+frontend/src/components/landing/motion/useCountUp.js,unknown,MERGE_CANDIDATE,Landing uses this copy,low,Canonical landing hook
+mobile unused endpoints (resend-password-reset-otp etc),n/a,LEGACY_ACTIVE,Defined in api_endpoints.dart not called,medium,Keep for parity; do not delete BE
+qa-artifacts/,110KB,KEEP,Diagnostics; gitignores traces/videos,low,Tighten gitignore/watchers only
+backend/src/middlewares/role.middleware.js,n/a,KEEP,Already absent — CLN-003 implemented,none,None
+frontend endpoints.auth.refresh,n/a,KEEP,Already absent — CLN-002 implemented,none,None
+docs/*.md historical BATTECHNO reports,large,REQUIRES_OWNER_REVIEW,Historical docs at repo root,low,Move to docs/archive in later hygiene
+frontend/src/assets/styles/pages/_field-training.scss,199162,KEEP,Imported via app.scss; runtime global CSS,high if deleted,Split ownership in Phase 3 not delete

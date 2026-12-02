@@ -662,7 +662,6 @@ export const SelectOrganizationPage = lazyNamed(
   () => import('../../pages/auth/SelectOrganizationPage.jsx'),
   'SelectOrganizationPage'
 );
-export const HomePage = lazyNamed(() => import('../../pages/Home.jsx'), 'Home');
 export const RegisterPage = lazyNamed(
   () => import('../../features/auth/pages/RegisterPage.jsx'),
   'RegisterPage'

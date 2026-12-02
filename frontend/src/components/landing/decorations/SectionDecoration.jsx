@@ -30,7 +30,16 @@ export function SectionDecoration({ section, className = '' }) {
           style={{ '--landing-deco-opacity': opacity }}
         >
           <span className="landing-deco-illus__frame" />
-          <img src={src} alt="" className="landing-deco-illus__img" loading="lazy" decoding="async" />
+          <img
+            src={src}
+            alt=""
+            className="landing-deco-illus__img"
+            width={320}
+            height={240}
+            loading="lazy"
+            decoding="async"
+            fetchPriority="low"
+          />
         </motion.figure>
       ))}
     </div>

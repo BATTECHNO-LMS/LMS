@@ -1,0 +1,99 @@
+{
+  "measuredAt": "2026-11-29T19:00:35.685Z",
+  "upgradeDatabase": "eprojecto_phase8br_upgrade",
+  "checkpointMigrationCount": 40,
+  "productionCheckpointKnown": false,
+  "primaryUrlRedacted": "postgresql://127.0.0.1:55432/eprojecto_phase8b_test",
+  "limitation": "Exact production migration checkpoint unknown without production access; tested verified historical checkpoint of first 40 Prisma migrations then remaining via staged migrate deploy.",
+  "steps": [
+    {
+      "name": "migrations_discovered",
+      "ok": true,
+      "count": 68
+    },
+    {
+      "name": "upgrade_db_created",
+      "ok": true,
+      "database": "eprojecto_phase8br_upgrade"
+    },
+    {
+      "name": "checkpoint_init_empty",
+      "ok": true,
+      "status": 0,
+      "error": null
+    },
+    {
+      "name": "checkpoint_migrate_deploy",
+      "ok": true,
+      "status": 0,
+      "error": null,
+      "stdoutTail": "Prisma schema loaded from prisma\\schema.prisma\nDatasource \"db\": PostgreSQL database \"eprojecto_phase8br_upgrade\", schema \"public\" at \"127.0.0.1:55432\"\n\n40 migrations found in prisma/migrations\n\n\nNo pending migrations to apply.\n",
+      "count": 40,
+      "last": "20260802010000_institutional_portal_foundation"
+    },
+    {
+      "name": "synthetic_seed_at_checkpoint",
+      "ok": true,
+      "synthetic": {
+        "universities": true,
+        "specialties": true,
+        "users": true
+      },
+      "before": {
+        "universities": 1,
+        "users": 1,
+        "specialties": 1,
+        "field_training_opportunities": 0,
+        "field_training_applications": 0
+      }
+    },
+    {
+      "name": "remaining_migrate_deploy",
+      "ok": true,
+      "status": 0,
+      "remainingCount": 28,
+      "stdoutTail": "ts/\n    └─ migration.sql\n  └─ 20261015140000_auth_sessions_created_request_id/\n    └─ migration.sql\n  └─ 20261015170000_mfa_and_session_assurance/\n    └─ migration.sql\n  └─ 20261020140000_field_training_logbook_portfolio_notifications/\n    └─ migration.sql\n  └─ 20261020160000_field_training_phase3_qr_intervention_external/\n    └─ migration.sql\n      \nAll migrations have been successfully applied.\n"
+    },
+    {
+      "name": "synthetic_records_survived",
+      "ok": true,
+      "before": {
+        "universities": 1,
+        "users": 1,
+        "specialties": 1,
+        "field_training_opportunities": 0,
+        "field_training_applications": 0
+      },
+      "after": {
+        "universities": 1,
+        "users": 1,
+        "specialties": 1,
+        "field_training_opportunities": 0,
+        "field_training_applications": 0
+      }
+    },
+    {
+      "name": "enum_compatibility",
+      "ok": true,
+      "enums": [
+        "content_publish_status"
+      ]
+    },
+    {
+      "name": "final_migration_rows",
+      "ok": true,
+      "count": 68,
+      "expected": 68
+    },
+    {
+      "name": "completed_hours_column_present",
+      "ok": true,
+      "found": 1
+    }
+  ],
+  "summary": {
+    "passed": 10,
+    "failed": 0,
+    "total": 10
+  }
+}

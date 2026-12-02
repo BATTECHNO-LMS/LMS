@@ -23,8 +23,9 @@ const PAGE_TITLE = 'eprojecto | رحلة التدريب الميداني';
 const PAGE_DESCRIPTION =
   'حدد جامعتك وكليتك وتخصصك وساعات التدريب المطلوبة، واحصل على مسار تدريب ميداني مخصص قبل الالتحاق عبر eprojecto.';
 const FONT_STYLESHEET_ID = 'ij-fonts';
+/** Phase 7: drop unused mid weights; keep 400/700/800/900 used by journey CSS. */
 const FONT_STYLESHEET_URL =
-  'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap';
+  'https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Outfit:wght@400;700;800;900&display=swap';
 
 function prefersReducedMotion() {
   return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;

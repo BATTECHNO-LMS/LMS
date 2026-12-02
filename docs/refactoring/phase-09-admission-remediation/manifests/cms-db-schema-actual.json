@@ -1,0 +1,1449 @@
+{
+  "measuredAt": "2026-12-01T07:35:27.196Z",
+  "columns": [
+    {
+      "table_name": "announcement_channels",
+      "column_name": "id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "table_name": "announcement_channels",
+      "column_name": "announcement_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "announcement_channels",
+      "column_name": "channel_type",
+      "data_type": "USER-DEFINED",
+      "udt_name": "announcement_channel_type",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "announcement_channels",
+      "column_name": "is_enabled",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "true"
+    },
+    {
+      "table_name": "announcement_channels",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "announcement_targets",
+      "column_name": "id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "table_name": "announcement_targets",
+      "column_name": "announcement_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "announcement_targets",
+      "column_name": "target_type",
+      "data_type": "USER-DEFINED",
+      "udt_name": "announcement_target_type",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "announcement_targets",
+      "column_name": "role_code",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcement_targets",
+      "column_name": "university_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcement_targets",
+      "column_name": "specialty_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcement_targets",
+      "column_name": "opportunity_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcement_targets",
+      "column_name": "session_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcement_targets",
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcement_targets",
+      "column_name": "account_status",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcement_targets",
+      "column_name": "application_status",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcement_targets",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "announcement_targets",
+      "column_name": "organization_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "admin_name",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "title_ar",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "title_en",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "summary_ar",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "summary_en",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "content_ar",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "content_en",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "icon",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "image_url",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "announcement_type",
+      "data_type": "USER-DEFINED",
+      "udt_name": "announcement_type",
+      "is_nullable": "NO",
+      "column_default": "'INFORMATION'::announcement_type"
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "priority",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": "100"
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "udt_name": "announcement_status",
+      "is_nullable": "NO",
+      "column_default": "'DRAFT'::announcement_status"
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "starts_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "ends_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "timezone",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "NO",
+      "column_default": "'Asia/Amman'::character varying"
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "is_dismissible",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "true"
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "requires_acknowledgement",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "is_pinned",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "is_blocking",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "max_displays",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "cta_label_ar",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "cta_label_en",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "cta_url",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "trigger_event",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "content_version",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": "1"
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "created_by_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "updated_by_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "published_by_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "published_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "announcements",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "category_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "title_ar",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "title_en",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "slug",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "summary_ar",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "summary_en",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "content_ar",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "content_en",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "keywords",
+      "data_type": "ARRAY",
+      "udt_name": "_text",
+      "is_nullable": "NO",
+      "column_default": "ARRAY[]::text[]"
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "sort_order",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": "0"
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "is_published",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "true"
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "target_roles",
+      "data_type": "ARRAY",
+      "udt_name": "_text",
+      "is_nullable": "NO",
+      "column_default": "ARRAY['student'::text]"
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "related_route",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "contextual_key",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "guide_version",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "is_faq",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "view_count",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": "0"
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "created_by_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "updated_by_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "udt_name": "content_publish_status",
+      "is_nullable": "NO",
+      "column_default": "'PUBLISHED'::content_publish_status"
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "content_version",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": "1"
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "published_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "target_university_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "target_opportunity_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "show_in_contextual",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "table_name": "help_categories",
+      "column_name": "id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "table_name": "help_categories",
+      "column_name": "title_ar",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "help_categories",
+      "column_name": "title_en",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "help_categories",
+      "column_name": "slug",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "help_categories",
+      "column_name": "description_ar",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "help_categories",
+      "column_name": "description_en",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "help_categories",
+      "column_name": "icon",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "help_categories",
+      "column_name": "sort_order",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": "0"
+    },
+    {
+      "table_name": "help_categories",
+      "column_name": "is_active",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "true"
+    },
+    {
+      "table_name": "help_categories",
+      "column_name": "target_roles",
+      "data_type": "ARRAY",
+      "udt_name": "_text",
+      "is_nullable": "NO",
+      "column_default": "ARRAY['student'::text]"
+    },
+    {
+      "table_name": "help_categories",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "help_categories",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "help_categories",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "udt_name": "content_publish_status",
+      "is_nullable": "NO",
+      "column_default": "'PUBLISHED'::content_publish_status"
+    },
+    {
+      "table_name": "help_categories",
+      "column_name": "target_university_ids",
+      "data_type": "ARRAY",
+      "udt_name": "_uuid",
+      "is_nullable": "YES",
+      "column_default": "ARRAY[]::uuid[]"
+    },
+    {
+      "table_name": "help_categories",
+      "column_name": "created_by_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "help_categories",
+      "column_name": "updated_by_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "admin_name",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "title_ar",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "title_en",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "body_ar",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "body_en",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "icon",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "image_url",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "popup_type",
+      "data_type": "USER-DEFINED",
+      "udt_name": "managed_popup_type",
+      "is_nullable": "NO",
+      "column_default": "'INFO'::managed_popup_type"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "cta_label_ar",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "cta_label_en",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "cta_url",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "is_dismissible",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "true"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "requires_acknowledgement",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "display_rule",
+      "data_type": "USER-DEFINED",
+      "udt_name": "managed_popup_display_rule",
+      "is_nullable": "NO",
+      "column_default": "'ONCE'::managed_popup_display_rule"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "target_roles",
+      "data_type": "ARRAY",
+      "udt_name": "_text",
+      "is_nullable": "YES",
+      "column_default": "ARRAY[]::text[]"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "target_university_ids",
+      "data_type": "ARRAY",
+      "udt_name": "_uuid",
+      "is_nullable": "YES",
+      "column_default": "ARRAY[]::uuid[]"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "target_specialty_ids",
+      "data_type": "ARRAY",
+      "udt_name": "_uuid",
+      "is_nullable": "YES",
+      "column_default": "ARRAY[]::uuid[]"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "target_opportunity_ids",
+      "data_type": "ARRAY",
+      "udt_name": "_uuid",
+      "is_nullable": "YES",
+      "column_default": "ARRAY[]::uuid[]"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "target_session_ids",
+      "data_type": "ARRAY",
+      "udt_name": "_uuid",
+      "is_nullable": "YES",
+      "column_default": "ARRAY[]::uuid[]"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "target_user_ids",
+      "data_type": "ARRAY",
+      "udt_name": "_uuid",
+      "is_nullable": "YES",
+      "column_default": "ARRAY[]::uuid[]"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "page_routes",
+      "data_type": "ARRAY",
+      "udt_name": "_text",
+      "is_nullable": "YES",
+      "column_default": "ARRAY[]::text[]"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "starts_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "ends_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "priority",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": "100"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "max_displays",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "udt_name": "content_publish_status",
+      "is_nullable": "NO",
+      "column_default": "'DRAFT'::content_publish_status"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "content_version",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": "1"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "system_key",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "trigger_event",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "created_by_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "updated_by_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "published_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "user_guide_steps",
+      "column_name": "id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "table_name": "user_guide_steps",
+      "column_name": "guide_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guide_steps",
+      "column_name": "title_ar",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guide_steps",
+      "column_name": "title_en",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guide_steps",
+      "column_name": "body_ar",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guide_steps",
+      "column_name": "body_en",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guide_steps",
+      "column_name": "icon",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guide_steps",
+      "column_name": "tour_target",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guide_steps",
+      "column_name": "related_route",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guide_steps",
+      "column_name": "sort_order",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": "0"
+    },
+    {
+      "table_name": "user_guide_steps",
+      "column_name": "is_required",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "table_name": "user_guide_steps",
+      "column_name": "skippable",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "true"
+    },
+    {
+      "table_name": "user_guide_steps",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "udt_name": "content_publish_status",
+      "is_nullable": "NO",
+      "column_default": "'PUBLISHED'::content_publish_status"
+    },
+    {
+      "table_name": "user_guide_steps",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "user_guide_steps",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "name_ar",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "name_en",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "guide_key",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "guide_version",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "target_role",
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "udt_name": "content_publish_status",
+      "is_nullable": "NO",
+      "column_default": "'DRAFT'::content_publish_status"
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "auto_show",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "true"
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "skippable",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "true"
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "reshow_on_new_version",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "starts_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "ends_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "show_conditions",
+      "data_type": "jsonb",
+      "udt_name": "jsonb",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "created_by_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "updated_by_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "published_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP"
+    }
+  ],
+  "enums": [
+    {
+      "typname": "announcement_channel_type",
+      "enumlabel": "CONTEXTUAL_BLOCK"
+    },
+    {
+      "typname": "announcement_channel_type",
+      "enumlabel": "DASHBOARD_CARD"
+    },
+    {
+      "typname": "announcement_channel_type",
+      "enumlabel": "EMAIL"
+    },
+    {
+      "typname": "announcement_channel_type",
+      "enumlabel": "IN_APP_NOTIFICATION"
+    },
+    {
+      "typname": "announcement_channel_type",
+      "enumlabel": "NOTIFICATION_CENTER"
+    },
+    {
+      "typname": "announcement_channel_type",
+      "enumlabel": "POPUP"
+    },
+    {
+      "typname": "announcement_channel_type",
+      "enumlabel": "PUSH_NOTIFICATION"
+    },
+    {
+      "typname": "announcement_channel_type",
+      "enumlabel": "SMS"
+    },
+    {
+      "typname": "announcement_channel_type",
+      "enumlabel": "TOP_BANNER"
+    },
+    {
+      "typname": "announcement_status",
+      "enumlabel": "ARCHIVED"
+    },
+    {
+      "typname": "announcement_status",
+      "enumlabel": "DRAFT"
+    },
+    {
+      "typname": "announcement_status",
+      "enumlabel": "EXPIRED"
+    },
+    {
+      "typname": "announcement_status",
+      "enumlabel": "PAUSED"
+    },
+    {
+      "typname": "announcement_status",
+      "enumlabel": "PUBLISHED"
+    },
+    {
+      "typname": "announcement_status",
+      "enumlabel": "SCHEDULED"
+    },
+    {
+      "typname": "announcement_target_type",
+      "enumlabel": "ACCOUNT_STATUS"
+    },
+    {
+      "typname": "announcement_target_type",
+      "enumlabel": "ALL_USERS"
+    },
+    {
+      "typname": "announcement_target_type",
+      "enumlabel": "APPLICATION_STATUS"
+    },
+    {
+      "typname": "announcement_target_type",
+      "enumlabel": "OPPORTUNITY"
+    },
+    {
+      "typname": "announcement_target_type",
+      "enumlabel": "ROLE"
+    },
+    {
+      "typname": "announcement_target_type",
+      "enumlabel": "SESSION"
+    },
+    {
+      "typname": "announcement_target_type",
+      "enumlabel": "SPECIALTY"
+    },
+    {
+      "typname": "announcement_target_type",
+      "enumlabel": "UNIVERSITY"
+    },
+    {
+      "typname": "announcement_target_type",
+      "enumlabel": "USER"
+    },
+    {
+      "typname": "content_publish_status",
+      "enumlabel": "ARCHIVED"
+    },
+    {
+      "typname": "content_publish_status",
+      "enumlabel": "DRAFT"
+    },
+    {
+      "typname": "content_publish_status",
+      "enumlabel": "PUBLISHED"
+    },
+    {
+      "typname": "managed_popup_type",
+      "enumlabel": "IMPORTANT"
+    },
+    {
+      "typname": "managed_popup_type",
+      "enumlabel": "INFO"
+    },
+    {
+      "typname": "managed_popup_type",
+      "enumlabel": "SUCCESS"
+    },
+    {
+      "typname": "managed_popup_type",
+      "enumlabel": "URGENT"
+    },
+    {
+      "typname": "managed_popup_type",
+      "enumlabel": "WARNING"
+    }
+  ],
+  "relatedMigrations": [
+    {
+      "migration_name": "20260711180000_field_training_ai_content_sources",
+      "finished_at": "2026-11-29T18:32:32.836Z"
+    },
+    {
+      "migration_name": "20260727030000_user_guide_onboarding_help",
+      "finished_at": "2026-11-29T18:32:36.557Z"
+    },
+    {
+      "migration_name": "20260729120000_content_help_cms",
+      "finished_at": "2026-11-29T18:32:37.253Z"
+    },
+    {
+      "migration_name": "20260810120000_training_content_management",
+      "finished_at": "2026-11-29T18:32:39.678Z"
+    }
+  ]
+}

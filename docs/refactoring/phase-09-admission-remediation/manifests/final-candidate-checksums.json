@@ -1,0 +1,37 @@
+[
+    {
+        "path":  "backend\\prisma\\schema.prisma",
+        "sha256":  "9B2C785702ED7AC7A6E0DC12CD4DD480D093474ED7EC2736DD9A9F23E747D30B",
+        "bytes":  207668
+    },
+    {
+        "path":  "mobile\\battechno_lms_app\\android\\gradle\\wrapper\\gradle-wrapper.properties",
+        "sha256":  "594A00250EF7A36609A01F3263BF5ED63963AFAF9CA9F82F2CD1DE0F6F056383",
+        "bytes":  207
+    },
+    {
+        "path":  "mobile\\battechno_lms_app\\android\\settings.gradle.kts",
+        "sha256":  "815F612157AB01B68BC45108946C9622FEADCDD951A30679DF8EBCFA948DBE2A",
+        "bytes":  891
+    },
+    {
+        "path":  "mobile\\battechno_lms_app\\android\\app\\build.gradle.kts",
+        "sha256":  "F3E82FFBF92B31EB8B932C8067B0F4BB85B1EC9730A738D794F2D673E8D464BC",
+        "bytes":  3056
+    },
+    {
+        "path":  "mobile\\battechno_lms_app\\android\\gradle.properties",
+        "sha256":  "F4E317E5AFEA0A23884B268E849D7547F6548AE41486FD1D876E970A272A452F",
+        "bytes":  502
+    },
+    {
+        "path":  "mobile\\battechno_lms_app\\android\\app\\src\\main\\kotlin\\com\\battechno\\lms\\MainActivity.kt",
+        "sha256":  "B46C584E9B595126E2B4735F65B16FB2A52D5CD758EBB95BF480DC2475FC57B5",
+        "bytes":  120
+    },
+    {
+        "path":  "mobile\\battechno_lms_app\\build\\app\\outputs\\flutter-apk\\app-debug.apk",
+        "sha256":  "0535B94BB80827F9E683A28268F0A99D9A98439DB0391CF79CBC12698C2904DD",
+        "bytes":  198041799
+    }
+]

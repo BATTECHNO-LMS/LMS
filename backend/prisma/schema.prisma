@@ -2542,12 +2542,16 @@ model user_onboarding_progress {
   @@index([status], map: "idx_user_onboarding_progress_status")
 }
 
+/// Production PostgreSQL enum name is help_content_status (verified 2026-12-01 preflight).
+/// Historical migration 20260729120000 created content_publish_status on fresh installs;
+/// production was reconciled to help_content_status. Do NOT @@map to content_publish_status.
 enum help_content_status {
   DRAFT
   PUBLISHED
   ARCHIVED
 }
 
+/// Production user_guides.status uses a dedicated enum (same labels).
 enum user_guide_status {
   DRAFT
   PUBLISHED
@@ -2571,6 +2575,7 @@ enum managed_popup_display_rule {
   EVENT_TRIGGERED
 }
 
+/// Requires physical PostgreSQL type managed_popup_status (not content_publish_status) when PAUSED is used.
 enum managed_popup_status {
   DRAFT
   PUBLISHED
@@ -2606,6 +2611,8 @@ enum announcement_channel_code {
   EMAIL
   PUSH_NOTIFICATION
   SMS
+
+  @@map("announcement_channel_type")
 }
 
 enum announcement_target_type {
@@ -2665,8 +2672,10 @@ model help_articles {
   status                 help_content_status @default(PUBLISHED)
   version                Int                 @default(1)
   published_at           DateTime?           @db.Timestamptz(6)
+  /// Missing from historical SQL — requires owner-approved ADD COLUMN.
   published_by_id        String?             @db.Uuid
   target_roles           String[]            @default(["student"])
+  /// SQL has singular target_university_id; array form requires physical reconciliation.
   target_university_ids  String[]            @default([])
   target_opportunity_id  String?             @db.Uuid
   related_route          String?             @db.VarChar(255)
@@ -2831,6 +2840,7 @@ model user_guides {
   guide_version         String            @db.VarChar(100)
   target_role           String            @db.VarChar(50)
   status                user_guide_status @default(DRAFT)
+  /// Missing from migration 20260729120000 — requires owner-approved ADD COLUMN (verified on disposable PG only).
   version               Int               @default(1)
   auto_show             Boolean           @default(true)
   show_conditions       Json?
@@ -2840,6 +2850,7 @@ model user_guides {
   ends_at               DateTime?         @db.Timestamptz(6)
   created_by_id         String?           @db.Uuid
   updated_by_id         String?           @db.Uuid
+  /// Missing from migration 20260729120000 — requires owner-approved ADD COLUMN.
   published_by_id       String?           @db.Uuid
   published_at          DateTime?         @db.Timestamptz(6)
   created_at            DateTime          @default(now()) @db.Timestamptz(6)
@@ -2883,13 +2894,14 @@ model managed_popups {
   image_url                String?                    @db.VarChar(1000)
   popup_type               managed_popup_type         @default(INFO)
   display_rule             managed_popup_display_rule @default(ONCE)
-  cta_label                String?                    @db.VarChar(120)
+  cta_label                String?                    @map("cta_label_ar") @db.VarChar(120)
   cta_url                  String?                    @db.VarChar(1000)
   is_dismissible           Boolean                    @default(true)
   requires_acknowledgement Boolean                    @default(false)
   target_roles             String[]                   @default([])
   target_university_ids    String[]                   @default([])
   target_specialty_ids     String[]                   @default([])
+  /// SQL has UUID[] target_opportunity_ids; singular UUID mapping is incomplete — see physical proposal.
   target_opportunity_id    String?                    @db.Uuid
   target_session_id        String?                    @db.Uuid
   target_user_ids          String[]                   @default([])
@@ -2904,6 +2916,7 @@ model managed_popups {
   version                  Int                        @default(1)
   created_by_id            String?                    @db.Uuid
   updated_by_id            String?                    @db.Uuid
+  /// Missing from migration 20260729120000 — requires owner-approved ADD COLUMN.
   published_by_id          String?                    @db.Uuid
   published_at             DateTime?                  @db.Timestamptz(6)
   created_at               DateTime                   @default(now()) @db.Timestamptz(6)
@@ -2983,12 +2996,13 @@ model announcement_targets {
   role_code          String?                  @db.VarChar(50)
   university_id      String?                  @db.Uuid
   organization_id    String?                  @db.Uuid
-  specialization_id  String?                  @db.Uuid
+  specialization_id  String?                  @map("specialty_id") @db.Uuid
   opportunity_id     String?                  @db.Uuid
   session_id         String?                  @db.Uuid
   user_id            String?                  @db.Uuid
   account_status     String?                  @db.VarChar(50)
   application_status String?                  @db.VarChar(50)
+  /// Columns below are Prisma/application extensions; missing from 20260729120000 — physical proposal.
   activation_status  String?                  @db.VarChar(50)
   onboarding_status  String?                  @db.VarChar(50)
   progress_min       Int?
@@ -3023,6 +3037,7 @@ model announcement_user_states {
   announcement_id      String    @db.Uuid
   user_id              String    @db.Uuid
   announcement_version Int       @default(1)
+  /// Production column is channel_code (varchar). Do not map to channel_seen.
   channel_code         String?   @db.VarChar(50)
   first_seen_at        DateTime? @db.Timestamptz(6)
   last_seen_at         DateTime? @db.Timestamptz(6)

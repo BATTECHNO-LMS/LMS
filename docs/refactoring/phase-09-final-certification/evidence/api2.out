@@ -1,0 +1,12 @@
+Connected to the database.
+eprojecto API listening on port 4008
+[2026-12-01T09:10:49.566Z] INFO field_training.policy.resolved {
+  requestId: '5f494ca4-4921-459b-b3c5-ac32cd35efed',
+  applicationId: 'a5ece6b0-df9f-4f23-a5ef-9790ddd53e2b',
+  policy: 'FIXED_COMPONENTS_V1',
+  policyVersion: 1,
+  resultSource: 'CURRENT_QUALIFICATION',
+  manualOverrideApplied: false,
+  historicalApprovedResultApplied: false,
+  selectedBy: 'opportunity_completion_rules'
+}

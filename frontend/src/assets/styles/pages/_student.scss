@@ -1187,18 +1187,47 @@
   color: var(--color-text-muted);
 }
 
-.student-dash-skeleton {
-  display: grid;
-  gap: 0.75rem;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-
-  @media (min-width: 768px) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+/* P8A-CLS-001: keep first-viewport height ≥ viewport so app-footer starts at/below
+   the fold on first paint. Prevents the ~0.209 footer layout-shift when dashboard
+   content hydrates taller than the loading shell (footer uses margin-top:auto). */
+.page--student.page--dashboard {
+  min-height: 100vh;
+  box-sizing: border-box;
+  /* Isolate layout so late section paints do not shift the sticky chrome/footer. */
+  contain: layout;
 }
 
-.student-dash-skeleton__block {
-  height: 4.5rem;
+.page--student.page--dashboard .student-profile-header {
+  min-height: 7.25rem;
+  contain: layout size;
+}
+
+.page--student.page--dashboard .student-dash__kpis {
+  min-height: 7rem;
+  contain: layout;
+}
+
+.page--student.page--dashboard .student-page-header {
+  min-height: 3.25rem;
+}
+
+.page--student.page--dashboard .student-section {
+  min-height: 4.5rem;
+}
+
+/* P8A-CLS-001: fixed first-viewport reservation matching student dashboard composition */
+.student-dash-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: calc(100vh - 8rem);
+  width: 100%;
+  contain: layout;
+}
+
+.student-dash-skeleton__header {
+  height: 7.25rem;
+  flex-shrink: 0;
   border-radius: $radius-lg;
   background: linear-gradient(
     90deg,
@@ -1208,6 +1237,60 @@
   );
   background-size: 200% 100%;
   animation: student-dash-shimmer 1.2s ease-in-out infinite;
+}
+
+.student-dash-skeleton__metrics {
+  display: grid;
+  gap: 1rem;
+  /* Reserve 3 rows of 4 KPI tiles (10 cards) to match hydrated AdminStatsGrid. */
+  min-height: calc(3 * 7rem + 2 * 1rem);
+  grid-template-columns: 1fr;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1100px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.student-dash-skeleton__block {
+  height: 7rem;
+  border-radius: $radius-lg;
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-light) 0%,
+    var(--color-surface-header) 50%,
+    var(--color-surface-light) 100%
+  );
+  background-size: 200% 100%;
+  animation: student-dash-shimmer 1.2s ease-in-out infinite;
+}
+
+.student-dash-skeleton__block--metric {
+  height: 7rem;
+}
+
+.student-dash-skeleton__section {
+  border-radius: $radius-lg;
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-light) 0%,
+    var(--color-surface-header) 50%,
+    var(--color-surface-light) 100%
+  );
+  background-size: 200% 100%;
+  animation: student-dash-shimmer 1.2s ease-in-out infinite;
+}
+
+.student-dash-skeleton__section--primary {
+  min-height: 14rem;
+  flex: 1 1 auto;
+}
+
+.student-dash-skeleton__section--secondary {
+  min-height: 12rem;
 }
 
 @keyframes student-dash-shimmer {

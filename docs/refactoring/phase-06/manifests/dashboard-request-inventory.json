@@ -1,0 +1,21 @@
+{
+  "method": "static_code_inventory",
+  "authenticatedBrowserHar": "NOT_MEASURED",
+  "shellHosts": {
+    "BaseDashboardLayout": [
+      { "resource": "cms/announcements/active", "class": "REQUIRED_AFTER_AUTHENTICATION", "role": "all_authenticated" },
+      { "resource": "cms/popups/active", "class": "REQUIRED_AFTER_AUTHENTICATION", "role": "all_authenticated" },
+      { "resource": "onboarding/active", "class": "OPTIONAL", "role": "ft_roles_with_guide" },
+      { "resource": "notifications/unread-count", "class": "REQUIRED_FOR_VISIBLE_CONTENT", "role": "all_authenticated", "pollMs": 60000 }
+    ],
+    "StudentLayout": [
+      { "resource": "student/field-training/attendance-window/active", "class": "REQUIRED_AFTER_AUTHENTICATION", "role": "student", "pollMs": "12s_when_open_else_30s" }
+    ]
+  },
+  "beforeAfter": {
+    "studentDashboardInitialEstimate": { "before": 8, "after": 8, "duplicatesRemoved": 0, "notes": "Count stable; user-scoped keys + retry/SSE/poll controls improved reliability" },
+    "adminDashboardInitialEstimate": { "before": 7, "after": 7, "duplicatesRemoved": 0, "notes": "Command-center SSE/poll mutual exclusion preserved via sseManager" },
+    "retryAmplification502": { "before": "apiClient(1)+QueryClient(upto2)=upto3", "after": "apiClient(1)+QueryClient(0)=1" },
+    "notificationPollWhenHidden": { "before": "could continue", "after": false }
+  }
+}

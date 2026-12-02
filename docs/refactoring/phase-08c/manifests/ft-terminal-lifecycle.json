@@ -1,0 +1,482 @@
+{
+  "measuredAt": "2026-11-29T20:44:46.587Z",
+  "steps": [
+    {
+      "name": "tokens",
+      "ok": true,
+      "admin": true,
+      "student": true
+    },
+    {
+      "name": "00_evaluation_policy",
+      "ok": true,
+      "status": 200,
+      "code": null
+    },
+    {
+      "name": "01_create_opportunity",
+      "ok": true,
+      "status": 201
+    },
+    {
+      "name": "02_publish",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "name": "03_apply",
+      "ok": true,
+      "status": 201
+    },
+    {
+      "name": "04_approve",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "name": "05_pre_upsert_publish",
+      "ok": true,
+      "upsert": 200,
+      "publish": 200,
+      "code": null
+    },
+    {
+      "name": "06_pre_submit",
+      "ok": true,
+      "status": 200,
+      "score": 100,
+      "code": null
+    },
+    {
+      "name": "07_attendance_sessions",
+      "ok": true,
+      "count": 5
+    },
+    {
+      "name": "08_record_attendance",
+      "ok": true,
+      "sessions": 5
+    },
+    {
+      "name": "09_create_final_task",
+      "ok": true,
+      "status": 201,
+      "code": null
+    },
+    {
+      "name": "10_submit_task",
+      "ok": true,
+      "status": 200,
+      "code": null
+    },
+    {
+      "name": "11_evaluate_task",
+      "ok": true,
+      "status": 200,
+      "code": null
+    },
+    {
+      "name": "12_post_upsert_publish",
+      "ok": true,
+      "upsert": 200,
+      "publish": 200
+    },
+    {
+      "name": "13_post_submit",
+      "ok": true,
+      "status": 200,
+      "score": 100,
+      "code": null
+    },
+    {
+      "name": "14_professional_rating",
+      "ok": true,
+      "status": 201,
+      "code": null
+    },
+    {
+      "name": "15_create_recorded_lecture",
+      "ok": true,
+      "status": 201,
+      "code": null
+    },
+    {
+      "name": "16_complete_recorded_lecture",
+      "ok": true,
+      "watch": 200,
+      "heartbeat": 200,
+      "player": 200
+    },
+    {
+      "name": "17_attendance_sync_present",
+      "ok": true,
+      "status": "present"
+    },
+    {
+      "name": "18_set_hours_140",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "name": "18b_hours_persisted",
+      "ok": true,
+      "hours": 140,
+      "training_status": "eligible_for_completion",
+      "attendance_pct": "100",
+      "post_score": "100",
+      "pre_score": "100"
+    },
+    {
+      "name": "19_letter_before_recalc_recorded",
+      "ok": true,
+      "status": 201,
+      "code": null
+    },
+    {
+      "name": "20_recalculate_eligibility",
+      "ok": true,
+      "status": 200,
+      "outcome": {
+        "outcome": "eligible",
+        "reasons": [],
+        "details": {
+          "policyCode": "FIXED_COMPONENTS_20_20_40_20_V1",
+          "policyVersion": null,
+          "scoringModel": "fixed_components_v1",
+          "finalScore": 100,
+          "scorePassed": true,
+          "scoreStatus": "COMPLETE",
+          "passingScore": 80,
+          "scoreComponents": {
+            "attendance": {
+              "rawPercentage": 100,
+              "effectivePercentage": 100,
+              "recordedAttendancePercentage": 100,
+              "evaluationAttendancePercentage": 100,
+              "points": 20,
+              "maxPoints": 20
+            },
+            "postAssessment": {
+              "rawPercentage": 100,
+              "effectivePercentage": 100,
+              "points": 20,
+              "maxPoints": 20
+            },
+            "tasks": {
+              "rawPercentage": 100,
+              "effectivePercentage": 100,
+              "points": 40,
+              "maxPoints": 40,
+              "acceptedCount": 1,
+              "requiredCount": 1,
+              "submittedCount": 1,
+              "details": [
+                {
+                  "taskId": "6c8ca80c-79d8-4cdf-b84d-c1f8967e7747",
+                  "title": "مهمة نهائية 1795985087353",
+                  "rawScore": 40,
+                  "maxScore": 40,
+                  "reviewStatus": "graded",
+                  "normalizedPercent": 100,
+                  "source": "NUMERIC_GRADE",
+                  "accepted": true
+                }
+              ]
+            },
+            "behavior": {
+              "rawPercentage": 100,
+              "effectivePercentage": 100,
+              "points": 20,
+              "maxPoints": 20,
+              "professionalTotal": 50,
+              "professionalMax": 50,
+              "rawProfessionalTotal": 50
+            },
+            "finalScore": 100,
+            "rawFinalScore": 100
+          },
+          "mandatoryRequirements": {
+            "expelled": false,
+            "failed": false,
+            "attendanceRequirementMet": true,
+            "hoursRequirementMet": true,
+            "preAssessmentCompleted": true,
+            "postAssessmentCompleted": true,
+            "requiredTasksCompleted": true,
+            "behaviorEvaluationComplete": true,
+            "scoreComplete": true,
+            "scorePassed": true,
+            "partialTasksWaiverApplied": false
+          },
+          "attendance_percentage": 100,
+          "minimum_attendance_percentage": 80,
+          "training_hours": {
+            "completed_hours": 140,
+            "required_hours": 140
+          },
+          "required_tasks": {
+            "accepted": 1,
+            "required": 1
+          },
+          "pre_assessment_score": 100,
+          "post_assessment_score": 100,
+          "zeroParticipationApplied": false,
+          "zeroParticipationPolicyCode": null,
+          "eligibilityOverride": null,
+          "recordedAttendancePercent": 100,
+          "submittedRequiredTaskCount": 1
+        },
+        "qualification": {
+          "finalScore": 100,
+          "scorePassed": true,
+          "scoreStatus": "COMPLETE",
+          "eligibilityStatus": "ELIGIBLE",
+          "workflowOutcome": "eligible",
+          "eligibilityReasons": [],
+          "eligibilityReasonLabels": [],
+          "mandatoryRequirements": {
+            "expelled": false,
+            "failed": false,
+            "attendanceRequirementMet": true,
+            "hoursRequirementMet": true,
+            "preAssessmentCompleted": true,
+            "postAssessmentCompleted": true,
+            "requiredTasksCompleted": true,
+            "behaviorEvaluationComplete": true,
+            "scoreComplete": true,
+            "scorePassed": true,
+            "partialTasksWaiverApplied": false
+          },
+          "scoreComponents": {
+            "attendance": {
+              "rawPercentage": 100,
+              "effectivePercentage": 100,
+              "recordedAttendancePercentage": 100,
+              "evaluationAttendancePercentage": 100,
+              "points": 20,
+              "maxPoints": 20
+            },
+            "postAssessment": {
+              "rawPercentage": 100,
+              "effectivePercentage": 100,
+              "points": 20,
+              "maxPoints": 20
+            },
+            "tasks": {
+              "rawPercentage": 100,
+              "effectivePercentage": 100,
+              "points": 40,
+              "maxPoints": 40,
+              "acceptedCount": 1,
+              "requiredCount": 1,
+              "submittedCount": 1,
+              "details": [
+                {
+                  "taskId": "6c8ca80c-79d8-4cdf-b84d-c1f8967e7747",
+                  "title": "مهمة نهائية 1795985087353",
+                  "rawScore": 40,
+                  "maxScore": 40,
+                  "reviewStatus": "graded",
+                  "normalizedPercent": 100,
+                  "source": "NUMERIC_GRADE",
+                  "accepted": true
+                }
+              ]
+            },
+            "behavior": {
+              "rawPercentage": 100,
+              "effectivePercentage": 100,
+              "points": 20,
+              "maxPoints": 20,
+              "professionalTotal": 50,
+              "professionalMax": 50,
+              "rawProfessionalTotal": 50
+            },
+            "finalScore": 100,
+            "rawFinalScore": 100
+          },
+          "policyCode": "FIXED_COMPONENTS_20_20_40_20_V1",
+          "passingScore": 80,
+          "weights": {
+            "attendance": 20,
+            "postAssessment": 20,
+            "tasks": 40,
+            "behavior": 20
+          },
+          "zeroParticipationApplied": false,
+          "zeroParticipationPolicyCode": null,
+          "eligibilityOverride": null,
+          "recordedAttendancePercent": 100,
+          "submittedRequiredTaskCount": 1
+        }
+      },
+      "code": null
+    },
+    {
+      "name": "21_eligibility_persisted",
+      "ok": true,
+      "eligibility": "eligible",
+      "reasons": [],
+      "training_status": "completed"
+    },
+    {
+      "name": "22_progress_and_score",
+      "ok": true,
+      "status": 200,
+      "hasScoreHints": true
+    },
+    {
+      "name": "23_evaluation_report",
+      "ok": true,
+      "status": 409,
+      "code": "FIELD_TRAINING_EVALUATION_TEMPLATE_MISSING",
+      "text": "{\"success\":false,\"code\":\"FIELD_TRAINING_EVALUATION_TEMPLATE_MISSING\",\"message\":\"لا يوجد قالب تقييم معتمد لهذه الجامعة/الفرصة\",\"details\":null,\"requestId\":\"REQ-CDC86D1E7E42\"}"
+    },
+    {
+      "name": "24_issue_completion_letter",
+      "ok": true,
+      "status": 409,
+      "code": "SERVER_ERROR",
+      "alreadyIssued": true,
+      "earlierIssueStatus": 201
+    },
+    {
+      "name": "25_completion_letter_pdf",
+      "ok": true,
+      "status": 200,
+      "bytes": 398558,
+      "isPdf": true
+    },
+    {
+      "name": "26_student_letter_visibility",
+      "ok": true,
+      "status": 200,
+      "bytes": 398558
+    },
+    {
+      "name": "27_comprehensive_report",
+      "ok": true,
+      "status": 404
+    },
+    {
+      "name": "28_ineligible_letter_denied",
+      "ok": true,
+      "status": 400,
+      "code": "COMPLETION_LETTER_NOT_ELIGIBLE"
+    }
+  ],
+  "gates": {
+    "completionLetterPdf": "docs\\refactoring\\phase-08c\\manifests\\completion-letter-1795985087353.pdf",
+    "letterIssued": true,
+    "letterPdfBytes": 398558
+  },
+  "oppId": "1ebd2d09-d435-465c-8d56-88f32bc47772",
+  "appId": "f552bf8c-593e-4276-83cd-7d5082c04ec1",
+  "taskId": "6c8ca80c-79d8-4cdf-b84d-c1f8967e7747",
+  "lectureId": "947deb37-1b29-4032-b320-f31cd8addf7e",
+  "eligibility": {
+    "completion_eligibility_status": "eligible",
+    "eligibility_reason": {
+      "details": {
+        "finalScore": 100,
+        "policyCode": "FIXED_COMPONENTS_20_20_40_20_V1",
+        "scorePassed": true,
+        "scoreStatus": "COMPLETE",
+        "passingScore": 80,
+        "scoringModel": "fixed_components_v1",
+        "policyVersion": null,
+        "required_tasks": {
+          "accepted": 1,
+          "required": 1
+        },
+        "training_hours": {
+          "required_hours": 140,
+          "completed_hours": 140
+        },
+        "scoreComponents": {
+          "tasks": {
+            "points": 40,
+            "details": [
+              {
+                "title": "مهمة نهائية 1795985087353",
+                "source": "NUMERIC_GRADE",
+                "taskId": "6c8ca80c-79d8-4cdf-b84d-c1f8967e7747",
+                "accepted": true,
+                "maxScore": 40,
+                "rawScore": 40,
+                "reviewStatus": "graded",
+                "normalizedPercent": 100
+              }
+            ],
+            "maxPoints": 40,
+            "acceptedCount": 1,
+            "rawPercentage": 100,
+            "requiredCount": 1,
+            "submittedCount": 1,
+            "effectivePercentage": 100
+          },
+          "behavior": {
+            "points": 20,
+            "maxPoints": 20,
+            "rawPercentage": 100,
+            "professionalMax": 50,
+            "professionalTotal": 50,
+            "effectivePercentage": 100,
+            "rawProfessionalTotal": 50
+          },
+          "attendance": {
+            "points": 20,
+            "maxPoints": 20,
+            "rawPercentage": 100,
+            "effectivePercentage": 100,
+            "recordedAttendancePercentage": 100,
+            "evaluationAttendancePercentage": 100
+          },
+          "finalScore": 100,
+          "rawFinalScore": 100,
+          "postAssessment": {
+            "points": 20,
+            "maxPoints": 20,
+            "rawPercentage": 100,
+            "effectivePercentage": 100
+          }
+        },
+        "eligibilityOverride": null,
+        "pre_assessment_score": 100,
+        "attendance_percentage": 100,
+        "mandatoryRequirements": {
+          "failed": false,
+          "expelled": false,
+          "scorePassed": true,
+          "scoreComplete": true,
+          "hoursRequirementMet": true,
+          "preAssessmentCompleted": true,
+          "requiredTasksCompleted": true,
+          "postAssessmentCompleted": true,
+          "attendanceRequirementMet": true,
+          "partialTasksWaiverApplied": false,
+          "behaviorEvaluationComplete": true
+        },
+        "post_assessment_score": 100,
+        "zeroParticipationApplied": false,
+        "recordedAttendancePercent": 100,
+        "submittedRequiredTaskCount": 1,
+        "zeroParticipationPolicyCode": null,
+        "minimum_attendance_percentage": 80
+      },
+      "reasons": [],
+      "labelsAr": []
+    },
+    "attendance_percentage": "100",
+    "post_assessment_score": "100",
+    "pre_assessment_score": "100",
+    "completed_training_hours": 140,
+    "final_task_status": "approved",
+    "training_status": "completed"
+  },
+  "summary": {
+    "passed": 31,
+    "failed": 0,
+    "total": 31
+  }
+}

@@ -1,6 +1,6 @@
 'use strict';
 
-const ExcelJS = require('exceljs');
+const { getExcelJS } = require('../../shared/lazy/exceljs');
 const metrics = require('./fieldTrainingReport.metrics');
 const labels = require('./fieldTrainingReport.labels');
 const dates = require('./fieldTrainingReport.dates');
@@ -110,7 +110,7 @@ function applyStatusFill(ws, colIndex, startRow, rowCount, mapFn) {
 }
 
 async function exportUniversityReportExcel(report, options = {}) {
-  const wb = new ExcelJS.Workbook();
+  const wb = new (getExcelJS()).Workbook();
   wb.creator = 'eprojecto';
   wb.created = new Date();
   const summary = report.summary || {};
@@ -412,7 +412,7 @@ async function exportUniversityReportExcel(report, options = {}) {
 }
 
 async function exportStudentReportExcel(report) {
-  const wb = new ExcelJS.Workbook();
+  const wb = new (getExcelJS()).Workbook();
   wb.creator = 'eprojecto';
   wb.created = new Date();
   const exec = report.executive_summary || {};

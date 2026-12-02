@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { BarChart3, BookOpen, Megaphone, Search } from 'lucide-react';
+import '../../../features/analytics/styles/ensureAnalyticsStyles.js';
 import { AdminPageHeader, AdminStatsGrid, SectionCard } from '../../../components/admin/index.js';
 import { StatCard } from '../../../components/common/StatCard.jsx';
 import { LoadingSpinner } from '../../../components/common/LoadingSpinner.jsx';

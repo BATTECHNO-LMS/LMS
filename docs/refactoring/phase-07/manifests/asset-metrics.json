@@ -1,0 +1,14 @@
+{
+  "phase": 7,
+  "totalApplicationAssetsAfterKb": 1456.5,
+  "landingIllustrations": { "beforeKb": 542.7, "afterKb": 327.3, "note": "SVGO + dedupe identical recolors" },
+  "featuresDashboardSvgKb": { "before": 247.7, "after": 208.4 },
+  "publicPartnersPngKb": { "before": 1173.2, "afterApprox": "see measure" },
+  "fonts": {
+    "global": ["Tajawal 400-700", "IBM Plex Sans Arabic 400-700"],
+    "internshipJourney": { "before": "Cairo+Outfit 400-900", "after": "Cairo+Outfit 400,700,800,900" }
+  },
+  "lcp": "NOT_MEASURED",
+  "cls": "NOT_MEASURED",
+  "browserSmoke": "PASS public_home/admin_ft/student_ft"
+}

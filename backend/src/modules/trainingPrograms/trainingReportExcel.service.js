@@ -1,6 +1,6 @@
 'use strict';
 
-const ExcelJS = require('exceljs');
+const { getExcelJS } = require('../../shared/lazy/exceljs');
 const { REPORT_TYPE_TITLES_AR } = require('./trainingReportMetrics.service');
 
 const NAVY = 'FF132D4A';
@@ -71,7 +71,7 @@ function addTableSheet(wb, name, headers, rows) {
 async function renderTrainingReportExcel(report, { includeRaw = false } = {}) {
   const snap = report.snapshot_json || {};
   const meta = snap.meta || {};
-  const wb = new ExcelJS.Workbook();
+  const wb = new (getExcelJS()).Workbook();
   wb.creator = 'eprojecto';
   wb.created = new Date();
 

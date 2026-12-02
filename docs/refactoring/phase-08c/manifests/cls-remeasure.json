@@ -1,0 +1,185 @@
+{
+  "measuredAt": "2026-11-29T20:46:09.137Z",
+  "issue": "P8A-CLS-001",
+  "beforeMedianCls": 0.115,
+  "targetMedianCls": 0.1,
+  "method": "buffered PerformanceObserver; mock API; 5 samples desktop AR",
+  "note": "Laboratory only; not field INP; not production Neon",
+  "samples": [
+    {
+      "index": 0,
+      "kind": "cold",
+      "lcpMs": 2348,
+      "cls": 0.004961157527970679,
+      "shifts": [
+        {
+          "value": 0.0000070759923696844994,
+          "sources": [
+            {
+              "node": "."
+            }
+          ]
+        },
+        {
+          "value": 0.004954081535600995,
+          "sources": [
+            {
+              "node": null
+            }
+          ]
+        }
+      ],
+      "fcpMs": 1540,
+      "domNodes": 458,
+      "skeletonPresent": false,
+      "apiCount": 27,
+      "screenshot": "cls-student-dashboard-ar-1440x900.png"
+    },
+    {
+      "index": 1,
+      "kind": "warm",
+      "lcpMs": 1016,
+      "cls": 0.004954081535600995,
+      "shifts": [
+        {
+          "value": 0.004954081535600995,
+          "sources": [
+            {
+              "node": null
+            }
+          ]
+        }
+      ],
+      "fcpMs": 148,
+      "domNodes": 458,
+      "skeletonPresent": false,
+      "apiCount": 27,
+      "screenshot": "cls-student-dashboard-ar-1440x900.png"
+    },
+    {
+      "index": 2,
+      "kind": "warm",
+      "lcpMs": 872,
+      "cls": 0.004961157527970679,
+      "shifts": [
+        {
+          "value": 0.0000070759923696844994,
+          "sources": [
+            {
+              "node": "."
+            }
+          ]
+        },
+        {
+          "value": 0.004954081535600995,
+          "sources": [
+            {
+              "node": null
+            }
+          ]
+        }
+      ],
+      "fcpMs": 128,
+      "domNodes": 458,
+      "skeletonPresent": false,
+      "apiCount": 27,
+      "screenshot": "cls-student-dashboard-ar-1440x900.png"
+    },
+    {
+      "index": 3,
+      "kind": "warm",
+      "lcpMs": 1004,
+      "cls": 0.004954081535600995,
+      "shifts": [
+        {
+          "value": 0.004954081535600995,
+          "sources": [
+            {
+              "node": null
+            }
+          ]
+        }
+      ],
+      "fcpMs": 176,
+      "domNodes": 458,
+      "skeletonPresent": false,
+      "apiCount": 27,
+      "screenshot": "cls-student-dashboard-ar-1440x900.png"
+    },
+    {
+      "index": 4,
+      "kind": "warm",
+      "lcpMs": 848,
+      "cls": 0.004954081535600995,
+      "shifts": [
+        {
+          "value": 0.004954081535600995,
+          "sources": [
+            {
+              "node": null
+            }
+          ]
+        }
+      ],
+      "fcpMs": 144,
+      "domNodes": 458,
+      "skeletonPresent": false,
+      "apiCount": 27,
+      "screenshot": "cls-student-dashboard-ar-1440x900.png"
+    }
+  ],
+  "variants": [
+    {
+      "name": "desktop_en_ltr",
+      "lcpMs": 896,
+      "cls": 0.004961157527970679,
+      "shifts": [
+        {
+          "value": 0.0000070759923696844994,
+          "sources": [
+            {
+              "node": "."
+            }
+          ]
+        },
+        {
+          "value": 0.004954081535600995,
+          "sources": [
+            {
+              "node": null
+            }
+          ]
+        }
+      ],
+      "fcpMs": 140,
+      "domNodes": 458,
+      "skeletonPresent": false,
+      "apiCount": 27,
+      "screenshot": "cls-student-dashboard-en-1440x900.png"
+    },
+    {
+      "name": "mobile_ar_rtl",
+      "lcpMs": 972,
+      "cls": 0.012680901288156151,
+      "shifts": [
+        {
+          "value": 0.012680901288156151,
+          "sources": [
+            {
+              "node": null
+            }
+          ]
+        }
+      ],
+      "fcpMs": 188,
+      "domNodes": 462,
+      "skeletonPresent": false,
+      "apiCount": 27,
+      "screenshot": "cls-student-dashboard-ar-390x844.png"
+    }
+  ],
+  "medianCls": 0.004954081535600995,
+  "medianLcpMs": 1004,
+  "medianApiCount": 27,
+  "passTarget": true
+}

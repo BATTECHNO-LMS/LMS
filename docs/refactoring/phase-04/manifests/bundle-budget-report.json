@@ -1,0 +1,53 @@
+{
+  "measuredAt": "2026-11-29T21:46:05.109Z",
+  "budgets": {
+    "entryRawKb": 420,
+    "initialJsGraphRawKb": 750,
+    "initialCssRawKb": 250,
+    "maxSingleChunkRawKb": 450
+  },
+  "entryRawKb": 287.461,
+  "entryGzipKb": 83.647,
+  "initialJsGraphRawKb": 547.595,
+  "initialJsGraphGzipKb": 167.504,
+  "initialCssRawKb": 226.899,
+  "files": [
+    {
+      "role": "entry",
+      "href": "/assets/index-BJb8totP.js",
+      "rawKb": 287.46,
+      "gzipKb": 83.65
+    },
+    {
+      "role": "modulepreload",
+      "href": "/assets/react-vendor-CCvOV8qn.js",
+      "rawKb": 142.23,
+      "gzipKb": 45.58
+    },
+    {
+      "role": "modulepreload",
+      "href": "/assets/i18n-Co4clWl7.js",
+      "rawKb": 49.5,
+      "gzipKb": 16.25
+    },
+    {
+      "role": "modulepreload",
+      "href": "/assets/tanstack-query-DICeth5A.js",
+      "rawKb": 45.07,
+      "gzipKb": 13.43
+    },
+    {
+      "role": "modulepreload",
+      "href": "/assets/react-router-B_xAidoW.js",
+      "rawKb": 23.33,
+      "gzipKb": 8.6
+    }
+  ],
+  "css": [
+    {
+      "href": "/assets/index-5YYVVpix.css",
+      "rawKb": 226.9
+    }
+  ],
+  "violations": []
+}

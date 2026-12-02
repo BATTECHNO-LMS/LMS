@@ -30,14 +30,18 @@ const loginSchema = z
   .object({
     email: z.string().email('يرجى إدخال بريد إلكتروني صحيح.').max(255),
     password: z.string().min(1, 'كلمة المرور مطلوبة'),
-    /** Sticky portal for this session — required. Super-admin may use either portal. */
-    portalType: z.enum(['UNIVERSITY', 'INSTITUTION']),
+    /**
+     * Sticky portal for this session.
+     * Optional for legacy mobile clients: backend may infer only when unambiguous.
+     * Explicit portal remains required for multi-portal / global accounts.
+     */
+    portalType: z.enum(['UNIVERSITY', 'INSTITUTION']).optional(),
   })
   .strict()
   .transform((b) => ({
     email: b.email.trim().toLowerCase(),
     password: b.password,
-    portalType: b.portalType,
+    portalType: b.portalType || null,
   }));
 
 const accountStatusSchema = z

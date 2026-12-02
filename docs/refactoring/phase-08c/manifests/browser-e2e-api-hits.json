@@ -1,0 +1,320 @@
+{
+  "apiHits": [
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/auth/me"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/auth/session/activity"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/auth/me"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/field-training/attendance-window/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/notifications/unread-count"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/announcements/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/popups/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/dashboard-summary"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/onboarding/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/field-training/attendance-window/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/notifications/unread-count"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/announcements/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/popups/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/dashboard-summary"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/onboarding/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/onboarding/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/onboarding/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/onboarding/field-training"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/onboarding/field-training"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/notifications/unread-count"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/announcements/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/popups/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/dashboard-summary"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/notifications/unread-count"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/announcements/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/popups/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/dashboard-summary"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/auth/me"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/auth/session/activity"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/auth/me"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/field-training/attendance-window/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/notifications/unread-count"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/announcements/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/popups/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/field-training"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/field-training/my-applications"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/onboarding/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/field-training/attendance-window/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/notifications/unread-count"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/announcements/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/popups/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/field-training"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/field-training/my-applications"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/onboarding/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/onboarding/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/onboarding/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/onboarding/field-training"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/onboarding/field-training"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/notifications/unread-count"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/announcements/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/popups/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/field-training"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/field-training/my-applications"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/notifications/unread-count"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/announcements/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/popups/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/field-training"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/field-training/my-applications"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/auth/me"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/auth/session/activity"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/auth/me"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/notifications/unread-count"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/announcements/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/popups/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/onboarding/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/notifications/unread-count"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/announcements/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/popups/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/onboarding/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/onboarding/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/onboarding/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/onboarding/field-training"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/student/onboarding/field-training"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/notifications/unread-count"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/announcements/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/popups/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/notifications/unread-count"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/announcements/active"
+    },
+    {
+      "method": "OPTIONS",
+      "path": "/api/v1/api/v1/popups/active"
+    }
+  ]
+}

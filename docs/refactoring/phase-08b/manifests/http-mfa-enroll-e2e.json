@@ -1,0 +1,40 @@
+{
+  "measuredAt": "2026-11-29T18:37:52.640Z",
+  "passed": 6,
+  "failed": 0,
+  "steps": [
+    {
+      "name": "login_returns_enroll_challenge",
+      "ok": true,
+      "status": 200,
+      "mfaStatus": "MFA_ENROLLMENT_REQUIRED"
+    },
+    {
+      "name": "enroll_start",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "name": "enroll_verify",
+      "ok": true,
+      "status": 200,
+      "hasRecoveryCodes": true
+    },
+    {
+      "name": "enroll_complete_issues_session",
+      "ok": true,
+      "status": 200,
+      "hasSession": true
+    },
+    {
+      "name": "mfa_session_me",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "name": "admin_b_denied_uni_a_opportunity",
+      "ok": true,
+      "status": 403
+    }
+  ]
+}

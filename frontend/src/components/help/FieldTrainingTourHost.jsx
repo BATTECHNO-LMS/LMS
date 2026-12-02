@@ -44,8 +44,8 @@ export function FieldTrainingTourHost({ forceOpen = false, onCloseForce } = {}) 
   const isStudentFallback = role === 'student';
 
   const onboardingKey = useMemo(
-    () => ['onboarding', guideKey || 'none', role],
-    [guideKey, role]
+    () => ['onboarding', user?.id ?? 'anonymous', guideKey || 'none', role],
+    [guideKey, role, user?.id]
   );
 
   const { data: onboarding } = useQuery({
@@ -63,9 +63,9 @@ export function FieldTrainingTourHost({ forceOpen = false, onCloseForce } = {}) 
         }
       }
     },
-    enabled: Boolean(guideKey),
+    enabled: Boolean(guideKey) && Boolean(user?.id),
     staleTime: 60_000,
-    retry: 1,
+    retry: false,
   });
 
   const apiSteps = useMemo(() => mapApiTourSteps(onboarding?.steps), [onboarding?.steps]);

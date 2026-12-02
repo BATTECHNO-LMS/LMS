@@ -3,7 +3,7 @@ import { BrandLogo } from '../common/BrandLogo.jsx';
 import { StatusDetailList } from './StatusDetailList.jsx';
 import { cn } from '../../utils/helpers.js';
 import learningBroSvg from '../../assets/images/Learning-bro.svg';
-import trustVerificationSvg from '../../assets/landing/illustrations/trust-verification.svg';
+import trustVerificationSvg from '../../assets/landing/illustrations/hero-certificate.svg';
 
 const STATUS_LABELS = {
   pending: 'بانتظار التفعيل',

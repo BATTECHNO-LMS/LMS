@@ -1,0 +1,157 @@
+﻿ M .gitignore
+ M backend/.dockerignore
+ M backend/package-lock.json
+ M backend/package.json
+ M backend/src/config/env.js
+ M backend/src/modules/analytics/analyticsExcelExport.service.js
+ M backend/src/modules/fieldTraining/fieldTraining.cohortReports.service.js
+ M backend/src/modules/fieldTraining/fieldTraining.service.js
+ M backend/src/modules/fieldTraining/fieldTraining.supervisorExcel.parse.js
+ M backend/src/modules/fieldTraining/fieldTraining.workflowService.js
+ M backend/src/modules/fieldTraining/fieldTrainingEvaluation.service.js
+ M backend/src/modules/fieldTraining/fieldTrainingExcelEvaluation.workbook.js
+ M backend/src/modules/fieldTraining/fieldTrainingGlobalReport.excel.js
+ M backend/src/modules/fieldTraining/fieldTrainingReport.excel.js
+ M backend/src/modules/fieldTraining/fieldTrainingStudentsExcel.js
+ M backend/src/modules/trainingPrograms/trainingPrograms.service.js
+ M backend/src/modules/trainingPrograms/trainingReportExcel.service.js
+ M backend/src/modules/users/users.export.excel.js
+ M backend/tests/baselineManifest.test.js
+ M backend/tests/fieldTraining.completedHours.regression.test.js
+ M backend/tests/fieldTraining.completionLetters.supervisorExcel.unit.test.js
+ M backend/tests/fieldTraining.taskProgress.unit.test.js
+ M backend/tests/fieldTrainingEvaluation.payload.unit.test.js
+ M frontend/.dockerignore
+ M frontend/index.html
+ M frontend/package.json
+ M frontend/public/apple-touch-icon.png
+ M frontend/public/eprojecto-icon-192.png
+ M frontend/public/eprojecto-logo.png
+ M frontend/public/partners/al-zaytoonah-university-transparent.png
+ M frontend/public/partners/digital-economy.png
+ M frontend/public/partners/ministry-digital-economy-transparent.png
+ M frontend/public/partners/ministry-youth-transparent.png
+ M frontend/public/partners/mutah-university-transparent.png
+ M frontend/public/partners/mutah.png
+ M frontend/public/partners/tafila-tech.png
+ M frontend/public/partners/tafila-university-transparent.png
+ M frontend/public/partners/yarmouk-university-transparent.png
+ M frontend/public/partners/yarmouk.png
+ M frontend/public/partners/youth-ministry.png
+ M frontend/public/partners/zaytoonah.png
+ M frontend/scripts/prepare-landing-illustrations.js
+ M frontend/src/app/router/lazyPages.js
+ M "frontend/src/assets/images/Blog post-bro.svg"
+ M frontend/src/assets/images/Certification-pana.svg
+ M frontend/src/assets/images/Learning-bro.svg
+ M "frontend/src/assets/images/Online learning-amico.svg"
+ M frontend/src/assets/images/Webinar-bro.svg
+ M frontend/src/assets/images/battechno-lms-logo-transparent.png
+ M frontend/src/assets/images/eprojecto-logo.png
+ D frontend/src/assets/landing/illustrations/cta-academic-illustration.svg
+ M frontend/src/assets/landing/illustrations/features-dashboard.svg
+ M frontend/src/assets/landing/illustrations/hero-academic-reports.svg
+ M frontend/src/assets/landing/illustrations/hero-certificate.svg
+ M frontend/src/assets/landing/illustrations/hero-instructor-sessions.svg
+ M frontend/src/assets/landing/illustrations/hero-student-learning.svg
+ M frontend/src/assets/landing/illustrations/institution-training-login.svg
+ D frontend/src/assets/landing/illustrations/journey-flow.svg
+ D frontend/src/assets/landing/illustrations/portals-illustration.svg
+ D frontend/src/assets/landing/illustrations/trust-verification.svg
+ M frontend/src/assets/styles/app.scss
+ M frontend/src/components/contentCms/AnnouncementsHost.jsx
+ M frontend/src/components/contentCms/ManagedPopupsHost.jsx
+ M frontend/src/components/designSystem/IllustratedStatusLayout.jsx
+ M frontend/src/components/help/FieldTrainingTourHost.jsx
+ M frontend/src/components/landing/decorations/SectionDecoration.jsx
+ M frontend/src/components/landing/decorations/landingIllustrations.constants.js
+ M frontend/src/components/landing/hero/HeroIllustrations.jsx
+ M frontend/src/components/navigation/NotificationBell.jsx
+ M frontend/src/features/analytics/analyticsExport.js
+ M frontend/src/features/analytics/useCommandCenter.js
+ M frontend/src/features/auth/context/AuthContext.jsx
+ M frontend/src/features/auth/pages/RegisterPage.jsx
+ M frontend/src/features/notifications/hooks/notificationsQueryKeys.js
+ M frontend/src/features/notifications/hooks/useMarkNotificationRead.js
+ M frontend/src/features/notifications/hooks/useNotifications.js
+ M frontend/src/features/notifications/hooks/useUnreadNotificationCount.js
+ M frontend/src/features/student/hooks/useStudentDashboardSummary.js
+ M frontend/src/i18n/config.js
+ M frontend/src/i18n/index.js
+ M frontend/src/layouts/BaseDashboardLayout.jsx
+ M frontend/src/layouts/StudentLayout.jsx
+ M frontend/src/lib/queryClient.js
+ M frontend/src/lib/queryDefaults.js
+ M frontend/src/pages/admin/SuperAdminAnalyticsRoute.jsx
+ M frontend/src/pages/admin/contentHub/ContentAnalyticsPage.jsx
+ M frontend/src/pages/admin/fieldTraining/AdminFieldTrainingEvaluationTemplatesPage.jsx
+ M frontend/src/pages/admin/fieldTraining/AdminFieldTrainingManagePage.jsx
+ M frontend/src/pages/admin/fieldTraining/SuperAdminFieldTrainingRoute.jsx
+ D frontend/src/pages/admin/index.js
+ M frontend/src/pages/admin/trainingCourses/AdminTrainingCourseDetailPage.jsx
+ M frontend/src/pages/auth/InstitutionRegisterPage.jsx
+ M frontend/src/pages/auth/VerifyEmailOtpPage.jsx
+ M frontend/src/pages/auth/VerifyPasswordResetOtpPage.jsx
+ D frontend/src/pages/auth/index.js
+ M frontend/src/pages/external/ExternalSupervisorPortalPage.jsx
+ M frontend/src/pages/instructor/InstructorFieldTrainingPage.jsx
+ D frontend/src/pages/instructor/index.js
+ M frontend/src/pages/public/InternshipJourneyPage.jsx
+ D frontend/src/pages/reviewer/index.js
+ M frontend/src/pages/shared/fieldTrainingReports/FieldTrainingComprehensiveStudentReportPage.jsx
+ M frontend/src/pages/shared/fieldTrainingReports/FieldTrainingReportRoleBanner.jsx
+ M frontend/src/pages/shared/fieldTrainingReports/FieldTrainingReportsHubPage.jsx
+ M frontend/src/pages/student/StudentFieldTrainingDetailPage.jsx
+ M frontend/src/pages/student/StudentQrAttendancePage.jsx
+ M frontend/src/pages/student/StudentRecordedLecturePlayerPage.jsx
+ D frontend/src/pages/student/index.js
+ M frontend/src/pages/trainer/TrainerCoursePage.jsx
+ M frontend/tests/fieldTrainingEvaluation.ui.test.js
+ M frontend/vite.config.js
+?? .vscode/
+?? EPROJECTO_PRODUCTION_DIRECTORY_MIGRATION_REPORT.md
+?? backend/scripts/phase5-isolated-baseline.js
+?? backend/scripts/phase5b-runtime-benchmarks.js
+?? backend/scripts/phase6-isolated-concurrency.js
+?? backend/scripts/seed-and-publish-four-pre-assessments-2026.js
+?? backend/src/modules/fieldTraining/fieldTraining.applications.service.js
+?? backend/src/modules/fieldTraining/fieldTraining.businessPre2026.js
+?? backend/src/modules/fieldTraining/fieldTraining.opportunities.admin.service.js
+?? backend/src/modules/fieldTraining/fieldTraining.service.shared.js
+?? backend/src/modules/fieldTraining/fieldTraining.techPre2026.js
+?? backend/src/modules/fieldTraining/fieldTraining.workflow.helpers.js
+?? backend/src/modules/fieldTraining/fieldTrainingEvaluation.generation.helpers.js
+?? backend/src/modules/fieldTraining/fieldTrainingEvaluation.internal.js
+?? backend/src/modules/fieldTraining/fieldTrainingEvaluation.policyAdmin.service.js
+?? backend/src/modules/fieldTraining/fieldTrainingEvaluation.ratings.service.js
+?? backend/src/modules/fieldTraining/fieldTrainingEvaluation.service.helpers.js
+?? backend/src/modules/fieldTraining/fieldTrainingEvaluation.templates.service.js
+?? backend/src/modules/trainingPrograms/trainingPrograms.attendance.service.js
+?? backend/src/modules/trainingPrograms/trainingPrograms.enrollment.service.js
+?? backend/src/modules/trainingPrograms/trainingPrograms.guards.js
+?? backend/src/shared/lazy/
+?? backend/tests/fieldTraining.policy.fixedComponents.characterization.unit.test.js
+?? backend/tests/helpers/isolatedEnv.js
+?? backend/tests/helpers/preloadIsolatedEnv.js
+?? backend/tests/isolatedEnv.negativeControl.unit.test.js
+?? backend/tests/lazyExceljs.unit.test.js
+?? docs/refactoring/
+?? frontend/scripts/check-asset-budget.mjs
+?? frontend/scripts/check-bundle-budget.mjs
+?? frontend/scripts/measure-initial-js-graph.mjs
+?? frontend/scripts/phase8a-browser-validate.cjs
+?? frontend/scripts/phase8a-lcp-remeasure.cjs
+?? frontend/scripts/svgo.config.json
+?? frontend/scripts/svgo.config.mjs
+?? frontend/src/features/analytics/styles/
+?? frontend/src/features/assessments/styles/
+?? frontend/src/features/fieldTraining/styles/
+?? frontend/src/i18n/I18nNamespaceGate.jsx
+?? frontend/src/i18n/loadNamespaces.js
+?? frontend/src/lib/queryKeys.js
+?? frontend/src/lib/sseManager.js
+?? frontend/src/pages/admin/fieldTraining/components/manage/lazyManageTabs.js
+?? frontend/src/pages/student/fieldTraining/components/lazyStudentFtTabs.js
+?? frontend/tests/isolated-browser/
+?? frontend/tests/lazyManageTabs.unit.test.js
+?? frontend/tests/network/

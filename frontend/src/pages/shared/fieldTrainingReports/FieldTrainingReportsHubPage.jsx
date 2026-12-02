@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
   Briefcase,
@@ -13,6 +13,8 @@ import {
   Award,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '../../../features/fieldTraining/styles/ensureFieldTrainingStyles.js';
+import { ensureI18nNamespaces } from '../../../i18n/index.js';
 import { AdminPageHeader } from '../../../components/admin/AdminPageHeader.jsx';
 import { ContextualHelpButton } from '../../../components/help/ContextualHelpButton.jsx';
 import { AdminStatsGrid } from '../../../components/admin/AdminStatsGrid.jsx';
@@ -44,9 +46,12 @@ function MetricLink({ to, children }) {
 }
 
 export function FieldTrainingReportsHubPage({ basePath, mode = 'admin' }) {
-  const { t } = useTranslation('fieldTrainingReports');
+  const { t, i18n } = useTranslation('fieldTrainingReports');
   const { t: tCommon } = useTranslation('common');
   const { user } = useAuth();
+  useEffect(() => {
+    ensureI18nNamespaces(['fieldTrainingReports', 'fieldTraining'], i18n.language);
+  }, [i18n.language]);
   const { scopeId, isAllTenantsSelected } = useTenant();
   const [filters, setFilters] = useState({});
   const params = useMemo(

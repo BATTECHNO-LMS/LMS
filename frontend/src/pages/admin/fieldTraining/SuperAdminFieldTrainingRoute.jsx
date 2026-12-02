@@ -6,10 +6,12 @@ import {
   FIELD_TRAINING_ADMIN_ROLES,
   userHasFieldTrainingAdminRole,
 } from './fieldTrainingAdminAccess.js';
+import '../../../features/fieldTraining/styles/ensureFieldTrainingStyles.js';
+import { I18nNamespaceGate } from '../../../i18n/index.js';
 
 export { FIELD_TRAINING_ADMIN_ROLES, userHasFieldTrainingAdminRole };
 
-export function SuperAdminFieldTrainingRoute({ children }) {
+function SuperAdminFieldTrainingRouteInner({ children }) {
   const { user } = useAuth();
   const { t } = useTranslation('fieldTraining');
 
@@ -33,4 +35,12 @@ export function SuperAdminFieldTrainingRoute({ children }) {
   }
 
   return children ?? <AdminFieldTrainingPage />;
+}
+
+export function SuperAdminFieldTrainingRoute({ children }) {
+  return (
+    <I18nNamespaceGate ns={['fieldTraining', 'fieldTrainingEvaluation', 'fieldTrainingReports']}>
+      <SuperAdminFieldTrainingRouteInner>{children}</SuperAdminFieldTrainingRouteInner>
+    </I18nNamespaceGate>
+  );
 }

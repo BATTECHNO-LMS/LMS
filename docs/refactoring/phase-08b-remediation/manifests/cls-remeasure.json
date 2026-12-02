@@ -1,0 +1,222 @@
+{
+  "measuredAt": "2026-11-29T19:08:41.710Z",
+  "issue": "P8A-CLS-001",
+  "beforeMedianCls": 0.209,
+  "targetMedianCls": 0.1,
+  "method": "buffered PerformanceObserver; mock API; 5 samples desktop AR",
+  "note": "Laboratory only; not field INP; not production Neon",
+  "samples": [
+    {
+      "index": 0,
+      "kind": "cold",
+      "lcpMs": 2524,
+      "cls": 0.11465753895533265,
+      "shifts": [
+        {
+          "value": 0.0000070759923696844994,
+          "sources": [
+            {
+              "node": "."
+            }
+          ]
+        },
+        {
+          "value": 0.11465046296296297,
+          "sources": [
+            {
+              "node": null
+            },
+            {
+              "node": null
+            }
+          ]
+        }
+      ],
+      "fcpMs": 1844,
+      "domNodes": 458,
+      "skeletonPresent": false,
+      "apiCount": 29,
+      "screenshot": "cls-student-dashboard-ar-1440x900.png"
+    },
+    {
+      "index": 1,
+      "kind": "warm",
+      "lcpMs": 872,
+      "cls": 0.11465753895533265,
+      "shifts": [
+        {
+          "value": 0.0000070759923696844994,
+          "sources": [
+            {
+              "node": "."
+            }
+          ]
+        },
+        {
+          "value": 0.11465046296296297,
+          "sources": [
+            {
+              "node": null
+            },
+            {
+              "node": null
+            }
+          ]
+        }
+      ],
+      "fcpMs": 164,
+      "domNodes": 458,
+      "skeletonPresent": false,
+      "apiCount": 29,
+      "screenshot": "cls-student-dashboard-ar-1440x900.png"
+    },
+    {
+      "index": 2,
+      "kind": "warm",
+      "lcpMs": 832,
+      "cls": 0.11465753895533265,
+      "shifts": [
+        {
+          "value": 0.0000070759923696844994,
+          "sources": [
+            {
+              "node": "."
+            }
+          ]
+        },
+        {
+          "value": 0.11465046296296297,
+          "sources": [
+            {
+              "node": null
+            },
+            {
+              "node": null
+            }
+          ]
+        }
+      ],
+      "fcpMs": 156,
+      "domNodes": 458,
+      "skeletonPresent": false,
+      "apiCount": 29,
+      "screenshot": "cls-student-dashboard-ar-1440x900.png"
+    },
+    {
+      "index": 3,
+      "kind": "warm",
+      "lcpMs": 852,
+      "cls": 0.11465753895533265,
+      "shifts": [
+        {
+          "value": 0.0000070759923696844994,
+          "sources": [
+            {
+              "node": "."
+            }
+          ]
+        },
+        {
+          "value": 0.11465046296296297,
+          "sources": [
+            {
+              "node": null
+            },
+            {
+              "node": null
+            }
+          ]
+        }
+      ],
+      "fcpMs": 160,
+      "domNodes": 458,
+      "skeletonPresent": false,
+      "apiCount": 29,
+      "screenshot": "cls-student-dashboard-ar-1440x900.png"
+    },
+    {
+      "index": 4,
+      "kind": "warm",
+      "lcpMs": 824,
+      "cls": 0.11465046296296297,
+      "shifts": [
+        {
+          "value": 0.11465046296296297,
+          "sources": [
+            {
+              "node": null
+            },
+            {
+              "node": null
+            }
+          ]
+        }
+      ],
+      "fcpMs": 152,
+      "domNodes": 458,
+      "skeletonPresent": false,
+      "apiCount": 29,
+      "screenshot": "cls-student-dashboard-ar-1440x900.png"
+    }
+  ],
+  "variants": [
+    {
+      "name": "desktop_en_ltr",
+      "lcpMs": 936,
+      "cls": 0.11465753895533265,
+      "shifts": [
+        {
+          "value": 0.0000070759923696844994,
+          "sources": [
+            {
+              "node": "."
+            }
+          ]
+        },
+        {
+          "value": 0.11465046296296297,
+          "sources": [
+            {
+              "node": null
+            },
+            {
+              "node": null
+            }
+          ]
+        }
+      ],
+      "fcpMs": 184,
+      "domNodes": 458,
+      "skeletonPresent": false,
+      "apiCount": 29,
+      "screenshot": "cls-student-dashboard-en-1440x900.png"
+    },
+    {
+      "name": "mobile_ar_rtl",
+      "lcpMs": 1012,
+      "cls": 0.17468708227002067,
+      "shifts": [
+        {
+          "value": 0.17468708227002067,
+          "sources": [
+            {
+              "node": null
+            },
+            {
+              "node": null
+            }
+          ]
+        }
+      ],
+      "fcpMs": 172,
+      "domNodes": 462,
+      "skeletonPresent": false,
+      "apiCount": 29,
+      "screenshot": "cls-student-dashboard-ar-390x844.png"
+    }
+  ],
+  "medianCls": 0.11465753895533265,
+  "medianLcpMs": 852,
+  "medianApiCount": 29,
+  "passTarget": false
+}

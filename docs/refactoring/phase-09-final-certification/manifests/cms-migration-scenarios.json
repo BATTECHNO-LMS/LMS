@@ -1,0 +1,121 @@
+{
+  "measuredAt": "2026-12-01T08:59:55.127Z",
+  "approvedPort": 55432,
+  "approvedPrimaryDb": "eprojecto_phase8b_test",
+  "pass": 7,
+  "fail": 0,
+  "results": [
+    {
+      "id": "A_fresh_install_plus_proposal",
+      "ok": true,
+      "detail": {
+        "columns": [
+          "published_by_id",
+          "version"
+        ],
+        "managed_popup_status": [
+          "DRAFT",
+          "PUBLISHED",
+          "PAUSED",
+          "ARCHIVED"
+        ]
+      }
+    },
+    {
+      "id": "B_historical_upgrade",
+      "ok": true,
+      "detail": {
+        "before": [
+          {
+            "status": "ARCHIVED",
+            "n": 1
+          },
+          {
+            "status": "DRAFT",
+            "n": 1
+          },
+          {
+            "status": "PUBLISHED",
+            "n": 1
+          }
+        ],
+        "after": [
+          {
+            "status": "ARCHIVED",
+            "n": 1
+          },
+          {
+            "status": "DRAFT",
+            "n": 1
+          },
+          {
+            "status": "PUBLISHED",
+            "n": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "C_popup_status_preservation",
+      "ok": true,
+      "detail": {
+        "before": [
+          {
+            "status": "ARCHIVED",
+            "n": 1
+          },
+          {
+            "status": "DRAFT",
+            "n": 1
+          },
+          {
+            "status": "PUBLISHED",
+            "n": 1
+          }
+        ],
+        "after": [
+          {
+            "status": "ARCHIVED",
+            "n": 1
+          },
+          {
+            "status": "DRAFT",
+            "n": 1
+          },
+          {
+            "status": "PUBLISHED",
+            "n": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "D_invalid_enum_labels_fail_closed",
+      "ok": true,
+      "detail": {
+        "errMsg": "CMS_MIGRATION_ABORT: managed_popup_status exists with unexpected labels: {DRAFT,PUBLISHED,WRONG}"
+      }
+    },
+    {
+      "id": "D_unknown_row_status_fail_closed",
+      "ok": true,
+      "detail": {
+        "errMsg": "CMS_MIGRATION_ABORT: 1 managed_popups row(s) have unsupported status values"
+      }
+    },
+    {
+      "id": "E_previous_app_compat_marker",
+      "ok": true,
+      "detail": {
+        "note": "Executed separately against migrated disposable schema with previous API build smoke"
+      }
+    },
+    {
+      "id": "F_new_app_compat_marker",
+      "ok": true,
+      "detail": {
+        "note": "Executed separately with current Prisma client CMS + tenant security scripts"
+      }
+    }
+  ]
+}

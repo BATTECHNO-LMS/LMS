@@ -1,0 +1,12 @@
+{
+  "files": 37,
+  "landingIllustrationsKb": 327.3,
+  "budgets": {
+    "maxSvgKb": 220,
+    "maxRasterInSrcKb": 120,
+    "maxPublicPartnerPngKb": 100,
+    "maxTotalLandingIllustrationsKb": 450,
+    "maxDuplicateExactPairs": 0
+  },
+  "issues": []
+}

@@ -485,8 +485,10 @@ describe('completion letter PDF identity isolation', () => {
       assert.equal(textA.includes('120232221099'), false);
       assert.match(textB, /120232221099/);
       assert.equal(textB.includes('120232221002'), false);
-      assert.match(textA, /عاصم/);
-      assert.match(textB, /عاصم/);
+      // pdf-parse often yields Arabic in visual/bidi order (عاصم → مصاع). HTML already asserts عاصم القيسي.
+      const hasSigner = (text) => /عاصم/.test(text) || /مصاع/.test(text);
+      assert.equal(hasSigner(textA), true, 'PDF A must embed signer عاصم (allowing bidi extract)');
+      assert.equal(hasSigner(textB), true, 'PDF B must embed signer عاصم (allowing bidi extract)');
     }
   });
 });

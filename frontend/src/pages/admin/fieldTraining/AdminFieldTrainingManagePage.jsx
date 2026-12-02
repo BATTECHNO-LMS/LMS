@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
+import { Suspense, useMemo } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ShieldOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { LoadingSpinner } from '../../../components/common/LoadingSpinner.jsx';
 import { EmptyState } from '../../../components/common/EmptyState.jsx';
+import '../../../features/fieldTraining/styles/ensureFieldTrainingStyles.js';
 import {
   useAdminFieldTraining,
   useOpportunityApplications,
@@ -17,25 +18,35 @@ import { fieldTrainingKeys } from '../../../features/fieldTraining/hooks/fieldTr
 import { getApiErrorMessage } from '../../../services/apiHelpers.js';
 import { ManageTabNav, MANAGE_TABS } from './components/manage/ManageTabNav.jsx';
 import { ManageHeader } from './components/manage/ManageHeader.jsx';
-import { ManageOverviewTab } from './components/manage/ManageOverviewTab.jsx';
-import { ManageSessionsTab } from './components/manage/ManageSessionsTab.jsx';
-import { ManageRecordedLecturesTab } from './components/manage/ManageRecordedLecturesTab.jsx';
-import { ManageAttendanceTab } from './components/manage/ManageAttendanceTab.jsx';
-import { ManageAssessmentsTab } from './components/manage/ManageAssessmentsTab.jsx';
-import { ManageCompletionTab } from './components/manage/ManageLinkTab.jsx';
-import { ManageEligibilityTab } from './components/manage/ManageEligibilityTab.jsx';
-import { ManageApplicationsTab } from './components/manage/ManageApplicationsTab.jsx';
-import { ManageTasksTab } from './components/manage/ManageTasksTab.jsx';
-import { ManageSubmissionsTab } from './components/manage/ManageSubmissionsTab.jsx';
-import { ManageReportsTab } from './components/manage/ManageReportsTab.jsx';
-import { ManageEvaluationTemplateTab } from './components/manage/ManageEvaluationTemplateTab.jsx';
-import { ManageCommandCenterTab } from './components/manage/ManageCommandCenterTab.jsx';
-import { ManageInterventionsTab } from './components/manage/ManageInterventionsTab.jsx';
-import { ManageExternalSupervisorsTab } from './components/manage/ManageExternalSupervisorsTab.jsx';
-import { ManageLiveQrAttendance } from './components/manage/ManageLiveQrAttendance.jsx';
+import {
+  ManageOverviewTab,
+  ManageCommandCenterTab,
+  ManageApplicationsTab,
+  ManageAssessmentsTab,
+  ManageSessionsTab,
+  ManageRecordedLecturesTab,
+  ManageAttendanceTab,
+  ManageLiveQrAttendance,
+  ManageInterventionsTab,
+  ManageExternalSupervisorsTab,
+  ManageTasksTab,
+  ManageSubmissionsTab,
+  ManageEligibilityTab,
+  ManageEvaluationTemplateTab,
+  ManageCompletionTab,
+  ManageReportsTab,
+} from './components/manage/lazyManageTabs.js';
 
 function isForbiddenError(error) {
   return error?.response?.status === 403 || error?.status === 403 || error?.code === 'FIELD_TRAINING_FORBIDDEN';
+}
+
+function ManageTabFallback() {
+  return (
+    <div className="ft-manage-hub__tab-fallback" aria-busy="true">
+      <LoadingSpinner />
+    </div>
+  );
 }
 
 export function AdminFieldTrainingManagePage({ apiScope = 'admin', initialTab } = {}) {
@@ -218,6 +229,10 @@ export function AdminFieldTrainingManagePage({ apiScope = 'admin', initialTab } 
     apiScope,
     appsLoading,
     appsError,
+    overviewSummary,
+    overviewQuery.isLoading,
+    overviewQuery.isError,
+    isInstructor,
   ]);
 
   if (oppBusy) return <LoadingSpinner />;
@@ -268,7 +283,7 @@ export function AdminFieldTrainingManagePage({ apiScope = 'admin', initialTab } 
       <ManageTabNav activeTab={activeTab} onTabChange={(tab) => setTab(tab)} hiddenTabs={hiddenTabs} />
 
       <div className="ft-manage-hub__content" role="tabpanel">
-        {tabContent}
+        <Suspense fallback={<ManageTabFallback />}>{tabContent}</Suspense>
       </div>
     </div>
   );

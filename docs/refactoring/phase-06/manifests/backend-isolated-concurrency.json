@@ -1,0 +1,75 @@
+{
+  "node": "v24.16.0",
+  "platform": "win32",
+  "isolated": true,
+  "databaseUrlSafe": {
+    "ok": true
+  },
+  "note": "Synthetic local HTTP only — not production capacity.",
+  "results": [
+    {
+      "concurrency": 1,
+      "totalRequests": 20,
+      "errors": 0,
+      "elapsedMs": 44.67,
+      "throughputRps": 447.73,
+      "p50": 1.2,
+      "p95": 2.29,
+      "p99": 20.96,
+      "min": 0.5435000000000088,
+      "max": 20.960400000000007,
+      "mem": {
+        "rssMb": 52.33,
+        "heapUsedMb": 5.92
+      }
+    },
+    {
+      "concurrency": 10,
+      "totalRequests": 200,
+      "errors": 0,
+      "elapsedMs": 118.63,
+      "throughputRps": 1685.94,
+      "p50": 5.37,
+      "p95": 7.95,
+      "p99": 17.79,
+      "min": 2.7815999999999974,
+      "max": 18.666300000000007,
+      "mem": {
+        "rssMb": 55.31,
+        "heapUsedMb": 7.32
+      }
+    },
+    {
+      "concurrency": 25,
+      "totalRequests": 500,
+      "errors": 0,
+      "elapsedMs": 179.94,
+      "throughputRps": 2778.73,
+      "p50": 7.94,
+      "p95": 14.59,
+      "p99": 22.24,
+      "min": 4.870799999999974,
+      "max": 24.075700000000012,
+      "mem": {
+        "rssMb": 57.01,
+        "heapUsedMb": 7.11
+      }
+    },
+    {
+      "concurrency": 50,
+      "totalRequests": 1000,
+      "errors": 0,
+      "elapsedMs": 252.06,
+      "throughputRps": 3967.28,
+      "p50": 10.09,
+      "p95": 19.75,
+      "p99": 48.82,
+      "min": 5.22989999999993,
+      "max": 51.376900000000035,
+      "mem": {
+        "rssMb": 62.32,
+        "heapUsedMb": 10.56
+      }
+    }
+  ]
+}

@@ -6,7 +6,7 @@
  * Task submission counts come from LMS submissions only.
  */
 
-const ExcelJS = require('exceljs');
+const { getExcelJS } = require('../../shared/lazy/exceljs');
 const { prisma } = require('../../config/db');
 const { ApiError } = require('../../utils/apiError');
 const repo = require('./fieldTraining.repository');
@@ -671,7 +671,7 @@ async function exportOpportunityOfficialExcel(user, opportunityId, filters = {})
     }, 'REPORT_VALIDATION_FAILED');
   }
 
-  const wb = new ExcelJS.Workbook();
+  const wb = new (getExcelJS()).Workbook();
   wb.creator = 'BATMAN TECHNOLOGY';
   wb.created = new Date();
   const ws = wb.addWorksheet('الطلاب', { views: [{ rightToLeft: true, state: 'frozen', ySplit: 1 }] });

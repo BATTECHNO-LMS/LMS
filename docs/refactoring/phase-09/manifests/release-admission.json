@@ -1,0 +1,16 @@
+{
+    "deploymentAttempted":  false,
+    "head":  "30e78ee99ed37fb4f02e074da44d20e99be0ba53",
+    "phase8cDecision":  "REQUIRES_ADDITIONAL_REMEDIATION",
+    "certifiedAt":  "2026-12-01T06:50:39Z",
+    "dirtyPaths":  170,
+    "openBlockers":  [
+                         "MOBILE",
+                         "P8B-SCHEMA-001_OWNER_ACK",
+                         "CMS-SCHEMA-DRIFT",
+                         "WEB_ONLY_EXCEPTION_MISSING",
+                         "PRODUCTION_MIGRATION_CHECKPOINT"
+                     ],
+    "decision":  "DEPLOYMENT_BLOCKED_BY_RELEASE_GATES",
+    "productionAccess":  "NO"
+}

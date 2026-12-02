@@ -1,0 +1,56 @@
+{
+  "measuredAt": "2026-11-29T18:36:16.618Z",
+  "passed": 7,
+  "failed": 2,
+  "results": [
+    {
+      "name": "health",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "name": "health_ready",
+      "ok": true,
+      "status": 200,
+      "note": "ready may check DB"
+    },
+    {
+      "name": "login_invalid_password",
+      "ok": true,
+      "status": 401
+    },
+    {
+      "name": "login_student_a",
+      "ok": true,
+      "status": 200,
+      "hasToken": true
+    },
+    {
+      "name": "login_admin_b",
+      "ok": false,
+      "status": 200,
+      "hasToken": false
+    },
+    {
+      "name": "login_restricted_denied_or_flagged",
+      "ok": true,
+      "status": 403
+    },
+    {
+      "name": "cross_tenant_opportunity_denied",
+      "ok": false,
+      "reason": "no admin B token"
+    },
+    {
+      "name": "auth_me_student_a",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "name": "logout_student_a",
+      "ok": true,
+      "status": 200
+    }
+  ],
+  "capturedEmails": 0
+}

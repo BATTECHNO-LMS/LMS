@@ -1,0 +1,21 @@
+{
+  "decision": "REQUIRES_SPECIFIC_OWNER_ACTION",
+  "measuredAt": "2026-12-01T08:00:00Z",
+  "head": "30e78ee99ed37fb4f02e074da44d20e99be0ba53",
+  "androidApk": "PASS",
+  "androidApkSha256": "0535B94BB80827F9E683A28268F0A99D9A98439DB0391CF79CBC12698C2904DD",
+  "emulator": "PASS",
+  "androidRuntime": "PARTIAL",
+  "p8bSchema001": "FIXED_OWNER_ACK_MISSING",
+  "cmsSchemaDrift": "MAPPING_APPLIED_PHYSICAL_PENDING_OWNER",
+  "frontendUnit": "252/252",
+  "cmsCompat": "8/8",
+  "mobileApiSmoke": "9/9",
+  "productionAccess": "NO",
+  "deploymentPerformed": "NO",
+  "ownerActions": [
+    "Approve P8B-SCHEMA-001 @@map(\"content_publish_status\")",
+    "Authorize CMS physical SQL for production (manifests/cms-physical-proposal-for-owner.sql)",
+    "Accept Android authenticated-UI scoped exception OR authorize integration_test follow-up"
+  ]
+}

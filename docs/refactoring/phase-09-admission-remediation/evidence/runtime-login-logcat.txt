@@ -1,0 +1,203 @@
+--------- beginning of main
+12-01 10:55:00.586  2468  2468 I StylusModule: StylusModule.onUpdateToolType():770 Update tool type = 0
+12-01 10:55:00.642  2468  2468 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-01 10:55:00.692  2468  2468 I StylusModule: StylusModule.onUpdateToolType():770 Update tool type = 0
+12-01 10:55:00.734  2468  2468 I StylusModule: StylusModule.onUpdateToolType():770 Update tool type = 0
+12-01 10:55:00.788  2468  2468 I StylusModule: StylusModule.onUpdateToolType():770 Update tool type = 0
+12-01 10:55:00.849  2468  2468 I StylusModule: StylusModule.onUpdateToolType():770 Update tool type = 0
+12-01 10:55:00.871  2468  2468 I StylusModule: StylusModule.onUpdateToolType():770 Update tool type = 0
+12-01 10:55:00.882  2468  2468 I StylusModule: StylusModule.onUpdateToolType():770 Update tool type = 0
+12-01 10:55:00.956  2468  2468 I StylusModule: StylusModule.onUpdateToolType():770 Update tool type = 0
+12-01 10:55:01.026  2468  2468 I StylusModule: StylusModule.onUpdateToolType():770 Update tool type = 0
+12-01 10:55:01.164  2468  2468 I StylusModule: StylusModule.onUpdateToolType():770 Update tool type = 0
+12-01 10:55:01.165  2468  2468 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-01 10:55:01.174  2468  2468 I StylusModule: StylusModule.onUpdateToolType():770 Update tool type = 0
+12-01 10:55:01.179  2468  2929 D EGL_emulation: app_time_stats: avg=207.62ms min=41.57ms max=515.46ms count=6
+--------- beginning of system
+12-01 10:55:01.220   669  1948 W ProcessStats: Tracking association SourceState{d12a989 com.google.android.gms.persistent/10143 BFgs #7237} whose proc state 4 is better than process ProcessState{852121a com.google.android.gms/10143 pkg=com.google.android.gms} proc state 14 (17 skipped)
+12-01 10:55:01.241  2278  5557 I GmscoreIpa: Starting mediastore instant index [CONTEXT service_id=255 ]
+12-01 10:55:01.301  2468  2468 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-01 10:55:01.310  2468  2468 I StylusModule: StylusModule.onUpdateToolType():770 Update tool type = 0
+12-01 10:55:01.360   669   822 W CpuMonitorService: Current CPU frequency (2701422) is greater than maximum CPU frequency (2) for policy ID (0). Skipping CPU frequency policy
+12-01 10:55:01.361   669   822 W CpuMonitorService: Current CPU frequency (2720400) is greater than maximum CPU frequency (2) for policy ID (1). Skipping CPU frequency policy
+12-01 10:55:01.362   669   822 W CpuMonitorService: Current CPU frequency (2588146) is greater than maximum CPU frequency (2) for policy ID (2). Skipping CPU frequency policy
+12-01 10:55:01.362   669   822 W CpuMonitorService: Current CPU frequency (3154744) is greater than maximum CPU frequency (2) for policy ID (3). Skipping CPU frequency policy
+12-01 10:55:01.397  2468  2468 I StylusModule: StylusModule.onUpdateToolType():770 Update tool type = 0
+12-01 10:55:01.474  2468  2468 I StylusModule: StylusModule.onUpdateToolType():770 Update tool type = 0
+12-01 10:55:01.539  2468  2468 I StylusModule: StylusModule.onUpdateToolType():770 Update tool type = 0
+12-01 10:55:01.611  5243  5267 D EGL_emulation: app_time_stats: avg=85.01ms min=52.45ms max=150.34ms count=12
+12-01 10:55:01.760  5243  5243 E FrameTracker: force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@1@com.battechno.lms>
+12-01 10:55:02.691  2468  2468 I StylusModule: StylusModule.onUpdateToolType():770 Update tool type = 0
+12-01 10:55:02.707  5243  5243 I ImeTracker: com.battechno.lms:4f4d257: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+12-01 10:55:02.708  2468  2468 I GoogleInputMethodService: GoogleInputMethodService.onFinishInputView():2393 
+12-01 10:55:02.725  1390  1850 D EGL_emulation: app_time_stats: avg=6527.02ms min=1.22ms max=90917.62ms count=14
+12-01 10:55:02.731  5243  5243 D InputConnectionAdaptor: The input method toggled cursor monitoring off
+12-01 10:55:02.731   425   520 I netd    : tetherGetStats() -> {[]} <0.36ms>
+12-01 10:55:02.732  5243  5243 D InsetsController: hide(ime(), fromIme=true)
+12-01 10:55:02.737  2468  2468 W TooltipLifecycleManager: TooltipLifecycleManager.dismissTooltips():152 Tooltip with id spell_check_add_to_dictionary not found in tooltipManager.
+12-01 10:55:02.738  2468  2468 I AndroidIME: AbstractIme.onDeactivate():202 PasswordIme.onDeactivate()
+12-01 10:55:02.746  2468  2468 I WindowMetricsNotification: WindowMetricsNotification.notifyWithWindow():113 
+12-01 10:55:02.747  2468  2468 I WindowMetricsNotification: WindowMetricsNotification.notify():106 WindowMetricsNotification{bounds=Rect(0, 128 - 1080, 2400), insets=Rect(0, 0 - 0, 126), densityDpi=420, smallestScreenWidthDp=411, displayWidth=1080, displayHeight=2400, xdpi=420.0, ydpi=420.0}; DisplayMetrics{density=2.625, width=1080, height=2400, scaledDensity=2.625, xdpi=420.0, ydpi=420.0}
+12-01 10:55:02.747  5243  5267 D EGL_emulation: app_time_stats: avg=374.95ms min=153.97ms max=492.12ms count=3
+12-01 10:55:02.775  5243  5243 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 10:55:02.778  1116  1195 D WindowManagerShell: onKeepClearAreasChanged: restricted={}, unrestricted={}
+12-01 10:55:02.780  5243  5243 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 10:55:02.804  5243  5259 D EGL_emulation: app_time_stats: avg=2423.44ms min=43.73ms max=11518.40ms count=5
+12-01 10:55:02.857   669   726 W system_server: Long monitor contention with owner binder:669_10 (1948) at void com.android.server.wm.WindowManagerService.setInsetsWindow(com.android.server.wm.Session, android.view.IWindow, int, android.graphics.Rect, android.graphics.Rect, android.graphics.Region)(WindowManagerService.java:2216) waiters=0 in void com.android.server.wm.WindowManagerService$H.handleMessage(android.os.Message) for 118ms
+12-01 10:55:02.882  5243  5243 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 10:55:02.883  2468  2929 D EGL_emulation: app_time_stats: avg=850.69ms min=140.50ms max=1560.88ms count=2
+12-01 10:55:02.906  5243  5243 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 10:55:02.954  5243  5243 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 10:55:03.046  5243  5243 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 10:55:03.072  5243  5243 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 10:55:03.130  5243  5243 I ImeTracker: com.battechno.lms:1ba59970: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+12-01 10:55:03.131   669   846 I ImeTracker: com.battechno.lms:1ba59970: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-01 10:55:03.133  5243  5243 I ImeTracker: com.battechno.lms:4f4d257: onHidden
+12-01 10:55:03.140  5243  5243 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 10:55:03.142  5243  5243 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 10:55:03.154  5243  5243 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 10:55:03.160  2468  2468 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.battechno.lms, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-01 10:55:03.164  2468  2468 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 1, locked = false
+12-01 10:55:03.164  2468  2468 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-01 10:55:03.165  2468  2468 I AndroidIME: InputBundleManager.loadActiveInputBundleId():450 loadActiveInputBundleId: und-Latn-x-password, password
+12-01 10:55:03.165   669  2748 W PackageConfigPersister: App-specific configuration not found for packageName: com.battechno.lms and userId: 0
+12-01 10:55:03.165  2468  2468 I HardKeyTracker: HardKeyTracker.registerKeySequence():139 Register key sequence lnk{labelResId=2132019800, callback=gnd@65014c8, lastModifier=0, keyCodes=[57, 57], actions=[1, 0]}
+12-01 10:55:03.165  2468  2468 I HardKeyTracker: HardKeyTracker.registerKeySequence():139 Register key sequence lnk{labelResId=0, callback=gnd@28db947, lastModifier=0, keyCodes=[58, 58], actions=[1, 0]}
+12-01 10:55:03.221  2815  2866 I BistoHotwordHelper: (REDACTED) getHotwordActive::active query: %s, watch: %s, devices connected: %s
+12-01 10:55:04.803  2468  2468 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.battechno.lms, inputType=80081, inputTypeString=Password, enableLearning=false, autoCorrection=false, autoComplete=true, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=27, initialSelEnd=27, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=null, hintLocales=[]}}, true)
+12-01 10:55:04.804  5243  5267 D EGL_emulation: app_time_stats: avg=503.01ms min=17.98ms max=1341.10ms count=4
+12-01 10:55:04.809  2468  2468 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 1, locked = false
+12-01 10:55:04.809  2468  2468 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-01 10:55:04.809  2468  2468 I AndroidIME: InputBundleManager.loadActiveInputBundleId():450 loadActiveInputBundleId: und-Latn-x-password, password
+12-01 10:55:04.810   669  2748 W PackageConfigPersister: App-specific configuration not found for packageName: com.battechno.lms and userId: 0
+12-01 10:55:04.810  2468  2468 I HardKeyTracker: HardKeyTracker.unregisterKeySequence():183 Unregister key sequence lnk{labelResId=2132019800, callback=gnd@65014c8, lastModifier=0, keyCodes=[57, 57], actions=[1, 0]}
+12-01 10:55:04.810  2468  2468 I HardKeyTracker: HardKeyTracker.unregisterKeySequence():183 Unregister key sequence lnk{labelResId=0, callback=gnd@28db947, lastModifier=0, keyCodes=[58, 58], actions=[1, 0]}
+12-01 10:55:04.816  5243  5243 I ImeTracker: com.battechno.lms:9ef2af63: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-01 10:55:04.817  5243  5243 D InputMethodManager: showSoftInput() view=io.flutter.embedding.android.FlutterView{b212c5b VFE...... .F...... 0,0-1080,2400 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-01 10:55:04.826  2468  2468 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():2098 onStartInputView(EditorInfo{EditorInfo{packageName=com.battechno.lms, inputType=80081, inputTypeString=Password, enableLearning=false, autoCorrection=false, autoComplete=true, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=27, initialSelEnd=27, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true}], hintText=null, hintLocales=[]}}, false)
+12-01 10:55:04.829  2468  2468 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2248 repeatCheckTimes = 1, locked = false
+12-01 10:55:04.860  2468  2468 I KeyboardHeightUtil: KeyboardHeightUtil.getOemKeyboardHeightRatio():206 systemKeyboardHeightRatio:1.000000.
+12-01 10:55:04.861  2468  2468 I AndroidIME: AbstractIme.onActivate():89 PasswordIme.onActivate() : EditorInfo = EditorInfo{packageName=com.battechno.lms, inputType=80081, inputTypeString=Password, enableLearning=false, autoCorrection=false, autoComplete=true, imeOptions=2000006, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=27, initialSelEnd=27, initialCapsMode=0, label=null, fieldId=1, fieldName=null, extras=Bundle[{androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true}], hintText=null, hintLocales=[]}, IncognitoMode = false, DeviceLocked = false
+12-01 10:55:04.862   425   520 I netd    : tetherGetStats() -> {[]} <2.82ms>
+12-01 10:55:04.866  2468  2468 I KeyboardWrapper: KeyboardWrapper.activateKeyboard():575 activateKeyboard(): type=prime, status=0, imeDef=ktt{stringId=password, language=und-Latn-x-password, languageTag=und-Latn-x-password, processedConditions={variant=qwerty, enable_number_row=false, device=phone}, className=com.google.android.libraries.inputmethod.ime.password.PasswordIme, label=2132018743, keyEventInterpreter=null, inlineComposing=true, autoCapital=true, announceAutoSelectedCandidate=true, statusIcon=0, primeKeyboardType=SOFT, indicatorIcon=0, indicatorLabel=null, displayAppCompletions=false, extraValues=ktl{}, processors=kvl@cbcb0d9, unacceptableMetaKeys=4098, languageSpecificSettings=0, asciiCapable=false, alwaysShowSuggestions=false, useAsciiPasswordKeyboard=false, secondaryIme=null, keyboardGroupDef=kut@b0f9a9e, phenotypeFlagId=0, localizationLanguageTag=null, supportsInlineSuggestion=false, supportsAccessPoints=false}
+12-01 10:55:04.867  2468  2468 I KeyboardManager: KeyboardManager.requestKeyboard():234 Creating keyboard prime, imeId=password, cacheKey=theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_hover_light_phone_bottom4dp_navredesign
+12-01 10:55:04.868  2468  2468 I KeyboardWrapper: KeyboardWrapper.onKeyboardReady():239 onKeyboardReady(): type=prime(prime), kb=com.google.android.apps.inputmethod.latin.keyboard.LatinPasswordKeyboard@e95e706
+12-01 10:55:04.869  2468  2468 I KeyboardWrapper: KeyboardWrapper.doActivateKeyboard():606 doActivateKeyboard(): prime
+12-01 10:55:04.871  2468  2468 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-01 10:55:04.872  2468  2468 W Keyboard: Keyboard.getKeyboardViewHelper():574 null helper is returned: keyboardDef=kuo{processedConditions={show_suggestions=true, enable_more_candidates_view_for_multilingual=false, enable_secondary_symbols=false, variant=qwerty, language=en-US, device=phone, expressions=normal, keyboard_mode=normal, show_secondary_digits=false, enable_preemptive_decode=true, rtl_layout=false}, globalConditions={global_theme_key=theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_hover_light_phone_bottom4dp_navredesign, global_locale=en_US, global_density_dpi=420, global_orientation=1}, className=.latin.keyboard.LatinPasswordKeyboard, resourceIds=[#0x7f170663, #0x7f1708e0, #0x7f17071f], initialStates=0, keyboardViewDefs=[kvb{direction=null, id=#0x7f0b014d, isScalable=true, layoutId=#0x7f0e039d, type=BODY, touchable=true, defaultShow=true}, kvb{direction=null, id=#0x7f0b014d, isScalable=false, layoutId=#0x7f0e01aa, type=FLOATING_CANDIDATES, touchable=false, defaultShow=false}, kvb{direction=LOCALE, id=#0x7f0b014d, isScalable=false, layoutId=#0x7f0e058f, type=HEADER, touchable=true, defaultShow=true}], persistentStates=0, persistentStatesPrefKey=null, popupBubbleLayoutId=#0x7f0e068d, recentKeyLayoutId=0, recentKeyPopupLayoutId=0, recentKeyType=null, rememberRecentKey=NONE, sessionStates=17592186044419}, type=WIDGET, helpersCreated=[kib@728c9f, kib@99881ec, kib@60d69b5, null], context.getResources().getConfiguration(): {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.40 fontWeightAdjustment=0}
+12-01 10:55:04.873  2468  2468 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-01 10:55:04.874  2468  2468 I GoogleInputMethodService: GoogleInputMethodService.startInputIfInputViewStarted():3728 startInputIfInputViewStarted(): default prime
+12-01 10:55:04.875  2468  2468 I KeyboardModeManager: KeyboardModeManager.setInputViewKeyboardViewHolderProvider():625 setInputView() : supportsOneHandedMode=true supportsSplitMode=true
+12-01 10:55:04.876  2468  2468 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():104 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-01 10:55:04.876  2468  2468 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-01 10:55:04.876  2468  2468 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-01 10:55:04.876  2468  2468 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-01 10:55:04.878  2468  2468 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-01 10:55:04.878  2468  2468 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():104 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-01 10:55:04.879  2468  2468 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-01 10:55:04.879  2468  2468 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-01 10:55:04.879  2468  2468 I KeyboardModeManager: KeyboardModeManager.setInputViewKeyboardViewHolderProvider():613 setInputView() : supportsOneHandedMode=true, supportSplitMode=true
+12-01 10:55:04.880  5243  5243 D InputConnectionAdaptor: The input method toggled cursor monitoring on
+12-01 10:55:04.883  2468  2468 I NewLanguagePromptExtension: NewLanguagePromptExtension.onActivate():195 Not activated NewLanguagePromptExtension: not a normal text input box.
+12-01 10:55:04.885  2468  2468 I AccessoryInputModeManager: AccessoryInputModeManager.onModeStarted():308 Accessory input mode started: null
+12-01 10:55:04.885  2468  2468 W SupplementaryKeyboardsWrapper: SupplementaryKeyboardsWrapper.deactivateKeyboard():159 keyboard accessory_candidates_consumer is not activated before!
+12-01 10:55:04.886  2468  2468 I CrowdsourceExtension: CrowdsourceExtension.checkIfDefaultBrowserIsAllowed():110 Failed to get default browser. The default browser may be deactived.
+12-01 10:55:04.888  2468  2468 I CurrentMicStatusHolder: CurrentMicStatusHolder.onStartInputView():81 Current Mic status = {MicIconHidden-PasswordOrNumberOrDateInputType,}
+12-01 10:55:04.902  2468  2468 I KeyboardHeightUtil: KeyboardHeightUtil.calculateMaxKeyboardBodyHeight():45 leave 281 height for app when ime window height:2146, header height:116 and isFullscreenMode:false, so the max keyboard body height is:1749
+12-01 10:55:04.903  2468  2468 I WindowMetricsNotification: WindowMetricsNotification.notifyWithWindow():113 
+12-01 10:55:04.904  2468  2468 I WindowMetricsNotification: WindowMetricsNotification.notify():106 WindowMetricsNotification{bounds=Rect(0, 128 - 1080, 2400), insets=Rect(0, 0 - 0, 126), densityDpi=420, smallestScreenWidthDp=411, displayWidth=1080, displayHeight=2400, xdpi=420.0, ydpi=420.0}; DisplayMetrics{density=2.625, width=1080, height=2400, scaledDensity=2.625, xdpi=420.0, ydpi=420.0}
+12-01 10:55:05.044  2468  2468 I GoogleInputMethodService: GoogleInputMethodService$1.onKeyboardViewShown():494 onKeyboardViewShown: keyboardType=prime, keyboardViewType=HEADER keyboardView=com.google.android.libraries.inputmethod.widgets.SoftKeyboardView{4ecdcd5 V.E...... ........ 0,0-1080,116 aid=197}
+12-01 10:55:05.044  2468  2468 I GoogleInputMethodService: GoogleInputMethodService$1.onKeyboardViewShown():494 onKeyboardViewShown: keyboardType=prime, keyboardViewType=BODY keyboardView=com.google.android.libraries.inputmethod.widgets.SoftKeyboardView{c7d6c4e V.E...... ........ 0,0-1080,641 aid=40}
+12-01 10:55:05.045  2468  2468 I NewLanguagePromptExtension: NewLanguagePromptExtension$1.onKeyboardViewShown():94 Not show new language banner: not prime keyboard, or the extension not activated.
+12-01 10:55:05.045  2468  2468 I WindowMetricsNotification: WindowMetricsNotification.notifyWithWindow():113 
+12-01 10:55:05.045  2468  2468 I WindowMetricsNotification: WindowMetricsNotification.notify():106 WindowMetricsNotification{bounds=Rect(0, 128 - 1080, 2400), insets=Rect(0, 0 - 0, 126), densityDpi=420, smallestScreenWidthDp=411, displayWidth=1080, displayHeight=2400, xdpi=420.0, ydpi=420.0}; DisplayMetrics{density=2.625, width=1080, height=2400, scaledDensity=2.625, xdpi=420.0, ydpi=420.0}
+12-01 10:55:05.045  2468  2468 I WindowMetricsNotification: WindowMetricsNotification.notifyWithWindow():113 
+12-01 10:55:05.045  2468  2468 I WindowMetricsNotification: WindowMetricsNotification.notify():106 WindowMetricsNotification{bounds=Rect(0, 128 - 1080, 2400), insets=Rect(0, 0 - 0, 126), densityDpi=420, smallestScreenWidthDp=411, displayWidth=1080, displayHeight=2400, xdpi=420.0, ydpi=420.0}; DisplayMetrics{density=2.625, width=1080, height=2400, scaledDensity=2.625, xdpi=420.0, ydpi=420.0}
+12-01 10:55:05.046  5243  5243 D InsetsController: show(ime(), fromIme=true)
+12-01 10:55:05.066  5243  5243 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 10:55:05.070  1116  1195 D WindowManagerShell: onKeepClearAreasChanged: restricted={}, unrestricted={Rect(0, 1517 - 1080, 2400)}
+12-01 10:55:05.100  5243  5243 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 10:55:05.117  5243  5259 D EGL_emulation: app_time_stats: avg=282.18ms min=20.77ms max=1866.82ms count=8
+12-01 10:55:05.136  5243  5243 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 10:55:05.189  5243  5243 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 10:55:05.370  5243  5243 W FrameTracker: Missed App frame:UNKNOWN: 74, 33596, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.battechno.lms>
+12-01 10:55:05.371  5243  5243 W FrameTracker: Missed SF frame:UNKNOWN: 74, 33596, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.battechno.lms>
+12-01 10:55:05.371  5243  5243 W FrameTracker: Missed App frame:UNKNOWN: 74, 33625, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.battechno.lms>
+12-01 10:55:05.371  5243  5243 W FrameTracker: Missed SF frame:UNKNOWN: 74, 33625, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.battechno.lms>
+12-01 10:55:05.371  5243  5243 W FrameTracker: Missed App frame:UNKNOWN: 74, 33709, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.battechno.lms>
+12-01 10:55:05.371  5243  5243 W FrameTracker: Missed SF frame:UNKNOWN: 74, 33709, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.battechno.lms>
+12-01 10:55:05.371  5243  5243 W FrameTracker: Missed App frame:UNKNOWN: 74, 33724, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.battechno.lms>
+12-01 10:55:05.371  5243  5243 W FrameTracker: Missed SF frame:UNKNOWN: 74, 33724, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.battechno.lms>
+12-01 10:55:05.371  5243  5243 W FrameTracker: Missed App frame:UNKNOWN: 74, 33773, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.battechno.lms>
+12-01 10:55:05.371  5243  5243 W FrameTracker: Missed SF frame:UNKNOWN: 74, 33773, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.battechno.lms>
+12-01 10:55:05.371  5243  5243 W FrameTracker: Missed SF frame:UNKNOWN: 66, 33803, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.battechno.lms>
+12-01 10:55:05.371  5243  5243 W FrameTracker: Missed App frame:UNKNOWN: 74, 33824, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.battechno.lms>
+12-01 10:55:05.372  5243  5243 W FrameTracker: Missed SF frame:UNKNOWN: 74, 33824, 0, CUJ=J<IME_INSETS_HIDE_ANIMATION::1@1@com.battechno.lms>
+12-01 10:55:05.372  5243  5396 V PerfettoTrigger: Not triggering com.android.telemetry.interaction-jank-monitor-81 - not enough time since last trigger
+12-01 10:55:05.385  5243  5243 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 10:55:05.404   669   713 I system_server: Background concurrent mark compact GC freed 23MB AllocSpace bytes, 54(1092KB) LOS objects, 48% free, 25MB/49MB, paused 1.256ms,2.714ms total 507.897ms
+12-01 10:55:05.423   669   714 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-01 10:55:05.425   669   714 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-01 10:55:05.427   669   714 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-01 10:55:05.430   669   715 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/LatinIMEGooglePrebuilt/LatinIMEGooglePrebuilt.apk' with 1 weak references
+12-01 10:55:05.431   669   715 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/PrebuiltGmail/PrebuiltGmail.apk' with 1 weak references
+12-01 10:55:05.431   669   715 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Drive/Drive.apk' with 1 weak references
+12-01 10:55:05.432   669   715 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/CalendarGooglePrebuilt/CalendarGooglePrebuilt.apk' with 1 weak references
+12-01 10:55:05.432   669   715 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk' with 1 weak references
+12-01 10:55:05.433   669   715 W system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/GoogleTTS/GoogleTTS.apk' with 1 weak references
+12-01 10:55:05.489  5243  5243 I ImeTracker: com.battechno.lms:9ef2af63: onShown
+12-01 10:55:05.490  5243  5243 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 10:55:05.491  5243  5243 D FlutterJNI: Sending viewport metrics to the engine.
+12-01 10:55:06.303  5243  5267 D EGL_emulation: app_time_stats: avg=131.04ms min=34.60ms max=500.66ms count=11
+12-01 10:55:06.859  5174  5176 I AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification artd has clients: 0
+12-01 10:55:06.859  5174  5176 I AidlLazyServiceRegistrar: Trying to shut down the service. No clients in use for any service in process.
+--------- beginning of kernel
+12-01 10:55:06.829     0     0 I servicemanager: Notifying artd they don't (previously: do) have clients when we now have no record of a client
+12-01 10:55:06.837     0     0 I servicemanager: Caller(pid=5174,uid=1082,sid=u:r:artd:s0) Unregistering artd
+12-01 10:55:06.864  5174  5176 I AidlLazyServiceRegistrar: Unregistered all clients and exiting
+12-01 10:55:06.841     0     0 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-01 10:55:06.845     0     0 I init    : Service 'artd' (pid 5174) exited with status 0 oneshot service took 97.295998 seconds in background
+12-01 10:55:06.847     0     0 I init    : Sending signal 9 to service 'artd' (pid 5174) process group...
+12-01 10:55:06.848     0     0 I libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_1082/pid_5174
+12-01 10:55:07.802  5243  5267 D EGL_emulation: app_time_stats: avg=499.64ms min=498.11ms max=501.32ms count=3
+12-01 10:55:08.804  5243  5267 D EGL_emulation: app_time_stats: avg=500.89ms min=499.97ms max=501.81ms count=2
+12-01 10:55:09.807  5243  5267 D EGL_emulation: app_time_stats: avg=501.02ms min=498.41ms max=503.63ms count=2
+12-01 10:55:11.216  2278  2278 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.mdd.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-01 10:55:11.303  5243  5267 D EGL_emulation: app_time_stats: avg=498.61ms min=496.97ms max=500.22ms count=3
+12-01 10:55:12.305  5243  5267 D EGL_emulation: app_time_stats: avg=500.73ms min=498.77ms max=502.69ms count=2
+12-01 10:55:13.307  5243  5267 D EGL_emulation: app_time_stats: avg=500.04ms min=498.10ms max=501.99ms count=2
+12-01 10:55:13.308   669  2748 D WifiNl80211Manager: Scan result ready event
+12-01 10:55:13.308   669  2748 D WifiNative: Scan result ready event
+12-01 10:55:13.314   669  1029 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-01 10:55:14.809  5243  5267 D EGL_emulation: app_time_stats: avg=499.87ms min=493.27ms max=506.14ms count=3
+12-01 10:55:15.017  5578  5578 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-01 10:55:15.017  5578  5578 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-01 10:55:15.046   204   204 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-01 10:55:15.046  5578  5579 I Gralloc4: mapper 4.x is not supported
+12-01 10:55:15.022     0     0 I servicemanager: Caller(pid=5578,uid=2000,sid=u:r:shell:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-01 10:55:15.781  2468  2728 I VoiceInputManagerWrapper: VoiceInputManagerWrapper.shutdownVoiceInternal():140 shutdownVoiceInternal()
+12-01 10:55:15.791  5243  5243 E FrameTracker: force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@1@com.battechno.lms>
+12-01 10:55:15.791  5243  5243 W FrameTracker: Missed App frame:UNKNOWN: 74, 34114, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.battechno.lms>
+12-01 10:55:15.791  5243  5243 W FrameTracker: Missed SF frame:UNKNOWN: 74, 34114, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.battechno.lms>
+12-01 10:55:15.791  5243  5243 W FrameTracker: Missed App frame:UNKNOWN: 74, 34143, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.battechno.lms>
+12-01 10:55:15.791  5243  5243 W FrameTracker: Missed SF frame:UNKNOWN: 74, 34143, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.battechno.lms>
+12-01 10:55:15.791  5243  5243 W FrameTracker: Missed SF frame:UNKNOWN: 66, 34179, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.battechno.lms>
+12-01 10:55:15.791  5243  5243 W FrameTracker: Missed App frame:UNKNOWN: 74, 34207, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.battechno.lms>
+12-01 10:55:15.791  5243  5243 W FrameTracker: Missed SF frame:UNKNOWN: 74, 34207, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@com.battechno.lms>
+12-01 10:55:15.792  5243  5396 V PerfettoTrigger: Triggering /system/bin/trigger_perfetto com.android.telemetry.interaction-jank-monitor-80
+12-01 10:55:15.818  5243  5267 D EGL_emulation: app_time_stats: avg=504.45ms min=499.77ms max=509.13ms count=2
+12-01 10:55:16.102   669  1036 W IPCThreadState: Sending oneway calls to frozen process.
+12-01 10:55:16.102   669  1036 W IPCThreadState: Sending oneway calls to frozen process.
+12-01 10:55:16.103  2110  2281 I ChimeraSrvcProxy: NullBinder for android.net.action.RECOMMEND_NETWORKS triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-01 10:55:16.104  2110  2281 W .gms.persistent: Large reply transaction of 1056768 bytes, interface descriptor , code 1
+12-01 10:55:16.106   669  1036 W IPCThreadState: Sending oneway calls to frozen process.
+12-01 10:55:16.106   669  1036 W IPCThreadState: Sending oneway calls to frozen process.
+12-01 10:55:16.106   669  1036 W IPCThreadState: Sending oneway calls to frozen process.
+12-01 10:55:16.107  3823  3891 I BugleRcsEngine: handleMessage processing message:[NOTIFY_UPTIME_IGNORE_STATE_CHANGED] with [non-null]:RcsEngineImpl reference [CONTEXT log_prefix="RcsEngineImpl[DUAL_REG]:[12d885a7-f01f]>Handler" thread_id=62 ]
+12-01 10:55:16.108  3823  3872 I BugleRcsEngine: Connected state: [1], networkType: [WIFI] [CONTEXT thread_id=55 ]
+12-01 10:55:16.112  3823  3891 I BugleRcsEngine: No RCS Configuration was found in Bugle for simID: redacted-pii:sim_id[chars:20,last3:897] [CONTEXT log_prefix="ProvisioningEngineDataRetriever" thread_id=62 ]
+12-01 10:55:17.303  5243  5267 D EGL_emulation: app_time_stats: avg=494.95ms min=485.81ms max=499.64ms count=3
+12-01 10:55:18.310  5243  5267 D EGL_emulation: app_time_stats: avg=503.41ms min=498.11ms max=508.70ms count=2
+12-01 10:55:19.810  5243  5267 D EGL_emulation: app_time_stats: avg=499.62ms min=493.84ms max=506.14ms count=3
+12-01 10:55:20.094  2278  2278 D BoundBrokerSvc: onUnbind: Intent { act=com.google.firebase.dynamiclinks.service.START pkg=com.google.android.gms }
+12-01 10:55:21.306  5243  5267 D EGL_emulation: app_time_stats: avg=498.52ms min=495.23ms max=503.34ms count=3

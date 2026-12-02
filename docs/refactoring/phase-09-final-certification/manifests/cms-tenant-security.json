@@ -1,0 +1,67 @@
+{
+  "measuredAt": "2026-12-01T09:02:50.024Z",
+  "pass": 8,
+  "fail": 0,
+  "results": [
+    {
+      "id": "uni_a_sees_uni_a_popup",
+      "ok": true,
+      "detail": {
+        "count": 1
+      }
+    },
+    {
+      "id": "uni_b_does_not_see_uni_a_popup",
+      "ok": true,
+      "detail": {
+        "count": 1
+      }
+    },
+    {
+      "id": "empty_university_targets_visible_both",
+      "ok": true,
+      "detail": {
+        "a": 1,
+        "b": 1
+      }
+    },
+    {
+      "id": "draft_not_visible",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "opportunity_specific_requires_context",
+      "ok": true,
+      "detail": {
+        "with": 1
+      }
+    },
+    {
+      "id": "opportunity_specific_hidden_without_context",
+      "ok": true,
+      "detail": {
+        "without": 1
+      }
+    },
+    {
+      "id": "announcement_uni_a_visible_to_a",
+      "ok": true,
+      "detail": {
+        "a": 3
+      }
+    },
+    {
+      "id": "announcement_uni_a_hidden_from_b",
+      "ok": true,
+      "detail": {
+        "b": 0
+      }
+    }
+  ],
+  "targetingSemantics": {
+    "emptyUniversityArray": "matches all universities (existing behavior)",
+    "nullOpportunityOrSession": "no filter (existing behavior)",
+    "nonEmptyUniversityArray": "restricts to listed universities"
+  }
+}

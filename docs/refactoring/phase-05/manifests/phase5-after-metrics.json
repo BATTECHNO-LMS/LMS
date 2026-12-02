@@ -1,0 +1,21 @@
+{
+  "exceljsLoadedAtBootAfter": false,
+  "puppeteerLoadedAtBootAfter": false,
+  "exceljsFirstUseMs": 330.3,
+  "exceljsCachedMs": 0.1,
+  "appRequireMsIsolated": 5850,
+  "appRequireMsWarm": 1071,
+  "startupRssMbApprox": 124.8,
+  "startupHeapUsedMbApprox": 58.33,
+  "loadedModulesWithApp": 1395,
+  "loadedModulesWarmAppOnly": 968,
+  "evaluationServiceBytesAfter": 136001,
+  "evaluationServiceLocAfter": 3354,
+  "evaluationHelpersLoc": 176,
+  "unitTests": {"pass": 1398, "fail": 3, "skipped": 2, "total": 1403},
+  "preExistingFailures": [
+    "baselineManifest.test.js — repo v1 manifest validates against real files",
+    "fieldTraining.completedHours.regression.test.js — database has completed_training_hours (needs real DB)",
+    "fieldTraining.completionLetters.supervisorExcel.unit.test.js — Arabic glyph match عاصم (PDF/bidi)"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "phase": 6,
+  "notes": "Deterministic request-count ceilings derived from static dashboard host inventory after Phase 6. Authenticated browser HAR cold/warm traces remain PARTIAL / NOT_MEASURED where Chrome automation was unavailable.",
+  "studentDashboardMaxInitialRequests": 12,
+  "adminDashboardMaxInitialRequests": 14,
+  "studentFirst30sMaxRequests": 40,
+  "adminFirst30sMaxRequests": 50,
+  "maxDuplicateInFlightEquivalentKeys": 0,
+  "maxEquivalentSseConnectionsPerView": 1,
+  "maxSafeGetRetriesPerRequest": 1,
+  "maxMutationRetries": 0,
+  "notificationUnreadPollMs": 60000,
+  "notificationPollWhenHidden": false,
+  "commandCenterPollWhenSseHealthy": false,
+  "privateCacheMustClearOnLogout": true,
+  "userScopedCmsKeys": true
+}

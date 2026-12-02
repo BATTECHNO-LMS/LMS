@@ -1,0 +1,10 @@
+{
+  "appliedAt": "2026-12-01T07:43:00.839Z",
+  "target": "127.0.0.1:55432/eprojecto_phase8b_test",
+  "userGuidesColumns": [
+    "published_by_id",
+    "skippable",
+    "version"
+  ],
+  "note": "Disposable only. Production requires separate owner authorization. No _prisma_migrations row inserted."
+}

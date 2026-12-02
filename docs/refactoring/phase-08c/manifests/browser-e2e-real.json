@@ -1,0 +1,63 @@
+{
+  "measuredAt": "2026-11-29T21:19:06.682Z",
+  "steps": [
+    {
+      "name": "e2e_tokens",
+      "ok": true,
+      "admin": true,
+      "student": true
+    },
+    {
+      "name": "browser_student_dashboard_ar",
+      "ok": true,
+      "title": "الرئيسية | eprojecto",
+      "dir": "rtl",
+      "hasDash": true,
+      "textSample": "نظرة عامة\n\nالرئيسية\nدوراتي\nدوراتي التدريبية\nالشهادات المصغرة\nالتدريب الميداني\nالدرجات\nالشهادة الرقمية\nالإشعارات\nدليل الم"
+    },
+    {
+      "name": "browser_student_dashboard_en_ltr",
+      "ok": true,
+      "dir": "ltr",
+      "lang": "en",
+      "body": "نظرة عامة\n\nالرئيسية\nدوراتي\nدوراتي التدريبية\nالشهادات المصغرة\nالتدريب الميداني\nال"
+    },
+    {
+      "name": "browser_student_field_training",
+      "ok": true
+    },
+    {
+      "name": "browser_student_unauthorized_admin",
+      "ok": true,
+      "url": "/admin/dashboard",
+      "blocked": true
+    },
+    {
+      "name": "browser_admin_dashboard",
+      "ok": true
+    },
+    {
+      "name": "browser_admin_field_training",
+      "ok": true,
+      "path": "/admin/field-training"
+    },
+    {
+      "name": "browser_logout_clears_session",
+      "ok": true
+    },
+    {
+      "name": "orgtype_institution_login_probe",
+      "ok": true,
+      "status": 401,
+      "code": "INVALID_CREDENTIALS"
+    }
+  ],
+  "hars": [
+    "docs\\refactoring\\phase-08c\\manifests\\browser-e2e-api-hits.json"
+  ],
+  "summary": {
+    "passed": 9,
+    "failed": 0,
+    "total": 9
+  }
+}

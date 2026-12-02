@@ -20,7 +20,7 @@ import { AuthBackgroundDecor } from './AuthBackgroundDecor.jsx';
 import { AuthVisualPanel } from './AuthVisualPanel.jsx';
 import { AUTH_MOTION_EASE } from './authMotion.js';
 import { SubmitButton } from '../../features/auth/components/SubmitButton.jsx';
-import registerIllustration from '../../assets/landing/illustrations/journey-flow.svg';
+import registerIllustration from '../../assets/landing/illustrations/hero-academic-reports.svg';
 
 const schema = z
   .object({

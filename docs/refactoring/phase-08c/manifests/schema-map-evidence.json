@@ -1,0 +1,33 @@
+{
+  "measuredAt": "2026-11-29T20:45:02.696Z",
+  "issue": "P8B-SCHEMA-001",
+  "prismaEnum": "help_content_status",
+  "prismaDeclaration": "enum help_content_status {\r\n  DRAFT\r\n  PUBLISHED\r\n  ARCHIVED\r\n\r\n  @@map(\"content_publish_status\")\r\n}",
+  "sqlEnumName": "content_publish_status",
+  "migrationId": "20260729120000_content_help_cms",
+  "rootCause": "Prisma enum was named help_content_status while SQL migration created content_publish_status; client generation failed without @@map.",
+  "correction": "Added @@map(\"content_publish_status\") — mapping-only, no physical DB change required.",
+  "dbEnums": [
+    {
+      "typname": "content_publish_status",
+      "enumlabel": "ARCHIVED"
+    },
+    {
+      "typname": "content_publish_status",
+      "enumlabel": "DRAFT"
+    },
+    {
+      "typname": "content_publish_status",
+      "enumlabel": "PUBLISHED"
+    }
+  ],
+  "relatedMigrations": [
+    "20260711180000_field_training_ai_content_sources",
+    "20260727030000_user_guide_onboarding_help",
+    "20260729120000_content_help_cms",
+    "20260810120000_training_content_management"
+  ],
+  "physicalMigrationRequired": false,
+  "prismaClientCompatible": true,
+  "databaseCompatible": true
+}

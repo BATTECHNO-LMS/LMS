@@ -1,0 +1,27 @@
+{
+  "phase": 2,
+  "head": "30e78ee99ed37fb4f02e074da44d20e99be0ba53",
+  "method": "vite_build_reporter_kB_decimal",
+  "before": {
+    "entryRawKb": 555.11,
+    "entryGzipKb": 179.38,
+    "initialJsGraphRawKb": 877.97,
+    "initialJsGraphGzipKb": 274.37,
+    "adminManageRawKb": 305.49,
+    "studentDetailRawKb": 85.61,
+    "cssRawKb": 432.94
+  },
+  "after": {
+    "entryRawKb": 543.34,
+    "entryGzipKb": 174.97,
+    "initialJsGraphRawKb": 866.08,
+    "initialJsGraphGzipKb": 269.98,
+    "adminManageRawKb": 23.05,
+    "studentDetailRawKb": 42.72,
+    "evalTemplateTabRawKb": 52.93,
+    "cssRawKb": 432.94,
+    "entryFsBytes": 626188
+  },
+  "resendNpm": "SAFE_REMOVED",
+  "isolatedBrowserSmoke": "PASS"
+}

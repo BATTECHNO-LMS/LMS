@@ -1,6 +1,6 @@
 'use strict';
 
-const ExcelJS = require('exceljs');
+const { getExcelJS } = require('../../shared/lazy/exceljs');
 
 const SHEET_NAME = 'طلاب التدريب الميداني';
 const MAX_EXCEL_BYTES = 10 * 1024 * 1024;
@@ -189,7 +189,7 @@ function parseWorkbookRows(workbook) {
 }
 
 async function parseSupervisorAssignmentWorkbook(input) {
-  const workbook = new ExcelJS.Workbook();
+  const workbook = new (getExcelJS()).Workbook();
   if (Buffer.isBuffer(input)) {
     await workbook.xlsx.load(input);
   } else {
@@ -305,7 +305,7 @@ function summarizeParse(rows) {
 }
 
 async function buildSupervisorAssignmentTemplate() {
-  const workbook = new ExcelJS.Workbook();
+  const workbook = new (getExcelJS()).Workbook();
   workbook.creator = 'eprojecto';
   const ws = workbook.addWorksheet(SHEET_NAME);
   ws.views = [{ rightToLeft: true, state: 'frozen', ySplit: 1 }];

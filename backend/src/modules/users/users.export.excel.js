@@ -1,4 +1,4 @@
-const ExcelJS = require('exceljs');
+const { getExcelJS } = require('../../shared/lazy/exceljs');
 const { sanitizeSpreadsheetCell } = require('../../shared/security/spreadsheetSafe');
 
 const CREATOR = 'eprojecto';
@@ -182,7 +182,7 @@ function addSummaryKv(ws, startRow, pairs) {
  */
 async function buildUsersExportWorkbook(payload) {
   const { users, meta } = payload;
-  const wb = new ExcelJS.Workbook();
+  const wb = new (getExcelJS()).Workbook();
   wb.creator = CREATOR;
   wb.created = meta.exportedAt || new Date();
 

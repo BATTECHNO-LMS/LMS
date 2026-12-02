@@ -1,0 +1,69 @@
+{
+  "measuredAt": "2026-12-01T07:43:02.922Z",
+  "pass": 8,
+  "fail": 0,
+  "results": [
+    {
+      "id": "announcements.findMany",
+      "ok": true,
+      "detail": {
+        "count": 0,
+        "hasBlocks": true
+      }
+    },
+    {
+      "id": "managed_popups.findMany",
+      "ok": true,
+      "detail": {
+        "count": 0,
+        "sampleCta": null
+      }
+    },
+    {
+      "id": "user_guides.findMany",
+      "ok": true,
+      "detail": {
+        "count": 0,
+        "version": null,
+        "canSkip": null
+      }
+    },
+    {
+      "id": "announcements.create_draft",
+      "ok": true,
+      "detail": {
+        "id": "8c750d22-abe8-44fb-9aca-9a8ef6d7f70d",
+        "blocks_usage": false,
+        "cta_label": "متابعة"
+      }
+    },
+    {
+      "id": "announcements.publish",
+      "ok": true,
+      "detail": {
+        "status": "PUBLISHED"
+      }
+    },
+    {
+      "id": "announcements.cleanup",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "managed_popups.create_draft",
+      "ok": true,
+      "detail": {
+        "id": "826a00e9-bee3-445f-8577-46124fd7b6e1",
+        "cta_label": "حسناً",
+        "pages": [
+          "/student"
+        ]
+      }
+    },
+    {
+      "id": "managed_popups.cleanup",
+      "ok": true,
+      "detail": {}
+    }
+  ]
+}

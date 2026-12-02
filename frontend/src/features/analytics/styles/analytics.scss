@@ -1,0 +1,7 @@
+/**
+ * Analytics feature stylesheet entry — not part of global app.scss.
+ */
+@use '../../../assets/styles/pages/analytics';
+@use '../../../assets/styles/components/analytics-cards';
+@use '../../../assets/styles/components/analytics-filters';
+@use '../../../assets/styles/components/analytics-charts';

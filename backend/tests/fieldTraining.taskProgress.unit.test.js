@@ -272,15 +272,21 @@ describe('field training required-task progress', () => {
 
 describe('field training task progress authorization wiring', () => {
   it('attaches derived progress only after existing student and manage access checks', () => {
+    // Phase 5B: student application flows live in applications.service; manage/task paths remain on facade.
+    const applicationsSrc = readFileSync(
+      path.join(__dirname, '../src/modules/fieldTraining/fieldTraining.applications.service.js'),
+      'utf8'
+    );
     const serviceSrc = readFileSync(
       path.join(__dirname, '../src/modules/fieldTraining/fieldTraining.service.js'),
       'utf8'
     );
-    assert.match(serviceSrc, /assertStudentCanAccessOpportunity\(row, studentId\)/);
-    assert.match(serviceSrc, /my_task_progress: myTaskProgress/);
+    assert.match(applicationsSrc, /assertStudentCanAccessOpportunity\(row, studentId\)/);
+    assert.match(applicationsSrc, /my_task_progress: myTaskProgress/);
+    assert.match(applicationsSrc, /calculateTaskProgressForApplications/);
+    assert.match(applicationsSrc, /task_progress: progressByApp\.get\(app\.id\)/);
     assert.match(serviceSrc, /assertManageOpportunityAccess/);
     assert.match(serviceSrc, /calculateTaskProgressForApplications/);
-    assert.match(serviceSrc, /task_progress: progressByApp\.get\(app\.id\)/);
   });
 
   it('keeps university-scoped report and excel exports on the derived payload', () => {

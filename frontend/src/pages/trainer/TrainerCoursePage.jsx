@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, Suspense } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import '../../features/assessments/styles/ensureAssessmentBuilderStyles.js';
 import { AdminPageHeader } from '../../components/admin/AdminPageHeader.jsx';
 import { SectionCard } from '../../components/admin/SectionCard.jsx';
 import { StatusBadge } from '../../components/admin/StatusBadge.jsx';

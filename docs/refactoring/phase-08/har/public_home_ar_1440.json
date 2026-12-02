@@ -1,0 +1,1061 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {
+      "name": "phase8a-browser-validate",
+      "version": "1.0"
+    },
+    "entries": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "document"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;600;700&display=swap"
+        },
+        "response": {
+          "status": 200,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "stylesheet"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/index-BoZpfuRk.css"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "stylesheet"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/react-router-B_xAidoW.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/i18n-Co4clWl7.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/tanstack-query-DICeth5A.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/react-vendor-CCvOV8qn.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/index-Dq392h0C.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/Home-BwVP6l8d.css"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "stylesheet"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://fonts.gstatic.com/s/tajawal/v12/Iura6YBj_oCad4k1nzSBC45I.woff2"
+        },
+        "response": {
+          "status": 200,
+          "content": {
+            "size": 8932
+          }
+        },
+        "_resourceType": "font"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://fonts.gstatic.com/s/tajawal/v12/Iura6YBj_oCad4k1nzGBCw.woff2"
+        },
+        "response": {
+          "status": 200,
+          "content": {
+            "size": 10256
+          }
+        },
+        "_resourceType": "font"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/useDocumentTitle-BKLtT4Qx.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/react-icons-zaKwx8Vr.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/chevron-down-Db-ZN9zl.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/Home-B5hgWIw7.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/hero-student-learning-BRlIx6Wb.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/HomeFooter-DX2bDpWt.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/hero-academic-reports-CKLquS2M.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "OPTIONS",
+          "url": "http://localhost:4000/api/auth/me"
+        },
+        "response": {
+          "status": 200,
+          "content": {
+            "size": 352
+          }
+        },
+        "_resourceType": "other"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/framer-motion-CGx-zA4E.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/AppModal-BhYcfMQK.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/SessionManager-C6Z8NL2r.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/x-DNutyrXv.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/Button-C03m7wId.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/clock-3-CGqZ9ti3.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/StepUpProvider-Bt7O-LHp.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/OtpCodeInput-CAG9Ahov.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/shield-check-DvfrI-AL.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/mfaApi-Dy2zN3Rn.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "OPTIONS",
+          "url": "http://localhost:4000/api/v1/auth/session/activity"
+        },
+        "response": {
+          "status": 200,
+          "content": {
+            "size": 78
+          }
+        },
+        "_resourceType": "other"
+      },
+      {
+        "request": {
+          "method": "OPTIONS",
+          "url": "http://localhost:4000/api/auth/me"
+        },
+        "response": {
+          "status": 200,
+          "content": {
+            "size": 352
+          }
+        },
+        "_resourceType": "other"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/AdminLayout-C_02McFI.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/useMarkNotificationRead-DUBchPfk.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/notificationsQueryKeys-C7WtZ8iz.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/queryKeys-BXSFlkyx.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/BaseDashboardLayout-8kdObNk1.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/notificationsPath-BGWowkQL.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/notificationDeepLink-Cdz2kpCr.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/globe-DnyqgJUL.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/announcements.service-CdvjX5y0.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/popups.service-Cc8a7wra.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/FieldTrainingTourHost-BLbg_rlc.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/userGuidePaths-DNq94WAL.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/book-open-ocBliQ9w.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/help.service-DWt0ySX6.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/layout-dashboard-D3XPKKYu.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/briefcase-5g26wAiR.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/chart-column-CpIPgaLC.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/users-CzfqsbGB.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/file-spreadsheet-GzOC9mng.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/award-DOx5-tJ-.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/bell-B1bQ7LTv.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/scroll-text-CrufvILT.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/settings-BGRo5eBi.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/shield-Dewuntyu.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/book-open-check-8p6hcvi7.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/message-square-CIjUKdRU.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/megaphone-DFAJRGHK.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/send-DIMexTb4.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/circle-help-BIazTX-P.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/inbox-D_1w3hxA.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/chart-line-C2Vx2Ug4.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/history-sXqkb7Fr.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/book-marked-De2_m0uF.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/layers-Cfb8vldN.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/clipboard-check-D4PiAjO9.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/upload-z4Os87Sc.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/file-check-DtYqAWTh.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/dashboard-B2V_UQFc.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/notifications-bEC4OnQz.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/userGuide-DFMZIu0I.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/uploads-0BhwF_fI.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/courses-CgoTr1_6.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/users-UNfaQCe4.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/assessments-BxISEzPP.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/submissions-JZzWMekx.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/grades-Cqw1N1li.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/certificates-D9NxP-nl.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/settings-BH_R654W.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:4188/assets/universities-BZXlwZYs.js"
+        },
+        "response": {
+          "status": 304,
+          "content": {
+            "size": null
+          }
+        },
+        "_resourceType": "script"
+      }
+    ]
+  },
+  "meta": {
+    "route": "public_home",
+    "locale": "ar",
+    "viewport": "1440",
+    "apiRequestCount": 19,
+    "lcpMs": null,
+    "cls": 0,
+    "transferSizeSum": 25200,
+    "note": "Sanitized synthetic mock-API trace; not production traffic"
+  }
+}

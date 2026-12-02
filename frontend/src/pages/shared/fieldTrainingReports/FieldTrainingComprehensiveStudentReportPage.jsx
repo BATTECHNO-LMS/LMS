@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, Download, Printer } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '../../../features/fieldTraining/styles/ensureFieldTrainingStyles.js';
 import { AdminPageHeader } from '../../../components/admin/AdminPageHeader.jsx';
 import { SectionCard } from '../../../components/admin/SectionCard.jsx';
 import { StatusBadge } from '../../../components/admin/StatusBadge.jsx';

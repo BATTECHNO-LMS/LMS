@@ -1,0 +1,265 @@
+{
+  "measuredAt": "2026-12-01T10:11:02.588Z",
+  "enums": [
+    {
+      "enum_name": "announcement_channel_code",
+      "labels": [
+        "TOP_BANNER",
+        "DASHBOARD_CARD",
+        "POPUP",
+        "NOTIFICATION_CENTER",
+        "IN_APP_NOTIFICATION",
+        "CONTEXTUAL_BLOCK",
+        "EMAIL",
+        "PUSH_NOTIFICATION",
+        "SMS"
+      ]
+    },
+    {
+      "enum_name": "announcement_status",
+      "labels": [
+        "DRAFT",
+        "SCHEDULED",
+        "PUBLISHED",
+        "PAUSED",
+        "EXPIRED",
+        "ARCHIVED"
+      ]
+    },
+    {
+      "enum_name": "announcement_target_type",
+      "labels": [
+        "ALL_USERS",
+        "ROLE",
+        "UNIVERSITY",
+        "SPECIALTY",
+        "OPPORTUNITY",
+        "SESSION",
+        "USER",
+        "ACCOUNT_STATUS",
+        "APPLICATION_STATUS",
+        "ACTIVATION_STATUS",
+        "ONBOARDING_STATUS",
+        "PROGRESS_RANGE",
+        "CERTIFICATE_STATUS"
+      ]
+    },
+    {
+      "enum_name": "announcement_type",
+      "labels": [
+        "INFORMATION",
+        "SUCCESS",
+        "WARNING",
+        "IMPORTANT",
+        "URGENT",
+        "MAINTENANCE"
+      ]
+    },
+    {
+      "enum_name": "content_type",
+      "labels": [
+        "lesson",
+        "pdf",
+        "video",
+        "external_link",
+        "lab_guide",
+        "assignment_guide",
+        "project_brief"
+      ]
+    },
+    {
+      "enum_name": "help_content_status",
+      "labels": [
+        "DRAFT",
+        "PUBLISHED",
+        "ARCHIVED"
+      ]
+    },
+    {
+      "enum_name": "managed_popup_display_rule",
+      "labels": [
+        "ONCE",
+        "ONCE_PER_VERSION",
+        "EVERY_LOGIN",
+        "UNTIL_ACKNOWLEDGED",
+        "DATE_RANGE",
+        "EVENT_TRIGGERED"
+      ]
+    },
+    {
+      "enum_name": "managed_popup_status",
+      "labels": [
+        "DRAFT",
+        "PUBLISHED",
+        "PAUSED",
+        "ARCHIVED"
+      ]
+    },
+    {
+      "enum_name": "managed_popup_type",
+      "labels": [
+        "INFO",
+        "SUCCESS",
+        "WARNING",
+        "IMPORTANT",
+        "URGENT"
+      ]
+    }
+  ],
+  "statusCols": [
+    {
+      "table_name": "announcements",
+      "column_name": "status",
+      "udt_name": "announcement_status",
+      "data_type": "USER-DEFINED"
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "status",
+      "udt_name": "help_content_status",
+      "data_type": "USER-DEFINED"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "status",
+      "udt_name": "managed_popup_status",
+      "data_type": "USER-DEFINED"
+    },
+    {
+      "table_name": "user_guide_steps",
+      "column_name": "status",
+      "udt_name": "help_content_status",
+      "data_type": "USER-DEFINED"
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "status",
+      "udt_name": "user_guide_status",
+      "data_type": "USER-DEFINED"
+    }
+  ],
+  "channelCols": [
+    "id:uuid",
+    "announcement_id:uuid",
+    "user_id:uuid",
+    "announcement_version:int4",
+    "channel_code:varchar",
+    "first_seen_at:timestamptz",
+    "last_seen_at:timestamptz",
+    "dismissed_at:timestamptz",
+    "acknowledged_at:timestamptz",
+    "clicked_at:timestamptz",
+    "view_count:int4",
+    "created_at:timestamptz",
+    "updated_at:timestamptz"
+  ],
+  "proposedCols": [
+    {
+      "table_name": "announcement_targets",
+      "column_name": "activation_status",
+      "udt_name": "varchar",
+      "data_type": "character varying",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "announcement_targets",
+      "column_name": "certificate_status",
+      "udt_name": "varchar",
+      "data_type": "character varying",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "announcement_targets",
+      "column_name": "onboarding_status",
+      "udt_name": "varchar",
+      "data_type": "character varying",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "announcement_targets",
+      "column_name": "organization_id",
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "announcement_targets",
+      "column_name": "progress_max",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "announcement_targets",
+      "column_name": "progress_min",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "published_by_id",
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "help_articles",
+      "column_name": "target_university_ids",
+      "udt_name": "_text",
+      "data_type": "ARRAY",
+      "is_nullable": "NO"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "published_by_id",
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "target_opportunity_id",
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "managed_popups",
+      "column_name": "target_session_id",
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "user_guide_steps",
+      "column_name": "image_url",
+      "udt_name": "varchar",
+      "data_type": "character varying",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "published_by_id",
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "user_guides",
+      "column_name": "version",
+      "udt_name": "int4",
+      "data_type": "integer",
+      "is_nullable": "NO"
+    }
+  ],
+  "mappingCheck": {
+    "expectedSqlEnum": "content_publish_status",
+    "expectedValues": [
+      "DRAFT",
+      "PUBLISHED",
+      "ARCHIVED"
+    ],
+    "found": null
+  }
+}

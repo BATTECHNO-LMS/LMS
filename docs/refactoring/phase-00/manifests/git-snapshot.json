@@ -1,0 +1,15 @@
+{
+  "capturedAt": "2026-11-29T14:40:00Z",
+  "branch": "main",
+  "head": "30e78ee99ed37fb4f02e074da44d20e99be0ba53",
+  "headMessage": "fix: stabilize password reset and email otp delivery",
+  "uncommittedWorkPreserved": true,
+  "untracked": [
+    "EPROJECTO_PRODUCTION_DIRECTORY_MIGRATION_REPORT.md",
+    "backend/scripts/seed-and-publish-four-pre-assessments-2026.js",
+    "backend/src/modules/fieldTraining/fieldTraining.businessPre2026.js",
+    "backend/src/modules/fieldTraining/fieldTraining.techPre2026.js"
+  ],
+  "modified": [],
+  "note": "Phase 0 did not reset, stash, checkout, or modify application source."
+}

@@ -1,0 +1,54 @@
+﻿node : (node:24676) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to 
+security vulnerabilities, as the arguments are not escaped, only concatenated.
+At line:1 char:97
++ ... e | Format-Table; node scripts/phase8a-lcp-remeasure.cjs *>&1 | Out-F ...
++                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:24676) [D...y concatenated.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{
+  "wrote": "D:\\LMS\\docs\\refactoring\\phase-08\\manifests\\browser-lcp-remeasure.json",
+  "summary": {
+    "public_home": {
+      "lcpMs": 1060,
+      "fcpMs": 172,
+      "cls": 0.004913755867412551,
+      "wallMs": 4519,
+      "apiCount": 2,
+      "transferSizeSum": 5700,
+      "domNodes": 726,
+      "longTaskMs": 52
+    },
+    "student_dashboard": {
+      "lcpMs": 928,
+      "fcpMs": 148,
+      "cls": 0.20916756981953016,
+      "wallMs": 4992,
+      "apiCount": 27,
+      "transferSizeSum": 29100,
+      "domNodes": 458,
+      "longTaskMs": 0
+    },
+    "admin_dashboard": {
+      "lcpMs": 868,
+      "fcpMs": 152,
+      "cls": 0.000056417700161822704,
+      "wallMs": 4816,
+      "apiCount": 19,
+      "transferSizeSum": 22800,
+      "domNodes": 313,
+      "longTaskMs": 0
+    },
+    "student_ft": {
+      "lcpMs": 912,
+      "fcpMs": 156,
+      "cls": 0.020600583794152947,
+      "wallMs": 4960,
+      "apiCount": 28,
+      "transferSizeSum": 30000,
+      "domNodes": 226,
+      "longTaskMs": 0
+    }
+  }
+}

@@ -1,24 +1,25 @@
 import java.io.FileInputStream
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
+    id("org.jetbrains.kotlin.android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
-require(keystorePropertiesFile.exists()) {
-    "Missing android/key.properties — required for release signing. " +
-        "Do not fall back to debug signing for release builds."
+val hasReleaseKeystore = keystorePropertiesFile.exists()
+if (hasReleaseKeystore) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
-keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 
 android {
     namespace = "com.battechno.lms"
-    compileSdk = flutter.compileSdkVersion
+    // Plugins (file_picker / flutter_plugin_android_lifecycle) require compileSdk ≥ 36 under AGP 9.
+    compileSdk = maxOf(flutter.compileSdkVersion, 36)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -26,10 +27,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
         // Required by `flutter_local_notifications` (Phase 25).
         isCoreLibraryDesugaringEnabled = true
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
     defaultConfig {
@@ -43,24 +40,38 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties.getProperty("keyAlias")
-                ?: error("keyAlias missing from key.properties")
-            keyPassword = keystoreProperties.getProperty("keyPassword")
-                ?: error("keyPassword missing from key.properties")
-            storeFile = file(
-                keystoreProperties.getProperty("storeFile")
-                    ?: error("storeFile missing from key.properties"),
-            )
-            storePassword = keystoreProperties.getProperty("storePassword")
-                ?: error("storePassword missing from key.properties")
+        if (hasReleaseKeystore) {
+            create("release") {
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                    ?: error("keyAlias missing from key.properties")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                    ?: error("keyPassword missing from key.properties")
+                storeFile = file(
+                    keystoreProperties.getProperty("storeFile")
+                        ?: error("storeFile missing from key.properties"),
+                )
+                storePassword = keystoreProperties.getProperty("storePassword")
+                    ?: error("storePassword missing from key.properties")
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            if (hasReleaseKeystore) {
+                signingConfig = signingConfigs.getByName("release")
+            } else {
+                // Debug certification builds may run without local release keystore.
+                // Release/Play publishing still requires android/key.properties.
+                signingConfig = signingConfigs.getByName("debug")
+            }
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 

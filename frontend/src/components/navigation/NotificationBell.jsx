@@ -25,8 +25,11 @@ export function NotificationBell({ className }) {
   });
   const { data: unreadData } = useUnreadNotificationCount({
     staleTime: 30_000,
-    enabled: Boolean(user),
-    refetchInterval: 60_000,
+    enabled: Boolean(user?.id),
+    // Pause when tab is hidden; avoid background polling storms.
+    refetchInterval: () =>
+      typeof document !== 'undefined' && document.visibilityState === 'hidden' ? false : 60_000,
+    refetchIntervalInBackground: false,
   });
   const markRead = useMarkNotificationRead();
 

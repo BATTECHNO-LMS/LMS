@@ -1,6 +1,6 @@
 'use strict';
 
-const ExcelJS = require('exceljs');
+const { getExcelJS } = require('../../shared/lazy/exceljs');
 const { SHEET_NAME, NEW_HEADERS } = require('./fieldTrainingExcelEvaluation.constants');
 
 function cellText(cell) {
@@ -135,7 +135,7 @@ function ensureLayout(worksheet) {
 }
 
 async function fillExcelEvaluationWorkbook(templateBuffer, rows = []) {
-  const workbook = new ExcelJS.Workbook();
+  const workbook = new (getExcelJS()).Workbook();
   await workbook.xlsx.load(templateBuffer);
   const worksheet = workbook.worksheets.find((sheet) => sheet.name === SHEET_NAME) || workbook.worksheets[0];
   if (!worksheet) throw new Error('Excel template sheet is missing');

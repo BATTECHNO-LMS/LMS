@@ -14,7 +14,7 @@ import { AUTH_MOTION_EASE } from './authMotion.js';
 import { verifyEmailOtp, resendEmailOtp } from '../../features/auth/auth.service.js';
 import { getApiErrorMessage } from '../../services/apiHelpers.js';
 import { storageKeys, getStorageItem, setStorageItem, removeStorageItem } from '../../utils/storage.js';
-import registerIllustration from '../../assets/landing/illustrations/journey-flow.svg';
+import registerIllustration from '../../assets/landing/illustrations/hero-academic-reports.svg';
 import { mapAuthErrorToLoginMessage } from '../../utils/authErrors.js';
 
 const COOLDOWN_SECONDS = 60;

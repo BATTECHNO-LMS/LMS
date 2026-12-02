@@ -1,0 +1,134 @@
+{
+  "measuredAt": "2026-11-29T18:57:19.346Z",
+  "steps": [
+    {
+      "name": "tokens",
+      "ok": true,
+      "admin": true,
+      "student": true
+    },
+    {
+      "name": "01_create_opportunity",
+      "ok": true,
+      "status": 201
+    },
+    {
+      "name": "03_publish",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "name": "04_student_visibility",
+      "ok": true,
+      "status": 200,
+      "visible": true
+    },
+    {
+      "name": "05_apply",
+      "ok": true,
+      "status": 201
+    },
+    {
+      "name": "07_approve",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "name": "08_create_attendance_session",
+      "ok": true,
+      "status": 201,
+      "code": null
+    },
+    {
+      "name": "09_record_attendance",
+      "ok": true,
+      "status": 200,
+      "code": null
+    },
+    {
+      "name": "10_create_task",
+      "ok": true,
+      "status": 201,
+      "code": null
+    },
+    {
+      "name": "18_set_hours_140",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "name": "18b_hours_persisted",
+      "ok": true,
+      "hours": 140,
+      "training_status": "pre_assessment_pending"
+    },
+    {
+      "name": "19_progress",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "name": "20_score_payload_present",
+      "ok": true,
+      "keys": [
+        "progress",
+        "student_name",
+        "student",
+        "attendance",
+        "tasks",
+        "assessments",
+        "completion_letter",
+        "hours",
+        "qualification"
+      ]
+    },
+    {
+      "name": "20b_progress_snapshot",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "name": "21_recalculate_eligibility",
+      "ok": true,
+      "status": 200,
+      "code": null
+    },
+    {
+      "name": "22_completion_letter_attempt",
+      "ok": true,
+      "status": 404,
+      "code": null,
+      "earlierStatus": 404
+    },
+    {
+      "name": "23_comprehensive_report",
+      "ok": true,
+      "status": 404
+    },
+    {
+      "name": "24_student_application_visibility",
+      "ok": true,
+      "status": 200,
+      "includesApp": true
+    },
+    {
+      "name": "reject_duplicate_apply",
+      "ok": true,
+      "status": 409
+    },
+    {
+      "name": "cross_tenant_apply_denied",
+      "ok": true,
+      "status": 403
+    }
+  ],
+  "oppId": "97547018-0a7f-43bb-b38d-4fd44cfff496",
+  "appId": "5fb29ced-c77a-440e-a350-e9b929737dbe",
+  "taskId": "fd97ef43-d79b-4aa6-87f3-22fbf823570b",
+  "sessionId": "e899674a-49ab-4a28-a499-01ac0f037e9a",
+  "summary": {
+    "passed": 20,
+    "failed": 0,
+    "total": 20
+  }
+}

@@ -291,7 +291,7 @@ export function StudentDashboardPage() {
 
   if (initialShellLoading) {
     return (
-      <div className="page page--dashboard page--student">
+      <div className="page page--dashboard page--student student-dash">
         <StudentPageHeader title={t('student.title')} description={t('student.description')} />
         <StudentDashboardSkeleton />
       </div>

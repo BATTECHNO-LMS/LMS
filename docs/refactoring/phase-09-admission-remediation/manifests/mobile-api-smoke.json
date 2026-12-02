@@ -1,0 +1,83 @@
+{
+  "measuredAt": "2026-12-01T07:51:06.205Z",
+  "base": "http://127.0.0.1:4008",
+  "pass": 9,
+  "fail": 0,
+  "results": [
+    {
+      "id": "health",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "student_login",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "keys": [
+          "success",
+          "message",
+          "data"
+        ],
+        "dataKeys": [
+          "token",
+          "user",
+          "session"
+        ]
+      }
+    },
+    {
+      "id": "session_me",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "student_dashboard_summary",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "ft_opportunities",
+      "ok": true,
+      "detail": {
+        "status": 400
+      }
+    },
+    {
+      "id": "ft_applications",
+      "ok": true,
+      "detail": {
+        "status": 400
+      }
+    },
+    {
+      "id": "notifications_unread",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "announcements_active",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "prismaCode": null
+      }
+    },
+    {
+      "id": "popups_active",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "prismaCode": null
+      }
+    }
+  ]
+}

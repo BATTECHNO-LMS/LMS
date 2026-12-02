@@ -363,6 +363,9 @@ describe('baselineManifest (DB-MIGRATION-003)', () => {
       '20261015120000_audit_logs_security_events',
       '20261015140000_auth_sessions_created_request_id',
       '20261015170000_mfa_and_session_assurance',
+      // Post-assurance migrations exist after cutoff by design (baseline v1 still resolves 27).
+      '20261020140000_field_training_logbook_portfolio_notifications',
+      '20261020160000_field_training_phase3_qr_intervention_external',
     ]);
   });
 
