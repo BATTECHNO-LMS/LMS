@@ -4429,3 +4429,400 @@ model field_training_completion_letter_jobs {
 }
 
 
+
+// =============================================================================
+// Training Admission & Scheduling (additive — apply only after owner approval)
+// Docs: docs/training-admission-scheduling/08_DATABASE_SCHEMA_AND_MIGRATION_PROPOSAL.md
+// =============================================================================
+
+enum admission_campaign_status {
+  draft
+  published
+  closed
+  archived
+}
+
+enum admission_edu_category {
+  UNIVERSITY_FT
+  BTEC_IT
+  BTEC_BUSINESS
+  OTHER
+}
+
+enum admission_application_status {
+  SUBMITTED
+  UNDER_REVIEW
+  INFORMATION_REQUIRED
+  PRE_ACCEPTED
+  WAITING_FOR_SCHEDULE
+  WAITLISTED
+  SCHEDULE_PROPOSED
+  AWAITING_CONFIRMATION
+  CONFIRMED
+  ENROLLED
+  IN_TRAINING
+  COMPLETED
+  REJECTED
+  WITHDRAWN
+  CANCELLED
+}
+
+enum admission_delivery_mode {
+  FACE_TO_FACE
+  ONLINE
+  HYBRID
+}
+
+enum admission_group_status {
+  draft
+  open
+  full
+  in_progress
+  completed
+  cancelled
+}
+
+enum admission_reservation_status {
+  held
+  confirmed
+  expired
+  released
+  cancelled
+}
+
+enum admission_waitlist_status {
+  waiting
+  offered
+  accepted
+  declined
+  cancelled
+}
+
+model admission_campaigns {
+  id                    String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                  String                     @unique @db.VarChar(80)
+  name_ar               String                     @db.VarChar(255)
+  name_en               String                     @db.VarChar(255)
+  description_ar        String?
+  description_en        String?
+  status                admission_campaign_status  @default(draft)
+  opens_at              DateTime?                  @db.Timestamptz(6)
+  closes_at             DateTime?                  @db.Timestamptz(6)
+  training_starts_on    DateTime?                  @db.Date
+  training_ends_on      DateTime?                  @db.Date
+  categories            admission_edu_category[]
+  delivery_modes        admission_delivery_mode[]
+  capacity_limit        Int?
+  public_visible        Boolean                    @default(false)
+  settings_json         Json?
+  created_by_id         String?                    @db.Uuid
+  created_at            DateTime                   @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime                   @default(now()) @db.Timestamptz(6)
+
+  pathways              admission_pathways[]
+  applications          admission_applications[]
+  groups                admission_training_groups[]
+
+  @@index([status], map: "idx_admission_campaigns_status")
+  @@index([opens_at, closes_at], map: "idx_admission_campaigns_window")
+}
+
+model admission_pathways {
+  id                    String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaign_id           String?                  @db.Uuid
+  code                  String                   @unique @db.VarChar(80)
+  name_ar               String                   @db.VarChar(255)
+  name_en               String                   @db.VarChar(255)
+  description_ar        String?
+  description_en        String?
+  objectives_json       Json?
+  prerequisites_json    Json?
+  categories            admission_edu_category[]
+  delivery_modes        admission_delivery_mode[]
+  min_capacity          Int                      @default(5)
+  max_capacity          Int                      @default(20)
+  required_trainer_tags String[]
+  is_active             Boolean                  @default(true)
+  display_order         Int                      @default(0)
+  created_at            DateTime                 @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime                 @default(now()) @db.Timestamptz(6)
+
+  campaign              admission_campaigns?     @relation(fields: [campaign_id], references: [id], onDelete: SetNull)
+  applications          admission_applications[]
+  groups                admission_training_groups[]
+
+  @@index([is_active], map: "idx_admission_pathways_active")
+  @@index([campaign_id], map: "idx_admission_pathways_campaign")
+}
+
+model admission_schools {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name_ar            String   @db.VarChar(255)
+  name_en            String?  @db.VarChar(255)
+  directorate_ar     String?  @db.VarChar(255)
+  directorate_en     String?  @db.VarChar(255)
+  governorate        String?  @db.VarChar(120)
+  organization_id    String?  @db.Uuid
+  supports_btec_it   Boolean  @default(true)
+  supports_btec_biz  Boolean  @default(true)
+  is_verified        Boolean  @default(false)
+  is_active          Boolean  @default(true)
+  created_at         DateTime @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime @default(now()) @db.Timestamptz(6)
+
+  applications       admission_applications[]
+
+  @@index([is_active, is_verified], map: "idx_admission_schools_active")
+  @@index([organization_id], map: "idx_admission_schools_org")
+}
+
+model admission_rooms {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name_ar            String   @db.VarChar(255)
+  name_en            String?  @db.VarChar(255)
+  location_ar        String?  @db.VarChar(255)
+  location_en        String?  @db.VarChar(255)
+  seat_capacity      Int
+  computer_count     Int?
+  equipment_json     Json?
+  pathway_tags       String[]
+  operating_hours    Json?
+  is_active          Boolean  @default(true)
+  created_at         DateTime @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime @default(now()) @db.Timestamptz(6)
+
+  groups             admission_training_groups[]
+  sessions           admission_sessions[]
+
+  @@index([is_active], map: "idx_admission_rooms_active")
+}
+
+model admission_trainer_profiles {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id            String   @unique @db.Uuid
+  specializations    String[]
+  pathway_codes      String[]
+  max_daily_hours    Int      @default(6)
+  max_weekly_hours   Int      @default(30)
+  availability_json  Json?
+  unavailable_dates  Json?
+  is_active          Boolean  @default(true)
+  created_at         DateTime @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime @default(now()) @db.Timestamptz(6)
+
+  groups             admission_training_groups[]
+  sessions           admission_sessions[]
+
+  @@index([is_active], map: "idx_admission_trainer_profiles_active")
+}
+
+model admission_training_groups {
+  id                 String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaign_id        String                 @db.Uuid
+  pathway_id         String                 @db.Uuid
+  code               String                 @unique @db.VarChar(80)
+  name_ar            String                 @db.VarChar(255)
+  name_en            String                 @db.VarChar(255)
+  category           admission_edu_category
+  delivery_mode      admission_delivery_mode @default(FACE_TO_FACE)
+  trainer_profile_id String?                @db.Uuid
+  room_id            String?                @db.Uuid
+  starts_on          DateTime?              @db.Date
+  ends_on            DateTime?              @db.Date
+  weekly_schedule    Json?
+  required_hours     Int
+  min_capacity       Int                    @default(5)
+  max_capacity       Int                    @default(20)
+  reserved_seats     Int                    @default(0)
+  confirmed_seats    Int                    @default(0)
+  status             admission_group_status @default(draft)
+  created_at         DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime               @default(now()) @db.Timestamptz(6)
+
+  campaign           admission_campaigns    @relation(fields: [campaign_id], references: [id], onDelete: Cascade)
+  pathway            admission_pathways     @relation(fields: [pathway_id], references: [id], onDelete: Restrict)
+  trainer_profile    admission_trainer_profiles? @relation(fields: [trainer_profile_id], references: [id], onDelete: SetNull)
+  room               admission_rooms?       @relation(fields: [room_id], references: [id], onDelete: SetNull)
+  assignments        admission_group_assignments[]
+  sessions           admission_sessions[]
+  reservations       admission_seat_reservations[]
+
+  @@index([campaign_id, status], map: "idx_admission_groups_campaign_status")
+  @@index([pathway_id], map: "idx_admission_groups_pathway")
+}
+
+model admission_applications {
+  id                      String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reference_code          String                       @unique @db.VarChar(40)
+  campaign_id             String                       @db.Uuid
+  pathway_id              String?                      @db.Uuid
+  category                admission_edu_category
+  status                  admission_application_status @default(SUBMITTED)
+  full_name_ar            String                       @db.VarChar(255)
+  full_name_en            String?                      @db.VarChar(255)
+  email                   String                       @db.VarChar(255)
+  phone                   String                       @db.VarChar(40)
+  alt_phone               String?                      @db.VarChar(40)
+  governorate             String?                      @db.VarChar(120)
+  city                    String?                      @db.VarChar(120)
+  university_label        String?                      @db.VarChar(255)
+  university_id           String?                      @db.Uuid
+  faculty_label           String?                      @db.VarChar(255)
+  major_label             String?                      @db.VarChar(255)
+  academic_year           String?                      @db.VarChar(40)
+  university_student_no   String?                      @db.VarChar(80)
+  school_id               String?                      @db.Uuid
+  school_label_suggested  String?                      @db.VarChar(255)
+  btec_grade              String?                      @db.VarChar(80)
+  required_hours          Int?
+  preferred_start_date    DateTime?                    @db.Date
+  earliest_start_date     DateTime?                    @db.Date
+  latest_start_date       DateTime?                    @db.Date
+  delivery_mode           admission_delivery_mode      @default(FACE_TO_FACE)
+  availability_json       Json
+  hard_constraints_json   Json?
+  soft_preferences_json   Json?
+  guardian_name           String?                      @db.VarChar(255)
+  guardian_phone          String?                      @db.VarChar(40)
+  consent_required        Boolean                      @default(false)
+  consent_verified        Boolean                      @default(false)
+  linked_user_id          String?                      @db.Uuid
+  tracking_token_hash     String?                      @db.VarChar(128)
+  tracking_token_expires  DateTime?                    @db.Timestamptz(6)
+  idempotency_key         String?                      @unique @db.VarChar(80)
+  admin_notes_private     String?
+  submitted_at            DateTime                     @default(now()) @db.Timestamptz(6)
+  created_at              DateTime                     @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime                     @default(now()) @db.Timestamptz(6)
+
+  campaign                admission_campaigns          @relation(fields: [campaign_id], references: [id], onDelete: Restrict)
+  pathway                 admission_pathways?          @relation(fields: [pathway_id], references: [id], onDelete: SetNull)
+  school                  admission_schools?           @relation(fields: [school_id], references: [id], onDelete: SetNull)
+  status_history          admission_application_events[]
+  assignments             admission_group_assignments[]
+  reservations            admission_seat_reservations[]
+  waitlist_entries        admission_waitlist_entries[]
+  reschedule_requests     admission_reschedule_requests[]
+
+  @@index([campaign_id, status], map: "idx_admission_apps_campaign_status")
+  @@index([email], map: "idx_admission_apps_email")
+  @@index([category, status], map: "idx_admission_apps_category_status")
+  @@index([submitted_at], map: "idx_admission_apps_submitted")
+  @@unique([campaign_id, email, category], map: "uq_admission_apps_campaign_email_category")
+}
+
+model admission_application_events {
+  id              String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  application_id  String                       @db.Uuid
+  from_status     admission_application_status?
+  to_status       admission_application_status
+  actor_user_id   String?                      @db.Uuid
+  reason          String?
+  meta_json       Json?
+  created_at      DateTime                     @default(now()) @db.Timestamptz(6)
+
+  application     admission_applications       @relation(fields: [application_id], references: [id], onDelete: Cascade)
+
+  @@index([application_id, created_at], map: "idx_admission_app_events_app")
+}
+
+model admission_group_assignments {
+  id              String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  group_id        String                 @db.Uuid
+  application_id  String                 @db.Uuid
+  status          String                 @default("proposed") @db.VarChar(40)
+  score_json      Json?
+  explanation_ar  String?
+  explanation_en  String?
+  assigned_by_id  String?                @db.Uuid
+  confirmed_at    DateTime?              @db.Timestamptz(6)
+  created_at      DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime               @default(now()) @db.Timestamptz(6)
+
+  group           admission_training_groups @relation(fields: [group_id], references: [id], onDelete: Cascade)
+  application     admission_applications    @relation(fields: [application_id], references: [id], onDelete: Cascade)
+
+  @@unique([group_id, application_id], map: "uq_admission_group_assignment")
+  @@index([application_id], map: "idx_admission_group_assignments_app")
+}
+
+model admission_seat_reservations {
+  id              String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  group_id        String                       @db.Uuid
+  application_id  String                       @db.Uuid
+  status          admission_reservation_status @default(held)
+  holds_until     DateTime                     @db.Timestamptz(6)
+  created_by_id   String?                      @db.Uuid
+  created_at      DateTime                     @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime                     @default(now()) @db.Timestamptz(6)
+
+  group           admission_training_groups    @relation(fields: [group_id], references: [id], onDelete: Cascade)
+  application     admission_applications       @relation(fields: [application_id], references: [id], onDelete: Cascade)
+
+  @@index([group_id, status], map: "idx_admission_reservations_group")
+  @@index([holds_until, status], map: "idx_admission_reservations_expiry")
+  @@index([application_id, status], map: "idx_admission_reservations_app_status")
+}
+
+model admission_waitlist_entries {
+  id              String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  application_id  String                   @db.Uuid
+  pathway_id      String?                  @db.Uuid
+  status          admission_waitlist_status @default(waiting)
+  priority        Int                      @default(0)
+  reason          String?
+  added_at        DateTime                 @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime                 @default(now()) @db.Timestamptz(6)
+
+  application     admission_applications   @relation(fields: [application_id], references: [id], onDelete: Cascade)
+
+  @@index([status, priority, added_at], map: "idx_admission_waitlist_queue")
+  @@unique([application_id], map: "uq_admission_waitlist_app")
+}
+
+model admission_sessions {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  group_id           String   @db.Uuid
+  trainer_profile_id String?  @db.Uuid
+  room_id            String?  @db.Uuid
+  starts_at          DateTime @db.Timestamptz(6)
+  ends_at            DateTime @db.Timestamptz(6)
+  timezone           String   @default("Asia/Amman") @db.VarChar(64)
+  status             String   @default("scheduled") @db.VarChar(40)
+  title_ar           String?  @db.VarChar(255)
+  title_en           String?  @db.VarChar(255)
+  recurrence_key     String?  @db.VarChar(80)
+  created_at         DateTime @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime @default(now()) @db.Timestamptz(6)
+
+  group              admission_training_groups @relation(fields: [group_id], references: [id], onDelete: Cascade)
+  trainer_profile    admission_trainer_profiles? @relation(fields: [trainer_profile_id], references: [id], onDelete: SetNull)
+  room               admission_rooms? @relation(fields: [room_id], references: [id], onDelete: SetNull)
+
+  @@index([group_id, starts_at], map: "idx_admission_sessions_group")
+  @@index([room_id, starts_at, ends_at], map: "idx_admission_sessions_room")
+  @@index([trainer_profile_id, starts_at, ends_at], map: "idx_admission_sessions_trainer")
+}
+
+model admission_reschedule_requests {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  application_id     String   @db.Uuid
+  from_group_id      String?  @db.Uuid
+  requested_json     Json?
+  reason             String?
+  status             String   @default("pending") @db.VarChar(40)
+  decided_by_id      String?  @db.Uuid
+  decision_reason    String?
+  created_at         DateTime @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime @default(now()) @db.Timestamptz(6)
+
+  application        admission_applications @relation(fields: [application_id], references: [id], onDelete: Cascade)
+
+  @@index([application_id, status], map: "idx_admission_reschedule_app")
+}
+
+model admission_reference_counters {
+  year       Int      @id
+  last_value Int      @default(0)
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+}

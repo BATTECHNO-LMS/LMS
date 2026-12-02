@@ -23,6 +23,8 @@ import {
   BarChart3,
   LineChart,
   LayoutTemplate,
+  Trophy,
+  ClipboardList,
 } from 'lucide-react';
 import { ROLES, canonicalizeRoleCode, isLegacyDeprecatedRole } from './roles.js';
 
@@ -52,6 +54,9 @@ export const ADMIN_NAV_GROUPS = [
       entry('/admin/field-training', 'admin.items.fieldTraining', Briefcase, [Ad], {
         portal: 'UNIVERSITY',
       }),
+      entry('/admin/training-admission', 'admin.items.trainingAdmission', ClipboardList, [Ad], {
+        portal: 'INSTITUTION',
+      }),
       entry('/admin/users?role=student', 'admin.items.students', Users, [Ad], { portal: 'UNIVERSITY' }),
       entry('/admin/users?role=instructor', 'admin.items.instructors', Users, [Ad], { portal: 'UNIVERSITY' }),
       entry('/admin/users?role=trainee', 'admin.items.trainees', Users, [Ad], { portal: 'INSTITUTION' }),
@@ -80,6 +85,16 @@ export const ADMIN_NAV_GROUPS = [
       entry('/admin/training-courses', 'admin.items.trainingCourses', BookOpen, [S]),
       entry('/admin/micro-credentials', 'admin.items.microCredentials', GraduationCap, [S]),
       entry('/admin/field-training', 'admin.items.fieldTraining', Briefcase, [S]),
+      entry('/admin/training-admission', 'admin.items.trainingAdmission', ClipboardList, [S]),
+      entry('/admin/training-admission/applications', 'admin.items.trainingAdmissionApplications', ClipboardList, [S]),
+      entry('/admin/training-admission/campaigns', 'admin.items.trainingAdmissionCampaigns', ClipboardList, [S]),
+      entry('/admin/training-admission/groups', 'admin.items.trainingAdmissionGroups', Users, [S]),
+      entry('/admin/training-admission/scheduling', 'admin.items.trainingAdmissionScheduling', ClipboardList, [S]),
+      entry('/admin/training-admission/calendar', 'admin.items.trainingAdmissionCalendar', ClipboardList, [S]),
+      entry('/admin/training-admission/rooms', 'admin.items.trainingAdmissionRooms', Building2, [S]),
+      entry('/admin/training-admission/waitlists', 'admin.items.trainingAdmissionWaitlists', Users, [S]),
+      entry('/admin/training-admission/reports', 'admin.items.trainingAdmissionReports', FileSpreadsheet, [S]),
+      entry('/admin/training-admission/settings', 'admin.items.trainingAdmissionSettings', Settings, [S]),
     ],
   },
   {
@@ -108,6 +123,7 @@ export const ADMIN_NAV_GROUPS = [
       entry('/admin/content-hub/popups', 'admin.items.contentHubPopups', MessageSquare, [S, Ad]),
       entry('/admin/content-hub/announcements', 'admin.items.contentHubAnnouncements', Megaphone, [S, Ad]),
       entry('/admin/content-hub/homepage', 'admin.items.contentHubHomepage', LayoutTemplate, [S, Ad]),
+      entry('/admin/content-hub/achievements', 'admin.items.contentHubAchievements', Trophy, [S]),
       entry('/admin/content-hub/notifications', 'admin.items.contentHubNotifications', Bell, [S, Ad], {
         end: true,
       }),
@@ -136,6 +152,7 @@ const ADMIN_EXTRA_PATH_PREFIXES = {
     '/admin/reports',
     '/admin/training-courses',
     '/admin/micro-credentials',
+    '/admin/training-admission',
     '/admin/content-hub',
     '/admin/users',
     '/admin/help',

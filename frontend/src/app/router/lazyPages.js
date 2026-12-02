@@ -610,6 +610,50 @@ export const InternshipJourneyPage = lazyNamed(
   () => import('../../pages/public/InternshipJourneyPage.jsx'),
   'InternshipJourneyPage'
 );
+export const TrainingApplicationPage = lazyNamed(
+  () => import('../../pages/public/trainingApplication/TrainingApplicationPage.jsx'),
+  'TrainingApplicationPage'
+);
+export const TrainingAdmissionAdminPage = lazyNamed(
+  () => import('../../pages/admin/trainingAdmission/TrainingAdmissionAdminPage.jsx'),
+  'TrainingAdmissionAdminPage'
+);
+export const AgreementsArchivePage = lazyNamed(
+  () => import('../../pages/public/AgreementsPages.jsx'),
+  'AgreementsArchivePage'
+);
+export const AgreementDetailPage = lazyNamed(
+  () => import('../../pages/public/AgreementsPages.jsx'),
+  'AgreementDetailPage'
+);
+export const EventsArchivePage = lazyNamed(
+  () => import('../../pages/public/EventsPages.jsx'),
+  'EventsArchivePage'
+);
+export const EventDetailPage = lazyNamed(
+  () => import('../../pages/public/EventsPages.jsx'),
+  'EventDetailPage'
+);
+export const NewsArchivePage = lazyNamed(
+  () => import('../../pages/public/NewsPages.jsx'),
+  'NewsArchivePage'
+);
+export const NewsDetailPage = lazyNamed(
+  () => import('../../pages/public/NewsPages.jsx'),
+  'NewsDetailPage'
+);
+export const TrainingAchievementsArchivePage = lazyNamed(
+  () => import('../../pages/public/TrainingAchievementsPages.jsx'),
+  'TrainingAchievementsArchivePage'
+);
+export const UniversityAchievementPage = lazyNamed(
+  () => import('../../pages/public/TrainingAchievementsPages.jsx'),
+  'UniversityAchievementPage'
+);
+export const AchievementRecordsAdminPage = lazyNamed(
+  () => import('../../pages/admin/contentHub/AchievementRecordsAdminPage.jsx'),
+  'AchievementRecordsAdminPage'
+);
 
 // —— Layouts (keep auth layout eager in the router) ——
 export const AdminLayout = lazyNamed(() => import('../../layouts/AdminLayout.jsx'), 'AdminLayout');

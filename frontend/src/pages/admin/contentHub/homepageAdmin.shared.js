@@ -1,33 +1,44 @@
 /**
- * Homepage CMS admin — static section catalog (Homepage 2.0).
- * Visibility toggles here are in-memory until owner-approved persistence exists.
- * @see docs/homepage-v2/05_HOMEPAGE_ARCHITECTURE.md
+ * Homepage CMS admin — section catalog aligned with Home.jsx (revision 12).
+ * Persistence: backend system_settings key homepage_cms_v1 (draft/publish).
  */
 
 /** @typedef {{ id: string; labelAr: string; labelEn: string; componentHint: string; defaultVisible: boolean }} HomepageSectionDef */
 
 /** @type {ReadonlyArray<HomepageSectionDef>} */
 export const HOMEPAGE_SECTION_CATALOG = Object.freeze([
-  { id: 'nav', labelAr: 'القائمة العائمة', labelEn: 'Floating nav', componentHint: 'HeroFloatingNav', defaultVisible: true },
-  { id: 'hero', labelAr: 'الواجهة الرئيسية', labelEn: 'Hero', componentHint: 'HomeHero', defaultVisible: true },
-  { id: 'hero-stats', labelAr: 'شريط الإحصائيات', labelEn: 'Live impact strip', componentHint: 'LandingStats (inline)', defaultVisible: true },
-  { id: 'ecosystem', labelAr: 'منظومة BAT TECHNO', labelEn: 'Ecosystem band', componentHint: 'TBD', defaultVisible: false },
-  { id: 'initiative-100k', labelAr: 'مبادرة 100 ألف', labelEn: '100k initiative', componentHint: 'InitiativeBand (planned)', defaultVisible: false },
-  { id: 'entry-portals', labelAr: 'بوابات الدخول', labelEn: 'Entry portals', componentHint: 'EntryPortalsSection', defaultVisible: true },
-  { id: 'portals', labelAr: 'البطاقات التفصيلية', labelEn: 'Portal cards', componentHint: 'PortalsSection', defaultVisible: true },
-  { id: 'lifecycle', labelAr: 'دورة الحياة الأكاديمية', labelEn: 'Lifecycle', componentHint: 'LifecycleSection', defaultVisible: true },
-  { id: 'partners-ft', labelAr: 'شركاء التدريب الميداني', labelEn: 'FT partners', componentHint: 'PartnersSection (FT-CONF)', defaultVisible: true },
-  { id: 'partners-collab', labelAr: 'التعاون والاعتراف', labelEn: 'Collaboration row', componentHint: 'PartnersSection (COOP/COLLAB)', defaultVisible: true },
-  { id: 'strategic', labelAr: 'الشركاء الاستراتيجيون', labelEn: 'Strategic partners', componentHint: 'PartnersSection (STRATEGIC)', defaultVisible: true },
-  { id: 'features', labelAr: 'قدرات المنصة', labelEn: 'Features', componentHint: 'FeaturesSection', defaultVisible: true },
-  { id: 'qualifications', labelAr: 'المؤهلات والشهادات', labelEn: 'Qualifications', componentHint: 'QualificationsSection (planned)', defaultVisible: false },
-  { id: 'trust', labelAr: 'الثقة والأمان', labelEn: 'Trust', componentHint: 'TrustSection', defaultVisible: true },
-  { id: 'stats-wide', labelAr: 'إحصائيات بعرض كامل', labelEn: 'Wide stats', componentHint: 'LandingStats (grid)', defaultVisible: false },
-  { id: 'cta', labelAr: 'دعوة للتسجيل', labelEn: 'CTA', componentHint: 'CTASection', defaultVisible: true },
+  { id: 'hero', labelAr: 'الواجهة الرئيسية', labelEn: 'Premium hero', componentHint: 'HomeHero', defaultVisible: true },
+  { id: 'impact', labelAr: 'إحصائيات الأثر', labelEn: 'Impact statistics', componentHint: 'ImpactStatsSection', defaultVisible: true },
+  { id: 'active-universities', labelAr: 'الجامعات المفعّلة', labelEn: 'Active universities', componentHint: 'ActiveUniversitiesSection', defaultVisible: true },
+  { id: 'partners', labelAr: 'الشركاء الأكاديميون', labelEn: 'Academic partners', componentHint: 'AcademicPartnersSection', defaultVisible: true },
+  { id: 'agreements', labelAr: 'الاتفاقيات ومذكرات التفاهم', labelEn: 'Agreements & MoUs', componentHint: 'AgreementsSection', defaultVisible: true },
+  { id: 'events', labelAr: 'الفعاليات والأنشطة', labelEn: 'Events & activities', componentHint: 'EventsSection', defaultVisible: true },
+  { id: 'pathways', labelAr: 'مسارات التدريب', labelEn: 'Training pathways', componentHint: 'TrainingPathwaysSection + FT', defaultVisible: true },
+  { id: 'btec', labelAr: 'BTEC', labelEn: 'BTEC IT & Business', componentHint: 'BtecAppliedSection', defaultVisible: true },
+  { id: 'micro-credentials', labelAr: 'الشهادات المصغّرة', labelEn: 'Micro-credentials', componentHint: 'MicroCredentialsSection', defaultVisible: true },
+  { id: 'news', labelAr: 'آخر الأخبار', labelEn: 'Latest news', componentHint: 'AcademicNewsSection', defaultVisible: true },
+  { id: 'achievements', labelAr: 'سجل الإنجازات التدريبية', labelEn: 'Training Impact Record', componentHint: 'TrainingImpactRecordSection', defaultVisible: true },
+  { id: 'gallery', labelAr: 'معرض الصور', labelEn: 'Photo gallery', componentHint: 'PhotoGallerySection', defaultVisible: true },
+  { id: 'partnership-cta', labelAr: 'دعوة الشراكة', labelEn: 'Partnership CTA', componentHint: 'PartnershipCtaSection', defaultVisible: true },
+  { id: 'faq', labelAr: 'الأسئلة الشائعة', labelEn: 'FAQ', componentHint: 'FaqSection', defaultVisible: true },
   { id: 'footer', labelAr: 'التذييل', labelEn: 'Footer', componentHint: 'HomeFooter', defaultVisible: true },
 ]);
 
-export const HOMEPAGE_REGISTER_SOURCE = 'frontend/src/features/homepage/academicPartners.register.js';
+export const HOMEPAGE_CONTENT_AREAS = Object.freeze([
+  { id: 'stats', labelAr: 'إحصائيات الأثر', labelEn: 'Impact statistics', source: 'GET /public/landing-stats + docs/12' },
+  { id: 'active-universities', labelAr: 'الجامعات المفعّلة', labelEn: 'Active universities', source: 'landing-stats.activeUniversities' },
+  { id: 'partners', labelAr: 'الشركاء الأكاديميون', labelEn: 'Academic partners', source: 'academicPartners.register.js' },
+  { id: 'agreements', labelAr: 'الاتفاقيات', labelEn: 'Agreements', source: 'agreements.register.js + CMS overlay' },
+  { id: 'events', labelAr: 'الفعاليات', labelEn: 'Events', source: 'events.register.js + CMS overlay' },
+  { id: 'news', labelAr: 'الأخبار', labelEn: 'News', source: 'news.register.js + CMS overlay' },
+  { id: 'pathways', labelAr: 'مسارات التدريب', labelEn: 'Training pathways', source: 'i18n landing.json' },
+  { id: 'btec', labelAr: 'BTEC', labelEn: 'BTEC', source: 'i18n + BtecAppliedSection' },
+  { id: 'micro-credentials', labelAr: 'الشهادات المصغّرة', labelEn: 'Micro-credentials', source: 'i18n + MicroCredentialsSection' },
+  { id: 'gallery', labelAr: 'المعرض', labelEn: 'Gallery', source: 'gallery.register.js' },
+  { id: 'achievements', labelAr: 'سجل الإنجازات', labelEn: 'Training Impact Record', source: 'GET /public/training-achievements + historical CMS' },
+]);
+
+export const HOMEPAGE_REGISTER_SOURCE = 'frontend/src/features/homepage/';
 
 export const HOMEPAGE_I18N_PATHS = [
   'frontend/src/i18n/locales/ar/landing.json',
@@ -37,7 +48,8 @@ export const HOMEPAGE_I18N_PATHS = [
 export const HOMEPAGE_DOC_PATHS = [
   'docs/homepage-v2/02_ACADEMIC_PARTNERSHIP_REGISTER.md',
   'docs/homepage-v2/03_PUBLIC_STATISTICS_DEFINITIONS.md',
-  'docs/homepage-v2/05_HOMEPAGE_ARCHITECTURE.md',
-  'docs/homepage-v2/07_CMS_IMPLEMENTATION.md',
-  'docs/homepage-v2/08_DATABASE_COMPATIBILITY_AND_SECURITY.md',
+  'docs/homepage-v2/12_CONTENT_ARCHITECTURE_REVISION.md',
+  'docs/homepage-v2/13_HOMEPAGE_CMS_SCHEMA_PROPOSAL.md',
+  'docs/homepage-v2/14_TRAINING_ACHIEVEMENT_RECORD.md',
+  'docs/homepage-v2/15_HISTORICAL_ACHIEVEMENTS_SCHEMA_PROPOSAL.md',
 ];

@@ -8,7 +8,14 @@ import { RoleBasedRoute } from '../../components/common/RoleBasedRoute.jsx';
 import { RootRedirect } from '../../components/common/RootRedirect.jsx';
 import { RoleShellPermissionOutlet } from '../../components/permissions/RoleShellPermissionOutlet.jsx';
 import { ADMIN_ROLE_SET, ROLES } from '../../constants/roles.js';
-import { INTERNSHIP_JOURNEY_PATH } from '../../constants/publicRoutes.js';
+import {
+  INTERNSHIP_JOURNEY_PATH,
+  TRAINING_APPLICATION_PATH,
+  AGREEMENTS_PATH,
+  EVENTS_PATH,
+  NEWS_PATH,
+  ACHIEVEMENTS_PATH,
+} from '../../constants/publicRoutes.js';
 import { PortalPickerPage } from '../../pages/auth/PortalPickerPage.jsx';
 import { getCurrentPortalKey } from '../../utils/portal.js';
 
@@ -81,6 +88,18 @@ export function AppRouter() {
 
       <Route path="/verify/report/:verificationCode" element={<Pages.ReportVerificationPage />} />
       <Route path={INTERNSHIP_JOURNEY_PATH} element={<Pages.InternshipJourneyPage />} />
+      <Route path={TRAINING_APPLICATION_PATH} element={<Pages.TrainingApplicationPage />} />
+      <Route path={AGREEMENTS_PATH} element={<Pages.AgreementsArchivePage />} />
+      <Route path={`${AGREEMENTS_PATH}/:id`} element={<Pages.AgreementDetailPage />} />
+      <Route path={EVENTS_PATH} element={<Pages.EventsArchivePage />} />
+      <Route path={`${EVENTS_PATH}/:id`} element={<Pages.EventDetailPage />} />
+      <Route path={NEWS_PATH} element={<Pages.NewsArchivePage />} />
+      <Route path={`${NEWS_PATH}/:id`} element={<Pages.NewsDetailPage />} />
+      <Route path={ACHIEVEMENTS_PATH} element={<Pages.TrainingAchievementsArchivePage />} />
+      <Route
+        path={`${ACHIEVEMENTS_PATH}/universities/:universityId`}
+        element={<Pages.UniversityAchievementPage />}
+      />
 
       <Route element={<ProtectedRoute />}>
         <Route path="/external/field-training" element={<Pages.ExternalSupervisorPortalPage />} />
@@ -99,6 +118,8 @@ export function AppRouter() {
               }
             />
             <Route path="field-training" element={<Pages.SuperAdminFieldTrainingRoute />} />
+            <Route path="training-admission" element={<Pages.TrainingAdmissionAdminPage />} />
+            <Route path="training-admission/*" element={<Pages.TrainingAdmissionAdminPage />} />
             <Route path="help" element={<Navigate to="/admin/content-hub/help" replace />} />
             <Route path="content-hub/help" element={<Pages.HelpArticlesPage />} />
             <Route path="content-hub/help/create" element={<Pages.HelpArticleFormPage />} />
@@ -107,6 +128,7 @@ export function AppRouter() {
             <Route path="content-hub/popups" element={<Pages.PopupsPage />} />
             <Route path="content-hub/announcements" element={<Pages.AnnouncementsPage />} />
             <Route path="content-hub/homepage" element={<Pages.HomepageManagementPage />} />
+            <Route path="content-hub/achievements" element={<Pages.AchievementRecordsAdminPage />} />
             <Route path="content-hub/notifications" element={<Pages.NotificationRulesPage />} />
             <Route path="content-hub/notifications/send" element={<Pages.NotificationSendPage />} />
             <Route path="content-hub/notifications/deliveries" element={<Pages.NotificationDeliveriesPage />} />

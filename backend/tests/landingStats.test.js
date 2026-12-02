@@ -19,6 +19,13 @@ const NUMERIC_KEYS = [
   'sessionsThisWeekCount',
   'openAssessmentsCount',
   'issuedCertificatesCount',
+  'totalTraineesCount',
+  'activeTraineesCount',
+  'completedTraineesCount',
+  'activeUniversitiesCount',
+  'completedTrainingHoursCount',
+  'completedProgramsCount',
+  'completionDocumentsCount',
 ];
 
 test('GET /api/v1/public/landing-stats returns aggregate counts', async (t) => {
@@ -42,6 +49,7 @@ test('GET /api/v1/public/landing-stats returns aggregate counts', async (t) => {
   assert.ok(res.body.data.visitsCount >= 1);
   assert.ok(Array.isArray(res.body.data.activePrograms));
   assert.strictEqual(res.body.data.activePrograms.length, 2);
+  assert.ok(Array.isArray(res.body.data.activeUniversities));
   for (const program of res.body.data.activePrograms) {
     assert.strictEqual(typeof program.label, 'string');
     assert.strictEqual(typeof program.progress, 'number');

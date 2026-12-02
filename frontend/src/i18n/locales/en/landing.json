@@ -24,7 +24,12 @@
     "navFieldTraining": "Field Training",
     "navBtec": "BTEC",
     "navMicroCredentials": "Micro-Credentials",
-    "navEcosystem": "Ecosystem"
+    "navEcosystem": "Ecosystem",
+    "navActiveUniversities": "Active Universities",
+    "navAgreements": "Agreements",
+    "navEvents": "Events",
+    "navNews": "News",
+    "navAchievements": "Achievements"
   },
   "hero": {
     "mainTitle": "eprojecto",
@@ -359,8 +364,8 @@
   },
   "impact": {
     "eyebrow": "Impact",
-    "title": "Platform numbers, with clear definitions",
-    "subtitle": "Live indicators come from eprojecto only. Field training partners come from a verified partnership register.",
+    "title": "EPROJECTO impact at a glance",
+    "subtitle": "Verified platform metrics for trainees, universities, hours, and completion documents. Partnership counts come from the verified register — not fabricated marketing numbers.",
     "aria": "Impact indicators",
     "ftCard": {
       "kicker": "Verified partnership register",
@@ -385,11 +390,45 @@
         "hint": "Platform-wide"
       },
       "certificates": {
-        "label": "Certificates issued on EPROJECTO",
+        "label": "Certificates issued",
         "hint": "Platform-issued certificates"
+      },
+      "totalTrainees": {
+        "label": "Total trainees",
+        "hint": "Distinct students with approved field training"
+      },
+      "activeTrainees": {
+        "label": "Active trainees",
+        "hint": "Approved students currently in the training lifecycle"
+      },
+      "completedTrainees": {
+        "label": "Completed trainees",
+        "hint": "Completed training or issued completion letter"
+      },
+      "activeUniversities": {
+        "label": "Active universities",
+        "hint": "Universities with verified platform participation"
+      },
+      "trainingHours": {
+        "label": "Completed training hours",
+        "hint": "Sum of recorded FT completed hours"
+      },
+      "completionDocs": {
+        "label": "Completion documents",
+        "hint": "Issued field-training completion letters"
+      },
+      "completedPrograms": {
+        "label": "Completed programs",
+        "hint": "Archived FT opportunities and completed training programs"
       }
     },
-    "footnote": "These indicators are computed from eprojecto data only and do not represent BAT TECHNO company-wide statistics. A dash (—) appears when no value is available yet."
+    "footnote": "Metrics follow docs/homepage-v2/12. A dash (—) appears when a value is zero or unavailable. Admins, synthetic accounts, and registrations alone are not counted as trainees.",
+    "registerCard": {
+      "kicker": "Verified register",
+      "partners": "Confirmed FT partner universities",
+      "agreements": "Published agreements & MoUs",
+      "hint": "Register-backed counts only. Directory universities and corporate targets are not mixed into these figures."
+    }
   },
   "academicPartners": {
     "eyebrow": "Academic partners",
@@ -689,13 +728,13 @@
     "cta": "Learn about the initiative"
   },
   "news": {
-    "eyebrow": "Academic news",
-    "title": "Milestones in academic partnerships",
-    "subtitle": "Only what has been published, with no photos or unverified details.",
+    "eyebrow": "Latest updates",
+    "title": "Latest News",
+    "subtitle": "Platform updates, partnerships, and institutional announcements.",
     "source": "Source: {{name}}",
     "sourceAddustour": "Addustour newspaper",
     "sourceBattechno": "BAT TECHNO website",
-    "undated": "Date not published here",
+    "undated": "Date not published",
     "items": {
       "aau": {
         "title": "Cooperation agreement with Al-Ahliyya Amman University",
@@ -713,6 +752,19 @@
         "title": "Mutah University",
         "body": "A cooperation agreement with Mutah University."
       }
+    },
+    "viewAll": "All news",
+    "notFound": "Article not found.",
+    "related": "Related articles",
+    "prev": "Previous",
+    "next": "Next",
+    "categories": {
+      "all": "All",
+      "partnership": "Partnerships",
+      "platform": "Platform",
+      "training": "Training",
+      "institutional": "Institutional",
+      "achievement": "Achievements"
     }
   },
   "faq": {
@@ -757,5 +809,138 @@
     "primary": "Contact via the BAT TECHNO website",
     "secondary": "Register an institution on the platform",
     "note": "This section has no contact form; communication goes through the corporate website."
+  },
+  "activeUniversities": {
+    "eyebrow": "Platform participation",
+    "title": "Active Universities",
+    "subtitle": "Universities actively using EPROJECTO through published field-training opportunities or approved student participation.",
+    "status": "Active on the platform",
+    "alsoPartner": "Also listed as a confirmed academic partner",
+    "empty": "No active universities match the verified participation criterion yet.",
+    "footnote": "Active universities are not the same as signed partners or the registration directory."
+  },
+  "agreements": {
+    "eyebrow": "Institutional cooperation",
+    "title": "Agreements & Memoranda of Understanding",
+    "subtitle": "Public summaries of verified agreements. Confidential contract documents are never published.",
+    "viewAll": "View all agreements",
+    "undated": "Public signing date not published",
+    "notFound": "Agreement not found.",
+    "confidentialNote": "This page does not include confidential contractual documents or unpublished legal terms.",
+    "categories": {
+      "field_training": "Field training cooperation",
+      "cooperation": "Cooperation agreement",
+      "strategic": "Strategic MoU",
+      "dual_study": "Dual study",
+      "micro_credentials": "Micro-credentials"
+    },
+    "areas": {
+      "field_training": "Field training",
+      "dual_study": "Dual study",
+      "micro_credentials": "Micro-credentials",
+      "cooperation": "Institutional cooperation",
+      "strategic": "Strategic partnership"
+    }
+  },
+  "events": {
+    "eyebrow": "Academic activity",
+    "title": "Events & Academic Activities",
+    "subtitle": "Workshops, career days, and institutional activities verified from public company sources.",
+    "upcoming": "Upcoming",
+    "recent": "Recent",
+    "viewAll": "View all events",
+    "notFound": "Event not found.",
+    "categories": {
+      "workshop": "Workshop",
+      "conference": "Conference",
+      "visit": "University visit",
+      "career_day": "Career day",
+      "training": "Training activity",
+      "meeting": "Institutional meeting"
+    }
+  },
+  "gallery": {
+    "eyebrow": "Visual archive",
+    "title": "Photo Gallery",
+    "subtitle": "Approved photographs from agreements, recognitions, and institutional activities.",
+    "footnote": "No fabricated event photos. Identifiable student photographs are not published without permission.",
+    "close": "Close preview",
+    "categories": {
+      "agreement_signing": "Agreement signing",
+      "university_visit": "University visit",
+      "btec": "BTEC training",
+      "field_training": "Field training",
+      "workshop": "Workshop",
+      "academic_event": "Academic event",
+      "student_project": "Student project",
+      "institutional": "Institutional"
+    }
+  },
+  "achievements": {
+    "eyebrow": "Recognition",
+    "title": "Training Achievements and Student Projects",
+    "subtitle": "Documented institutional recognitions and company-level certifications. Student project showcases appear only when approved assets exist.",
+    "footnote": "Student project galleries remain empty until permissioned project photographs are available.",
+    "kinds": {
+      "recognition": "Recognition",
+      "certification": "Certification",
+      "student_project": "Student project",
+      "training": "Training"
+    }
+  },
+  "trainingImpact": {
+    "eyebrow": "Training Impact Record",
+    "title": "Our real-world achievements",
+    "subtitle": "A continuous journey of preparing students and developing their professional competence through field training, applied learning, and specialised training programmes.",
+    "viewAll": "View full achievement record",
+    "loading": "Loading…",
+    "notFound": "Achievement record not found.",
+    "participationOnly": "Platform training participation (agreement not required)",
+    "annual": "Annual breakdown",
+    "specializations": "Participating specializations",
+    "programs": "Training programmes",
+    "privacy": "Aggregate information only. No student personal data is published.",
+    "footnote": "Platform metrics count approved student trainees and issued completion letters only. Historical figures are shown separately unless overlap is explicitly excluded. BTEC figures never imply Pearson awarding authority.",
+    "emptyUniversities": "No universities with verified training participation for this filter.",
+    "universitiesTitle": "University achievement records",
+    "universitiesSubtitle": "Only universities with actual recorded training participation. A signed agreement alone does not create a record here.",
+    "metrics": {
+      "totalTrainees": "Students who participated in training",
+      "activeTrainees": "Currently active trainees",
+      "completedTrainees": "Students who completed training",
+      "issuedLetters": "Official completion letters issued",
+      "uniqueLetterRecipients": "Unique letter recipients",
+      "completedHours": "Completed training hours",
+      "participatingUniversities": "Participating universities",
+      "participatingInstitutions": "Participating educational institutions",
+      "completedPrograms": "Completed training programmes"
+    },
+    "uni": {
+      "total": "Trainees",
+      "active": "Active",
+      "completed": "Completed",
+      "letters": "Letters",
+      "hours": "{hours} completed hours"
+    },
+    "btec": {
+      "trained": "Students trained (verified)",
+      "source": "Source: {source}",
+      "disclaimer": "EPROJECTO documents are not Pearson BTEC qualifications."
+    },
+    "historical": {
+      "title": "Verified historical achievements",
+      "subtitle": "Pre-platform or imported aggregates, shown separately from live EPROJECTO enrollments.",
+      "counts": "{trainees} trainees · {completed} completed · {letters} letters",
+      "scope": "Counting scope"
+    },
+    "filters": {
+      "year": "Year",
+      "allYears": "All years",
+      "category": "Category",
+      "allCategories": "All categories",
+      "fieldTraining": "Field Training",
+      "university": "University",
+      "allUniversities": "All universities"
+    }
   }
 }

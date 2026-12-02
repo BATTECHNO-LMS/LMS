@@ -46,6 +46,14 @@ function emptyPayload() {
     sessionsThisWeekCount: 0,
     openAssessmentsCount: 0,
     issuedCertificatesCount: 0,
+    totalTraineesCount: 0,
+    activeTraineesCount: 0,
+    completedTraineesCount: 0,
+    activeUniversitiesCount: 0,
+    completedTrainingHoursCount: 0,
+    completedProgramsCount: 0,
+    completionDocumentsCount: 0,
+    activeUniversities: [],
     activePrograms: [
       { label: 'الدورات التدريبية', progress: 0 },
       { label: 'الشهادات المصغرة', progress: 0 },
@@ -69,6 +77,20 @@ async function computeLandingStats(repository) {
   const attendanceRate = await safeMetric(() => repository.getAttendanceRate(), 0);
   const sessionsThisWeekCount = await safeMetric(() => repository.countSessionsThisWeek(), 0);
   const openAssessmentsCount = await safeMetric(() => repository.countOpenAssessments(), 0);
+  const traineeCounts = await safeMetric(
+    () => repository.countFieldTrainingTrainees(),
+    { total: 0, active: 0, completed: 0 }
+  );
+  const completedTrainingHoursCount = await safeMetric(
+    () => repository.sumCompletedTrainingHours(),
+    0
+  );
+  const completionDocumentsCount = await safeMetric(
+    () => repository.countCompletionDocuments(),
+    0
+  );
+  const completedProgramsCount = await safeMetric(() => repository.countCompletedPrograms(), 0);
+  const activeUniversities = await safeMetric(() => repository.listActiveUniversitiesPublic(), []);
 
   const credentialRate =
     microCredentialsCount > 0
@@ -87,6 +109,14 @@ async function computeLandingStats(repository) {
     sessionsThisWeekCount,
     openAssessmentsCount,
     issuedCertificatesCount: certificatesCount,
+    totalTraineesCount: traineeCounts.total,
+    activeTraineesCount: traineeCounts.active,
+    completedTraineesCount: traineeCounts.completed,
+    activeUniversitiesCount: activeUniversities.length,
+    completedTrainingHoursCount,
+    completedProgramsCount,
+    completionDocumentsCount,
+    activeUniversities,
     activePrograms: [
       {
         label: 'الدورات التدريبية',

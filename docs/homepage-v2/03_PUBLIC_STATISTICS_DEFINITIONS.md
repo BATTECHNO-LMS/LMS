@@ -59,17 +59,21 @@ Homepage 2.0 may add cards (e.g. micro-credentials, attendance) only if definiti
 
 ---
 
-## 4. New desired metrics (not in landing API yet)
+## 4. Homepage revision metrics (implemented — see also doc `12`)
 
-| Metric | Proposed meaning | Status | Implementation notes |
-|--------|------------------|--------|----------------------|
-| `partnerUniversitiesCount` | Count of **FT-CONF** institutions from doc `02` register | **To implement carefully** | Should be **config-driven** or admin-maintained, not `prisma.universities.count` |
-| `distinctTraineesCount` | Unique students with field training enrollment or **approved** FT applications | **To implement carefully** | Exclude admins, instructors, test accounts; define enrollment + application status enums with analytics |
-| `trainingHoursCount` | Sum of attended session durations (or approved FT log hours) | **To implement carefully** | Requires consistent session length + attendance rules; beware double-counting |
-| `microCredentialsIssuedCount` | Credentials **earned** by learners (enrollment completion), not MC definitions | **To implement carefully** | Distinct from `microCredentialsCount` and `certificatesCount` unless unified |
-| `verifiedBadgesPublicCount` | Publicly verifiable digital badges | **Not productized** | Platform has `micro_credentials` entity; public badge verification story is partial — see doc `04` |
+| Metric | Meaning | Status |
+|--------|---------|--------|
+| `totalTraineesCount` | Distinct active `student`-role users with ≥1 **approved** FT application | **Implemented** |
+| `activeTraineesCount` | Subset in active training lifecycle (not completed/failed/expelled; no completion letter yet) | **Implemented** |
+| `completedTraineesCount` | Distinct students with `training_status=completed` or completion letter issued | **Implemented** |
+| `activeUniversitiesCount` / `activeUniversities[]` | Active universities with FT opportunity participation or approved FT trainees | **Implemented** |
+| `completedTrainingHoursCount` | Sum of `completed_training_hours` on approved student FT apps | **Implemented** |
+| `completionDocumentsCount` | Approved apps with `completion_letter_issued_at` | **Implemented** |
+| `completedProgramsCount` | Archived FT opportunities + COMPLETED/ARCHIVED training programs | **Implemented** |
+| FT-CONF / agreements counts | Frontend verified registers (not DB directory) | **Implemented (register)** |
+| BTEC trainee headcount / practical projects | — | **Omitted** (not reliably identifiable) |
 
-**Label in UI:** For any “to implement carefully” metric, show “—” or hide until backend ships; **never** use BAT TECHNO corporate numbers as fallback.
+**Label in UI:** Show “—” when zero/unavailable; **never** use BAT TECHNO corporate numbers as fallback.
 
 ---
 

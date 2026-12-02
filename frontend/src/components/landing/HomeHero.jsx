@@ -14,6 +14,7 @@ import {
   MOTION_STAGGER,
   LandingCtaButton,
 } from './motion/index.js';
+import { TRAINING_APPLICATION_PATH } from '../../constants/publicRoutes.js';
 
 export function HomeHero() {
   const { t, i18n } = useTranslation('landing');
@@ -74,13 +75,18 @@ export function HomeHero() {
                   className="mt-8 flex w-full flex-col items-center gap-3 sm:mt-9"
                 >
                   <motion.div variants={staggerItem(10)} className="w-full max-w-xs sm:max-w-none sm:w-auto">
-                    <LandingCtaButton to="/portals" variant="primary" showArrow rtl={dir === 'rtl'}>
-                      {t('hero.ctaPrimary', { defaultValue: t('hero.ctaRegister') })}
+                    <LandingCtaButton
+                      to={TRAINING_APPLICATION_PATH}
+                      variant="primary"
+                      showArrow
+                      rtl={dir === 'rtl'}
+                    >
+                      {t('admission.applyCta', { defaultValue: t('hero.ctaApplyTraining', { defaultValue: 'قدّم طلب تدريب' }) })}
                     </LandingCtaButton>
                   </motion.div>
                   <motion.div variants={staggerItem(10)} className="w-full max-w-xs sm:max-w-none sm:w-auto">
-                    <LandingCtaButton to={{ pathname: '/', hash: 'pathways' }} variant="secondary">
-                      {t('hero.ctaSecondary', { defaultValue: t('hero.ctaExplore') })}
+                    <LandingCtaButton to="/portals" variant="secondary">
+                      {t('hero.ctaPrimary', { defaultValue: t('hero.ctaRegister') })}
                     </LandingCtaButton>
                   </motion.div>
                   <motion.div variants={staggerItem(8)}>

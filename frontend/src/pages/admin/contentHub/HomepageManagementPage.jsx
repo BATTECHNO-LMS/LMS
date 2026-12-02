@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ExternalLink, LayoutTemplate, RefreshCw } from 'lucide-react';
 import {
   AdminPageHeader,
@@ -13,8 +13,14 @@ import {
   ACADEMIC_PARTNERS,
   FT_CONF_PARTNER_COUNT,
 } from '../../../features/homepage/academicPartners.register.js';
+import { getPublishedAgreements } from '../../../features/homepage/agreements.register.js';
+import { getPublishedEvents } from '../../../features/homepage/events.register.js';
+import { getPublishedNews } from '../../../features/homepage/news.register.js';
+import { getPublishedGallery } from '../../../features/homepage/gallery.register.js';
+import { apiClient } from '../../../services/apiClient.js';
 import { contentStatusVariant, statusLabel } from './contentHub.shared.js';
 import {
+  HOMEPAGE_CONTENT_AREAS,
   HOMEPAGE_DOC_PATHS,
   HOMEPAGE_I18N_PATHS,
   HOMEPAGE_REGISTER_SOURCE,
@@ -29,19 +35,91 @@ export function HomepageManagementPage() {
   const t = useTr();
   const { isArabic } = useLocale();
   const [sectionVisible, setSectionVisible] = useState(defaultSectionVisibility);
+  const [sectionOrder, setSectionOrder] = useState(() => HOMEPAGE_SECTION_CATALOG.map((s) => s.id));
   const [draftDirty, setDraftDirty] = useState(false);
-  const [publishStatus] = useState('PUBLISHED');
+  const [publishStatus, setPublishStatus] = useState('DRAFT');
+  const [publishedAt, setPublishedAt] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
 
   const partnerRows = useMemo(() => [...ACADEMIC_PARTNERS], []);
+  const agreementCount = getPublishedAgreements().length;
+  const eventCount = getPublishedEvents().length;
+  const newsCount = getPublishedNews().length;
+  const galleryCount = getPublishedGallery().length;
+
+  const loadAdmin = useCallback(async () => {
+    setError(null);
+    try {
+      const res = await apiClient.get('/admin/homepage-cms');
+      const data = res.data?.data;
+      if (!data) return;
+      const draft = data.draft || {};
+      if (draft.sectionVisibility) setSectionVisible({ ...defaultSectionVisibility(), ...draft.sectionVisibility });
+      if (Array.isArray(draft.sectionOrder) && draft.sectionOrder.length) setSectionOrder(draft.sectionOrder);
+      setPublishedAt(data.publishedAt || null);
+      setPublishStatus(data.published ? 'PUBLISHED' : 'DRAFT');
+      setDraftDirty(false);
+    } catch (err) {
+      setError(err?.response?.data?.message || err.message || 'Failed to load homepage CMS');
+    }
+  }, []);
+
+  useEffect(() => {
+    loadAdmin();
+  }, [loadAdmin]);
 
   function toggleSection(id, next) {
     setSectionVisible((prev) => ({ ...prev, [id]: Boolean(next) }));
     setDraftDirty(true);
   }
 
-  function resetDraft() {
-    setSectionVisible(defaultSectionVisibility());
-    setDraftDirty(false);
+  function moveSection(id, direction) {
+    setSectionOrder((prev) => {
+      const idx = prev.indexOf(id);
+      if (idx < 0) return prev;
+      const next = [...prev];
+      const swap = direction === 'up' ? idx - 1 : idx + 1;
+      if (swap < 0 || swap >= next.length) return prev;
+      [next[idx], next[swap]] = [next[swap], next[idx]];
+      return next;
+    });
+    setDraftDirty(true);
+  }
+
+  async function saveDraft() {
+    setBusy(true);
+    setError(null);
+    try {
+      await apiClient.put('/admin/homepage-cms/draft', {
+        sectionVisibility,
+        sectionOrder,
+      });
+      setDraftDirty(false);
+      setPublishStatus('DRAFT');
+    } catch (err) {
+      setError(err?.response?.data?.message || err.message || 'Save failed');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function publish() {
+    setBusy(true);
+    setError(null);
+    try {
+      if (draftDirty) {
+        await apiClient.put('/admin/homepage-cms/draft', { sectionVisibility, sectionOrder });
+      }
+      const res = await apiClient.post('/admin/homepage-cms/publish');
+      setPublishedAt(res.data?.data?.publishedAt || new Date().toISOString());
+      setPublishStatus('PUBLISHED');
+      setDraftDirty(false);
+    } catch (err) {
+      setError(err?.response?.data?.message || err.message || 'Publish failed');
+    } finally {
+      setBusy(false);
+    }
   }
 
   const partnerColumns = [
@@ -61,16 +139,6 @@ export function HomepageManagementPage() {
       render: (r) => <StatusBadge variant="info">{r.tier}</StatusBadge>,
     },
     {
-      key: 'category',
-      label: t('التصنيف', 'Category'),
-      render: (r) => r.category,
-    },
-    {
-      key: 'programs',
-      label: t('البرامج', 'Programs'),
-      render: (r) => (r.programs?.length ? r.programs.join(', ') : '—'),
-    },
-    {
       key: 'agreementDatePublic',
       label: t('تاريخ الاتفاقية (عام)', 'Public agreement date'),
       render: (r) => r.agreementDatePublic || '—',
@@ -88,35 +156,31 @@ export function HomepageManagementPage() {
           '—'
         ),
     },
-    {
-      key: 'sourceNotes',
-      label: t('المصدر', 'Source'),
-      render: (r) => (
-        <span className="text-xs text-muted" title={r.sourceNotes}>
-          {r.sourceNotes?.slice(0, 72)}
-          {(r.sourceNotes?.length || 0) > 72 ? '…' : ''}
-        </span>
-      ),
-    },
   ];
+
+  const catalogById = Object.fromEntries(HOMEPAGE_SECTION_CATALOG.map((s) => [s.id, s]));
 
   return (
     <div className="admin-page">
       <AdminPageHeader
         title={t('إدارة الصفحة الرئيسية', 'Homepage Management')}
         description={t(
-          'مركز إدارة محتوى الصفحة الرئيسية (ملفات ومُسجّل شراكات موثّق) — بدون جداول Prisma جديدة',
-          'Homepage content center (file-driven register) — no new Prisma tables'
+          'إدارة ظهور الأقسام والترتيب عبر CMS (system_settings) مع سجلات محتوى موثّقة',
+          'Manage section visibility and order via CMS (system_settings) with verified content registers'
         )}
         icon={LayoutTemplate}
       />
+
+      {error ? (
+        <div className="mb-4 rounded-lg border border-danger/40 bg-danger/5 p-3 text-sm text-danger">{error}</div>
+      ) : null}
 
       <div className="admin-page__grid admin-page__grid--2">
         <SectionCard title={t('حالة النشر', 'Publish status')}>
           <p className="text-sm text-muted mb-4">
             {t(
-              'مسودات محلية في الذاكرة فقط حتى اعتماد مخطط التخزين',
-              'In-memory drafts only until storage schema is approved'
+              'المسودات خاصة بالمسؤولين العالميين فقط. المحتوى العام يقرأ النسخة المنشورة.',
+              'Drafts are private to global administrators. The public site reads the published snapshot only.'
             )}
           </p>
           <div className="flex flex-wrap items-center gap-3 mb-4">
@@ -126,97 +190,98 @@ export function HomepageManagementPage() {
             {draftDirty ? (
               <StatusBadge variant="warning">{t('مسودة غير محفوظة', 'Unsaved draft')}</StatusBadge>
             ) : (
-              <StatusBadge variant="muted">{t('لا تغييرات محلية', 'No local changes')}</StatusBadge>
+              <StatusBadge variant="muted">{t('متزامن', 'In sync')}</StatusBadge>
             )}
           </div>
-          <p className="text-sm text-muted mb-4">
-            {t(
-              'المحتوى المنشور حالياً يأتي من الكود (i18n + academicPartners.register.js). أزرار «نشر» هنا للمعاينة فقط ولن تغيّر الموقع العام.',
-              'Live content comes from code (i18n + academicPartners.register.js). Publish controls are placeholders and do not change the public site.'
-            )}
-          </p>
+          {publishedAt ? (
+            <p className="text-xs text-muted mb-4">
+              {t('آخر نشر', 'Last published')}: {publishedAt}
+            </p>
+          ) : null}
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" disabled title={t('يتطلب مخطط DB معتمد', 'Requires approved DB schema')}>
+            <Button type="button" variant="outline" onClick={saveDraft} disabled={busy || !draftDirty}>
               {t('حفظ مسودة', 'Save draft')}
             </Button>
-            <Button type="button" variant="primary" disabled title={t('يتطلب مخطط DB معتمد', 'Requires approved DB schema')}>
+            <Button type="button" variant="primary" onClick={publish} disabled={busy}>
               {t('نشر', 'Publish')}
             </Button>
-            <Button type="button" variant="ghost" onClick={resetDraft} disabled={!draftDirty}>
+            <Button type="button" variant="ghost" onClick={loadAdmin} disabled={busy}>
               <RefreshCw size={16} aria-hidden />
-              {t('إعادة تعيين المعاينة', 'Reset preview')}
+              {t('تحديث', 'Refresh')}
             </Button>
           </div>
         </SectionCard>
 
-        <SectionCard title={t('مصادر المحتوى', 'Content sources')}>
-          <ul className="text-sm space-y-2 list-disc ps-5">
-            <li>
-              <strong>{t('سجل الشراكات', 'Partnership register')}:</strong>{' '}
-              <code className="text-xs">{HOMEPAGE_REGISTER_SOURCE}</code>
-            </li>
-            <li>
-              <strong>{t('شركاء تدريب ميداني مؤكّدون', 'Confirmed FT partners')}:</strong>{' '}
-              {FT_CONF_PARTNER_COUNT} ({t('من السجل فقط', 'from register only')})
-            </li>
-            <li>
-              <strong>{t('نصوص الصفحة', 'Landing copy')}:</strong>
-              <ul className="list-disc ps-5 mt-1">
-                {HOMEPAGE_I18N_PATHS.map((p) => (
-                  <li key={p}>
-                    <code className="text-xs">{p}</code>
-                  </li>
-                ))}
-              </ul>
-            </li>
-            <li>
-              <strong>{t('إحصائيات عامة', 'Public stats')}:</strong>{' '}
-              {t('واجهة landing-stats الحالية؛ التعريفات في', 'existing landing-stats API; definitions in')}{' '}
-              <code className="text-xs">docs/homepage-v2/03_PUBLIC_STATISTICS_DEFINITIONS.md</code>
-            </li>
+        <SectionCard title={t('مناطق المحتوى', 'Content areas')}>
+          <ul className="text-sm space-y-2">
+            {HOMEPAGE_CONTENT_AREAS.map((area) => (
+              <li key={area.id} className="rounded border border-border p-2">
+                <div className="font-medium">{isArabic ? area.labelAr : area.labelEn}</div>
+                <code className="text-xs text-muted">{area.source}</code>
+              </li>
+            ))}
           </ul>
+          <p className="text-xs text-muted mt-3">
+            {t('اتفاقيات', 'Agreements')}: {agreementCount} · {t('فعاليات', 'Events')}: {eventCount} ·{' '}
+            {t('أخبار', 'News')}: {newsCount} · {t('معرض', 'Gallery')}: {galleryCount} · FT-CONF:{' '}
+            {FT_CONF_PARTNER_COUNT}
+          </p>
         </SectionCard>
       </div>
 
-      <SectionCard title={t('أقسام الصفحة (معاينة)', 'Homepage sections (preview)')} className="mt-6">
+      <SectionCard title={t('أقسام الصفحة', 'Homepage sections')} className="mt-6">
         <p className="text-sm text-muted mb-4">
           {t(
-            'قائمة تحقق من doc 05 — التبديل محلي فقط',
-            'Checklist from architecture doc 05 — toggles are local only'
+            'الترتيب والظهور يُحفظان في مسودة ثم يُنشران. السجلات النصية تُحرَّر عبر ملفات المشروع حتى اعتماد جداول Prisma.',
+            'Visibility and order persist in draft then publish. Text registers remain file-based until Prisma tables are approved.'
           )}
         </p>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {HOMEPAGE_SECTION_CATALOG.map((section) => (
-            <div
-              key={section.id}
-              className="rounded-lg border border-border p-3 flex flex-col gap-2 bg-surface"
-            >
-              <div className="flex items-start justify-between gap-2">
+        <div className="grid gap-3">
+          {sectionOrder.map((id, index) => {
+            const section = catalogById[id] || { id, labelAr: id, labelEn: id, componentHint: id };
+            return (
+              <div
+                key={id}
+                className="rounded-lg border border-border p-3 flex flex-col gap-2 bg-surface sm:flex-row sm:items-center sm:justify-between"
+              >
                 <div>
-                  <div className="font-medium text-sm">
-                    {isArabic ? section.labelAr : section.labelEn}
+                  <div className="font-medium text-sm">{isArabic ? section.labelAr : section.labelEn}</div>
+                  <div className="text-xs text-muted">
+                    {section.id} · {section.componentHint}
                   </div>
-                  <div className="text-xs text-muted">{section.id}</div>
                 </div>
-                <FormSwitch
-                  checked={Boolean(sectionVisible[section.id])}
-                  onChange={(v) => toggleSection(section.id, v)}
-                  label={t('ظاهر', 'Visible')}
-                />
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button type="button" variant="ghost" disabled={index === 0} onClick={() => moveSection(id, 'up')}>
+                    ↑
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled={index === sectionOrder.length - 1}
+                    onClick={() => moveSection(id, 'down')}
+                  >
+                    ↓
+                  </Button>
+                  <FormSwitch
+                    checked={Boolean(sectionVisible[id])}
+                    onChange={(v) => toggleSection(id, v)}
+                    label={t('ظاهر', 'Visible')}
+                  />
+                </div>
               </div>
-              <div className="text-xs text-muted">
-                {t('مكوّن', 'Component')}: <code>{section.componentHint}</code>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </SectionCard>
 
-      <SectionCard title={t('سجل الشراكات الأكاديمية (للقراءة فقط)', 'Academic partnership register (read-only)')} className="mt-6">
+      <SectionCard
+        title={t('سجل الشراكات الأكاديمية (للقراءة فقط)', 'Academic partnership register (read-only)')}
+        className="mt-6"
+      >
         <p className="text-sm text-muted mb-4">
           {t(
-            'مصدر موثّق — التعديل عبر الكود ومراجعة المالك، وليس من قاعدة البيانات',
-            'Verified source — edit via code and owner review, not the database'
+            'مصدر موثّق — التعديل عبر الكود ومراجعة المالك',
+            'Verified source — edit via code and owner review'
           )}
         </p>
         <DataTable
@@ -226,13 +291,16 @@ export function HomepageManagementPage() {
         />
       </SectionCard>
 
-      <SectionCard title={t('التوثيق', 'Documentation')} className="mt-6">
-        <p className="text-sm text-muted mb-3">
-          {t(
-            'راجع ملفات المشروع التالية (مسارات نسبية من جذر المستودع):',
-            'Review these repository-relative paths:'
-          )}
+      <SectionCard title={t('مصادر وتوثيق', 'Sources & docs')} className="mt-6">
+        <p className="text-sm mb-2">
+          <strong>{t('جذر السجلات', 'Register root')}:</strong>{' '}
+          <code className="text-xs">{HOMEPAGE_REGISTER_SOURCE}</code>
         </p>
+        <ul className="text-sm font-mono space-y-1 mb-3">
+          {HOMEPAGE_I18N_PATHS.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
         <ul className="text-sm font-mono space-y-1">
           {HOMEPAGE_DOC_PATHS.map((p) => (
             <li key={p}>{p}</li>

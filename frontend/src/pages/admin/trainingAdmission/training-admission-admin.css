@@ -1,0 +1,127 @@
+.ta-admin__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+}
+
+.ta-admin__tab {
+  border-radius: 999px;
+  border: 1px solid rgba(19, 45, 74, 0.14);
+  background: #fff;
+  color: #132d4a;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ta-admin__tab.is-active {
+  background: #132d4a;
+  border-color: #132d4a;
+  color: #fff;
+}
+
+.ta-admin__error {
+  margin-bottom: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(180, 40, 40, 0.08);
+  color: #8a1f1f;
+}
+
+.ta-admin__metrics {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.ta-admin__metric {
+  border: 1px solid rgba(19, 45, 74, 0.12);
+  border-radius: 14px;
+  padding: 0.85rem;
+  background: linear-gradient(165deg, #fff, #f7f4ee);
+  display: grid;
+  gap: 0.35rem;
+}
+
+.ta-admin__metric span {
+  font-size: 0.78rem;
+  color: rgba(19, 45, 74, 0.65);
+  font-weight: 700;
+}
+
+.ta-admin__metric strong {
+  font-size: 1.35rem;
+}
+
+.ta-admin__filters,
+.ta-admin__form,
+.ta-admin__row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 0.85rem;
+}
+
+.ta-admin__form input,
+.ta-admin__form select,
+.ta-admin__filters select {
+  min-height: 2.4rem;
+  border-radius: 10px;
+  border: 1px solid rgba(19, 45, 74, 0.14);
+  padding: 0.4rem 0.65rem;
+}
+
+.ta-admin__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.ta-admin__list li {
+  border: 1px solid rgba(19, 45, 74, 0.1);
+  border-radius: 12px;
+  padding: 0.65rem 0.8rem;
+  background: #fff;
+}
+
+.ta-admin__muted {
+  color: rgba(19, 45, 74, 0.62);
+  font-size: 0.9rem;
+}
+
+.ta-admin__preview {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.ta-admin__calendar {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ta-admin__cal-item {
+  display: grid;
+  gap: 0.2rem;
+  border-inline-start: 4px solid #c4a574;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid rgba(19, 45, 74, 0.1);
+}
+
+@media (max-width: 768px) {
+  .ta-admin__tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 0.35rem;
+  }
+
+  .ta-admin__tab {
+    white-space: nowrap;
+  }
+}

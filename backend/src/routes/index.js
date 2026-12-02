@@ -45,6 +45,17 @@ router.use('/account', require('../modules/accountDeletion/accountDeletion.route
 router.use('/files', require('../modules/files/files.routes'));
 router.use('/ai', require('../modules/ai/ai.routes'));
 router.use('/public', require('../modules/public/public.routes'));
+router.use('/admin/homepage-cms', require('../modules/public/homepageCms.admin.routes'));
+router.use('/admin/training-achievements', require('../modules/public/trainingAchievements.admin.routes'));
+
+const {
+  publicAdmissionRouter,
+  adminAdmissionRouter,
+  studentAdmissionRouter,
+} = require('../modules/trainingAdmission/admission.routes');
+router.use('/public/training-admission', publicAdmissionRouter);
+router.use('/admin/training-admission', adminAdmissionRouter);
+router.use('/student/training-admission', studentAdmissionRouter);
 
 const { adminPopupsRouter, userPopupsRouter } = require('../modules/popups/popups.routes');
 const {

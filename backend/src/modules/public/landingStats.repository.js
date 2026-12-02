@@ -1,3 +1,4 @@
+const { Prisma } = require('@prisma/client');
 const { prisma } = require('../../config/db');
 
 const LANDING_VISITS_KEY = 'landing_page_visits';
@@ -129,6 +130,139 @@ function getCurrentWeekBounds() {
   return { weekStart, weekEnd };
 }
 
+/**
+ * SQL fragment: approved FT applications for active users with role `student`.
+ * Prisma has no relation from applications → users; join explicitly.
+ * See docs/homepage-v2/12_CONTENT_ARCHITECTURE_REVISION.md.
+ */
+const APPROVED_STUDENT_APP_SQL = Prisma.sql`
+  FROM field_training_applications fta
+  INNER JOIN users u ON u.id = fta.student_id
+  INNER JOIN user_roles ur ON ur.user_id = u.id
+  INNER JOIN roles r ON r.id = ur.role_id AND r.code = 'student'
+  WHERE fta.status = 'approved'::field_training_application_status
+    AND u.status = 'active'::user_status
+`;
+
+/**
+ * Distinct approved FT trainees (student role only).
+ * @returns {Promise<{ total: number, active: number, completed: number }>}
+ */
+async function countFieldTrainingTrainees() {
+  const [totalRows, activeRows, completedRows] = await Promise.all([
+    prisma.$queryRaw`
+      SELECT COUNT(DISTINCT fta.student_id)::int AS count
+      ${APPROVED_STUDENT_APP_SQL}
+    `,
+    prisma.$queryRaw`
+      SELECT COUNT(DISTINCT fta.student_id)::int AS count
+      ${APPROVED_STUDENT_APP_SQL}
+        AND fta.completion_letter_issued_at IS NULL
+        AND fta.training_status IN (
+          'pre_assessment_pending'::field_training_training_status,
+          'pre_assessment_completed'::field_training_training_status,
+          'ready_for_training'::field_training_training_status,
+          'in_training'::field_training_training_status,
+          'task_pending'::field_training_training_status,
+          'task_submitted'::field_training_training_status,
+          'post_assessment_pending'::field_training_training_status,
+          'post_assessment_completed'::field_training_training_status,
+          'eligible_for_completion'::field_training_training_status
+        )
+    `,
+    prisma.$queryRaw`
+      SELECT COUNT(DISTINCT fta.student_id)::int AS count
+      ${APPROVED_STUDENT_APP_SQL}
+        AND (
+          fta.training_status = 'completed'::field_training_training_status
+          OR fta.completion_letter_issued_at IS NOT NULL
+        )
+    `,
+  ]);
+  return {
+    total: Number(totalRows[0]?.count || 0),
+    active: Number(activeRows[0]?.count || 0),
+    completed: Number(completedRows[0]?.count || 0),
+  };
+}
+
+/** @returns {Promise<number>} */
+async function sumCompletedTrainingHours() {
+  const rows = await prisma.$queryRaw`
+    SELECT COALESCE(SUM(fta.completed_training_hours), 0)::int AS hours
+    ${APPROVED_STUDENT_APP_SQL}
+  `;
+  return Number(rows[0]?.hours || 0);
+}
+
+/** @returns {Promise<number>} */
+async function countCompletionDocuments() {
+  const rows = await prisma.$queryRaw`
+    SELECT COUNT(*)::int AS count
+    ${APPROVED_STUDENT_APP_SQL}
+      AND fta.completion_letter_issued_at IS NOT NULL
+  `;
+  return Number(rows[0]?.count || 0);
+}
+
+/** @returns {Promise<number>} */
+async function countCompletedPrograms() {
+  const [archivedOpps, completedTraining] = await Promise.all([
+    prisma.field_training_opportunities.count({ where: { status: 'archived' } }),
+    prisma.training_programs.count({
+      where: { status: { in: ['COMPLETED', 'ARCHIVED'] } },
+    }),
+  ]);
+  return archivedOpps + completedTraining;
+}
+
+/**
+ * Active universities: status=active and (FT opportunity published/in_progress/archived
+ * OR approved FT trainee with matching primary_university_id).
+ * @returns {Promise<Array<{ id: string, nameAr: string, nameEn: string | null, logoUrl: string | null, website: string | null }>>}
+ */
+async function listActiveUniversitiesPublic() {
+  const rows = await prisma.$queryRaw`
+    SELECT
+      un.id,
+      un.name AS "nameAr",
+      un.name_en AS "nameEn",
+      un.logo_url AS "logoUrl",
+      un.website
+    FROM universities un
+    WHERE un.status = 'active'::university_status
+      AND (
+        EXISTS (
+          SELECT 1 FROM field_training_opportunities o
+          WHERE o.university_id = un.id
+            AND o.status IN (
+              'published'::field_training_opportunity_status,
+              'in_progress'::field_training_opportunity_status,
+              'archived'::field_training_opportunity_status
+            )
+        )
+        OR EXISTS (
+          SELECT 1
+          FROM field_training_applications fta
+          INNER JOIN users u ON u.id = fta.student_id
+          INNER JOIN user_roles ur ON ur.user_id = u.id
+          INNER JOIN roles r ON r.id = ur.role_id AND r.code = 'student'
+          WHERE fta.status = 'approved'::field_training_application_status
+            AND u.status = 'active'::user_status
+            AND u.primary_university_id = un.id
+        )
+      )
+    ORDER BY un.name ASC
+  `;
+  return rows.map((r) => ({
+    id: r.id,
+    nameAr: r.nameAr,
+    nameEn: r.nameEn,
+    logoUrl: r.logoUrl,
+    website: r.website,
+  }));
+}
+
 module.exports = {
   incrementLandingVisits,
   countUsers,
@@ -142,4 +276,9 @@ module.exports = {
   countSessionsThisWeek,
   countOpenAssessments,
   getQaCompletionRate,
+  countFieldTrainingTrainees,
+  sumCompletedTrainingHours,
+  countCompletionDocuments,
+  countCompletedPrograms,
+  listActiveUniversitiesPublic,
 };

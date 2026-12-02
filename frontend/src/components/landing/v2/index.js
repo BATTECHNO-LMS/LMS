@@ -1,5 +1,8 @@
 export { ImpactStatsSection } from './ImpactStatsSection.jsx';
+export { ActiveUniversitiesSection } from './ActiveUniversitiesSection.jsx';
 export { AcademicPartnersSection } from './AcademicPartnersSection.jsx';
+export { AgreementsSection } from './AgreementsSection.jsx';
+export { EventsSection } from './EventsSection.jsx';
 export { TrainingPathwaysSection } from './TrainingPathwaysSection.jsx';
 export { FieldTrainingExperienceSection } from './FieldTrainingExperienceSection.jsx';
 export { BtecAppliedSection } from './BtecAppliedSection.jsx';
@@ -11,5 +14,7 @@ export { SolutionsSection } from './SolutionsSection.jsx';
 export { EcosystemSection } from './EcosystemSection.jsx';
 export { Empowerment100kSection } from './Empowerment100kSection.jsx';
 export { AcademicNewsSection } from './AcademicNewsSection.jsx';
+export { AchievementsSection, TrainingImpactRecordSection } from './AchievementsSection.jsx';
+export { PhotoGallerySection } from './PhotoGallerySection.jsx';
 export { FaqSection } from './FaqSection.jsx';
 export { PartnershipCtaSection } from './PartnershipCtaSection.jsx';

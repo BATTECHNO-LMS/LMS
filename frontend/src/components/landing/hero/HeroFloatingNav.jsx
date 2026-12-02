@@ -7,14 +7,16 @@ import { useLocale } from '../../../features/locale/index.js';
 import { BrandLogo } from '../../common/BrandLogo.jsx';
 import { PortalLoginMenu } from '../../portal/PortalLoginMenu.jsx';
 import { PORTAL_ENTRIES, PORTAL_SELECTION_PATH } from '../../../constants/portalConfig.js';
-import { INTERNSHIP_JOURNEY_PATH } from '../../../constants/publicRoutes.js';
+import { INTERNSHIP_JOURNEY_PATH, TRAINING_APPLICATION_PATH } from '../../../constants/publicRoutes.js';
 
 const NAV_LINKS = [
   { href: '#impact', key: 'header.navImpact' },
+  { href: '#active-universities', key: 'header.navActiveUniversities' },
   { href: '#partners', key: 'header.navPartners' },
-  { href: '#field-training', key: 'header.navFieldTraining' },
-  { href: '#btec', key: 'header.navBtec' },
-  { href: '#micro-credentials', key: 'header.navMicroCredentials' },
+  { href: '#agreements', key: 'header.navAgreements' },
+  { href: '#events', key: 'header.navEvents' },
+  { href: '#news', key: 'header.navNews' },
+  { href: '#achievements', key: 'header.navAchievements' },
 ];
 
 /**
@@ -55,6 +57,13 @@ export function HeroFloatingNav() {
               onClick={close}
             >
               {t('header.navInternshipJourney')}
+            </NavLink>
+            <NavLink
+              to={TRAINING_APPLICATION_PATH}
+              className={({ isActive }) => `${linkClass}${isActive ? ` ${activeLinkClass}` : ''}`}
+              onClick={close}
+            >
+              {t('admission.applyCta', { defaultValue: 'قدّم طلب تدريب' })}
             </NavLink>
           </nav>
 
@@ -126,6 +135,13 @@ export function HeroFloatingNav() {
                 onClick={close}
               >
                 {t('header.navInternshipJourney')}
+              </NavLink>
+              <NavLink
+                to={TRAINING_APPLICATION_PATH}
+                className={({ isActive }) => `${mobileLinkClass}${isActive ? ` ${activeLinkClass}` : ''}`}
+                onClick={close}
+              >
+                {t('admission.applyCta', { defaultValue: 'قدّم طلب تدريب' })}
               </NavLink>
               <Link
                 to={PORTAL_ENTRIES.UNIVERSITY.loginPath}

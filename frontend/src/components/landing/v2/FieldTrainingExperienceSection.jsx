@@ -11,6 +11,7 @@ import {
   FiBarChart2,
   FiTarget,
 } from 'react-icons/fi';
+import { Link } from 'react-router-dom';
 import { LandingSection, LandingSectionContent } from '../LandingSection.jsx';
 import {
   useLandingMotion,
@@ -18,6 +19,7 @@ import {
   MOTION_STAGGER,
   VIEWPORT_CARD,
 } from '../motion/index.js';
+import { TRAINING_APPLICATION_PATH } from '../../../constants/publicRoutes.js';
 
 /** Real field training capabilities → landing.fieldTraining.capabilities.<key> */
 const CAPABILITIES = [
@@ -132,6 +134,12 @@ export function FieldTrainingExperienceSection() {
             </div>
 
             <p className="text-xs font-semibold leading-relaxed text-bat-muted">{t('fieldTraining.portalNote')}</p>
+            <Link
+              to={`${TRAINING_APPLICATION_PATH}?category=UNIVERSITY_FT`}
+              className="mt-4 inline-flex items-center justify-center rounded-full bg-bat-primary px-5 py-2.5 text-sm font-bold text-white transition hover:bg-bat-primary-hover"
+            >
+              {t('admission.applyCta', { defaultValue: 'قدّم طلب تدريب' })}
+            </Link>
           </div>
         </div>
       </LandingSectionContent>

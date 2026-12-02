@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { FiInfo, FiCheck } from 'react-icons/fi';
@@ -8,10 +9,11 @@ import {
   MOTION_STAGGER,
   VIEWPORT_CARD,
 } from '../motion/index.js';
+import { TRAINING_APPLICATION_PATH } from '../../../constants/publicRoutes.js';
 
 const TRACKS = [
-  { key: 'it', accent: 'from-bat-primary to-bat-primary-light', ring: 'border-bat-primary/25' },
-  { key: 'business', accent: 'from-bat-accent-hover to-bat-accent', ring: 'border-bat-accent/50' },
+  { key: 'it', accent: 'from-bat-primary to-bat-primary-light', ring: 'border-bat-primary/25', category: 'BTEC_IT' },
+  { key: 'business', accent: 'from-bat-accent-hover to-bat-accent', ring: 'border-bat-accent/50', category: 'BTEC_BUSINESS' },
 ];
 const POINT_KEYS = ['one', 'two', 'three'];
 
@@ -48,19 +50,13 @@ export function BtecAppliedSection() {
           viewport={VIEWPORT_CARD}
           className="mt-8 grid gap-6 md:grid-cols-2"
         >
-          {TRACKS.map(({ key, accent, ring }) => (
+          {TRACKS.map(({ key, accent, ring, category }) => (
             <motion.article
               key={key}
               variants={staggerItem(20)}
               className={`relative overflow-hidden rounded-3xl border ${ring} bg-white p-6 shadow-[0_20px_50px_-30px_rgba(19,45,74,0.4)] sm:p-8`}
             >
               <span className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${accent}`} aria-hidden />
-              <span
-                className="pointer-events-none absolute -end-2 -top-4 select-none text-[6rem] font-extrabold leading-none text-bat-primary/[0.05] sm:text-[8rem]"
-                aria-hidden
-              >
-                {t(`btec.${key}.tag`)}
-              </span>
 
               <p className="relative text-xs font-bold uppercase tracking-[0.2em] text-bat-accent-hover">BTEC</p>
               <h3 className="relative mt-1 text-2xl font-extrabold text-bat-ink">{t(`btec.${key}.title`)}</h3>
@@ -78,6 +74,12 @@ export function BtecAppliedSection() {
                   </li>
                 ))}
               </ul>
+              <Link
+                to={`${TRAINING_APPLICATION_PATH}?category=${category}`}
+                className="relative mt-6 inline-flex items-center justify-center rounded-full bg-bat-primary px-4 py-2 text-sm font-bold text-white"
+              >
+                {t('admission.applyCta', { defaultValue: 'قدّم طلب تدريب' })}
+              </Link>
             </motion.article>
           ))}
         </motion.div>

@@ -23,6 +23,7 @@ import {
 } from '../../features/student/studentDashboard.helpers.js';
 import { statusLabelAr } from '../../utils/statusMap.js';
 import { getApiErrorMessage } from '../../services/apiHelpers.js';
+import { StudentTrainingAdmissionSchedule } from '../../components/student/StudentTrainingAdmissionSchedule.jsx';
 
 const STALE = 45_000;
 
@@ -129,6 +130,7 @@ export function StudentSemesterSchedulePage() {
 
       {isLoading ? <LoadingSpinner /> : null}
       {loadError ? <p className="form-error">{loadError}</p> : null}
+      <StudentTrainingAdmissionSchedule />
 
       {!isLoading && !loadError && isEmpty ? (
         <StudentEmptyState

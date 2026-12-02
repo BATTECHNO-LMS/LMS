@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { FiArrowRight } from 'react-icons/fi';
@@ -9,12 +10,13 @@ import {
   MOTION_STAGGER,
   VIEWPORT_CARD,
 } from '../motion/index.js';
+import { TRAINING_APPLICATION_PATH } from '../../../constants/publicRoutes.js';
 
 /** Pathway bands → landing.pathways.items.<key>; `href` targets the detail section below. */
 const PATHWAYS = [
-  { key: 'fieldTraining', href: '#field-training', band: 'var(--color-accent)' },
-  { key: 'btecIt', href: '#btec', band: 'var(--color-primary)' },
-  { key: 'btecBusiness', href: '#btec', band: 'var(--color-accent-hover)' },
+  { key: 'fieldTraining', href: '#field-training', band: 'var(--color-accent)', applyCategory: 'UNIVERSITY_FT' },
+  { key: 'btecIt', href: '#btec', band: 'var(--color-primary)', applyCategory: 'BTEC_IT' },
+  { key: 'btecBusiness', href: '#btec', band: 'var(--color-accent-hover)', applyCategory: 'BTEC_BUSINESS' },
   { key: 'microCredentials', href: '#micro-credentials', band: 'var(--color-primary-light)' },
 ];
 
@@ -40,7 +42,7 @@ export function TrainingPathwaysSection() {
           viewport={VIEWPORT_CARD}
           className="landing-after-header m-0 flex list-none flex-col gap-4 p-0"
         >
-          {PATHWAYS.map(({ key, href, band }, index) => (
+          {PATHWAYS.map(({ key, href, band, applyCategory }, index) => (
             <motion.li
               key={key}
               variants={staggerItem(18)}
@@ -59,6 +61,14 @@ export function TrainingPathwaysSection() {
                 <p className="mt-3 inline-flex rounded-full border border-bat-border bg-white/80 px-3 py-1 text-xs font-semibold text-bat-primary">
                   {t(`pathways.items.${key}.audience`)}
                 </p>
+                {applyCategory ? (
+                  <Link
+                    to={`${TRAINING_APPLICATION_PATH}?category=${applyCategory}`}
+                    className="mt-3 inline-flex text-sm font-bold text-bat-accent-hover hover:underline"
+                  >
+                    {t('admission.applyCta', { defaultValue: 'قدّم طلب تدريب' })}
+                  </Link>
+                ) : null}
               </div>
 
               <a
