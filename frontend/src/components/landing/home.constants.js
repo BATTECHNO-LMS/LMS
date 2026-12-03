@@ -1,8 +1,10 @@
-import youthLogo from '../../assets/partners/ministry-youth-transparent.webp';
-import tafilaLogo from '../../assets/partners/tafila-university-transparent.webp';
-import mutahLogo from '../../assets/partners/mutah-university-transparent.webp';
-import zaytoonahLogo from '../../assets/partners/al-zaytoonah-university-transparent.webp';
-import yarmoukLogo from '../../assets/partners/yarmouk-university-transparent.webp';
+import { UNIVERSITY_LOGO_BY_ID } from '../../features/homepage/universityLogos.register.js';
+
+const youthLogo = UNIVERSITY_LOGO_BY_ID.youth;
+const tafilaLogo = UNIVERSITY_LOGO_BY_ID.ttu;
+const mutahLogo = UNIVERSITY_LOGO_BY_ID.mutah;
+const zaytoonahLogo = UNIVERSITY_LOGO_BY_ID.zay;
+const yarmoukLogo = UNIVERSITY_LOGO_BY_ID.yarmouk;
 
 /** Keys under landing.features.list.<key>.* in i18n */
 export const FEATURE_KEYS = [

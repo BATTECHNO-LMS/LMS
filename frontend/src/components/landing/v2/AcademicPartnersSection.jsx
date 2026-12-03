@@ -17,6 +17,8 @@ import {
   VIEWPORT_CARD,
 } from '../motion/index.js';
 import { PartnerMark, usePartnerText } from './PartnerMark.jsx';
+import { UniversityLogoMark } from './UniversityLogoMark.jsx';
+import { UniversityCard } from './UniversityCard.jsx';
 import { formatPressDate } from './formatPressDate.js';
 
 /** Field-training partner: logo wall tile (name plate when no approved logo yet). */
@@ -27,54 +29,56 @@ function FieldTrainingPartnerTile({ partner }) {
   const name = text.name(partner);
 
   return (
-    <article className="flex h-full flex-col rounded-2xl border border-bat-border/80 bg-white/95 p-4 shadow-[0_10px_32px_-20px_rgba(19,45,74,0.28)] sm:p-5">
-      <PartnerMark partner={partner} />
-
-      <h4 className="mt-4 text-lg font-extrabold leading-snug text-bat-ink">{name}</h4>
-      <p className="text-xs font-semibold text-bat-muted" lang={isArabic ? 'en' : 'ar'}>
-        {text.altName(partner)}
-      </p>
-
-      <span className="mt-3 inline-flex w-fit items-center rounded-full border border-bat-accent/60 bg-bat-accent-soft px-2.5 py-1 text-[0.6875rem] font-bold leading-tight text-bat-primary">
-        {t(`academicPartners.categories.${partner.category}`)}
-      </span>
-
-      {partner.programs.length > 0 ? (
-        <ul className="mt-3 flex flex-wrap gap-1.5">
-          {partner.programs.map((program) => (
-            <li
-              key={program}
-              className="rounded-md bg-bat-surface-light px-2 py-0.5 text-[0.6875rem] font-semibold text-bat-primary"
+    <UniversityCard
+      className="shadow-[0_10px_32px_-20px_rgba(19,45,74,0.28)]"
+      logo={<PartnerMark partner={partner} size="lg" />}
+      title={name}
+      subtitle={text.altName(partner)}
+      subtitleLang={isArabic ? 'en' : 'ar'}
+      status={
+        <span className="inline-flex w-fit items-center rounded-full border border-bat-accent/60 bg-bat-accent-soft px-2.5 py-1 text-[0.6875rem] font-bold leading-tight text-bat-primary">
+          {t(`academicPartners.categories.${partner.category}`)}
+        </span>
+      }
+      meta={
+        partner.programs.length > 0 ? (
+          <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+            {partner.programs.map((program) => (
+              <li
+                key={program}
+                className="rounded-md bg-bat-surface-light px-2 py-0.5 text-[0.6875rem] font-semibold text-bat-primary"
+              >
+                {t(`academicPartners.programs.${program}`)}
+              </li>
+            ))}
+          </ul>
+        ) : null
+      }
+      footer={
+        <div className="flex flex-col gap-1.5 text-xs text-bat-muted">
+          {partner.agreementDatePublic ? (
+            <p className="m-0 inline-flex items-center gap-1.5 font-semibold text-bat-text">
+              <FiCalendar aria-hidden size={13} />
+              {t('academicPartners.agreementDate', {
+                date: formatPressDate(partner.agreementDatePublic, isArabic),
+              })}
+            </p>
+          ) : null}
+          {partner.website ? (
+            <a
+              href={partner.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t('academicPartners.visitWebsite', { name })}
+              className="inline-flex w-fit items-center gap-1 font-semibold text-bat-primary hover:underline"
             >
-              {t(`academicPartners.programs.${program}`)}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      <div className="mt-auto flex flex-col gap-1.5 pt-4 text-xs text-bat-muted">
-        {partner.agreementDatePublic ? (
-          <p className="inline-flex items-center gap-1.5 font-semibold text-bat-text">
-            <FiCalendar aria-hidden size={13} />
-            {t('academicPartners.agreementDate', {
-              date: formatPressDate(partner.agreementDatePublic, isArabic),
-            })}
-          </p>
-        ) : null}
-        {partner.website ? (
-          <a
-            href={partner.website}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t('academicPartners.visitWebsite', { name })}
-            className="inline-flex w-fit items-center gap-1 font-semibold text-bat-primary hover:underline"
-          >
-            {partner.website.replace(/^https?:\/\/(www\.)?/, '')}
-            <FiExternalLink aria-hidden size={12} />
-          </a>
-        ) : null}
-      </div>
-    </article>
+              {partner.website.replace(/^https?:\/\/(www\.)?/, '')}
+              <FiExternalLink aria-hidden size={12} />
+            </a>
+          ) : null}
+        </div>
+      }
+    />
   );
 }
 
@@ -86,23 +90,13 @@ function CompactPartner({ partner }) {
 
   return (
     <li className="flex items-center gap-3 rounded-xl border border-bat-border/70 bg-white/80 p-3">
-      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-bat-border/60 bg-white p-1.5">
-        {partner.logoImport ? (
-          <img
-            src={partner.logoImport}
-            alt={name}
-            width={56}
-            height={56}
-            loading="lazy"
-            decoding="async"
-            className="max-h-full max-w-full object-contain"
-          />
-        ) : (
-          <span className="text-sm font-extrabold text-bat-primary" aria-hidden>
-            {text.initials(partner)}
-          </span>
-        )}
-      </div>
+      <UniversityLogoMark
+        uni={{ id: partner.id, nameAr: partner.nameAr, nameEn: partner.nameEn }}
+        src={partner.logoImport}
+        alt={name}
+        size="sm"
+        fallbackLabel={text.initials(partner)}
+      />
       <div className="min-w-0">
         <p className="text-sm font-bold leading-snug text-bat-ink">{name}</p>
         <p className="mt-0.5 text-[0.6875rem] font-semibold leading-snug text-bat-muted">
@@ -148,10 +142,10 @@ export function AcademicPartnersSection() {
             initial="hidden"
             whileInView="show"
             viewport={VIEWPORT_CARD}
-            className="grid list-none gap-4 p-0 sm:grid-cols-2 xl:grid-cols-4"
+            className="uni-card-grid xl:!grid-cols-4"
           >
             {FT_CONF_PARTNERS.map((partner) => (
-              <motion.li key={partner.id} variants={staggerItem(16)} className="flex">
+              <motion.li key={partner.id} variants={staggerItem(16)} className="h-full">
                 <FieldTrainingPartnerTile partner={partner} />
               </motion.li>
             ))}

@@ -11,14 +11,16 @@
  * - Use `null` for unknown logos / websites and let the UI render a name plate instead of inventing artwork.
  */
 
-import youthLogo from '../../assets/partners/ministry-youth-transparent.webp';
-import tafilaLogo from '../../assets/partners/tafila-university-transparent.webp';
-import mutahLogo from '../../assets/partners/mutah-university-transparent.webp';
-import zaytoonahLogo from '../../assets/partners/al-zaytoonah-university-transparent.webp';
-import yarmoukLogo from '../../assets/partners/yarmouk-university-transparent.webp';
-import aauLogo from '../../assets/partners/al-ahliyya-amman-university-transparent.webp';
-import israLogo from '../../assets/partners/isra-university-transparent.webp';
-import aqabaLogo from '../../assets/partners/aqaba-university-technology-transparent.webp';
+import { UNIVERSITY_LOGO_BY_ID } from './universityLogos.register.js';
+
+const youthLogo = UNIVERSITY_LOGO_BY_ID.youth;
+const tafilaLogo = UNIVERSITY_LOGO_BY_ID.ttu;
+const mutahLogo = UNIVERSITY_LOGO_BY_ID.mutah;
+const zaytoonahLogo = UNIVERSITY_LOGO_BY_ID.zay;
+const yarmoukLogo = UNIVERSITY_LOGO_BY_ID.yarmouk;
+const aauLogo = UNIVERSITY_LOGO_BY_ID.aau;
+const israLogo = UNIVERSITY_LOGO_BY_ID.isra;
+const aqabaLogo = UNIVERSITY_LOGO_BY_ID.aqaba;
 
 /**
  * Tier codes (see docs/homepage-v2/02 §1).

@@ -16,7 +16,7 @@ import {
 import { useLocale } from '../../../features/locale/index.js';
 import { useCountUp } from '../../../features/landing/hooks/useCountUp.js';
 import { useTrainingAchievements } from '../../../features/homepage/useTrainingAchievements.js';
-import { FT_CONF_PARTNERS } from '../../../features/homepage/academicPartners.register.js';
+import { resolveUniversityLogo } from '../../../features/homepage/universityLogos.register.js';
 import { ACHIEVEMENTS_PATH } from '../../../constants/publicRoutes.js';
 import { LandingSection, LandingSectionContent } from '../LandingSection.jsx';
 import {
@@ -25,6 +25,7 @@ import {
   MOTION_STAGGER,
   VIEWPORT_CARD,
 } from '../motion/index.js';
+import { UniversityLogoMark } from './UniversityLogoMark.jsx';
 
 const EM = '—';
 
@@ -39,19 +40,17 @@ const GLOBAL_METRICS = [
   { id: 'completedPrograms', key: 'completedPrograms', Icon: FiLayers },
 ];
 
-function Counter({ value, enabled }) {
-  const n = useCountUp(typeof value === 'number' ? value : 0, { enabled: enabled && value > 0 });
-  if (typeof value !== 'number' || value <= 0) return EM;
+function Counter({ value, enabled, unavailable }) {
+  const numeric = typeof value === 'number' && Number.isFinite(value) ? value : null;
+  const n = useCountUp(numeric ?? 0, { enabled: Boolean(enabled && numeric != null && numeric > 0) });
+  if (unavailable) return EM;
+  if (numeric == null) return EM;
+  if (numeric === 0) return '0';
   return n.toLocaleString();
 }
 
 function enrichLogo(uni) {
-  const match = FT_CONF_PARTNERS.find(
-    (p) =>
-      p.nameAr === uni.nameAr ||
-      (uni.nameEn && p.nameEn?.toLowerCase() === String(uni.nameEn).toLowerCase())
-  );
-  return match?.logoImport || uni.logoUrl || null;
+  return resolveUniversityLogo(uni);
 }
 
 /**
@@ -60,34 +59,41 @@ function enrichLogo(uni) {
 export function TrainingImpactRecordSection() {
   const { t } = useTranslation('landing');
   const { isArabic } = useLocale();
-  const { data, isLoading } = useTrainingAchievements();
-  const { staggerContainer, staggerItem } = useLandingMotion();
-  const Arrow = isArabic ? FiArrowLeft : FiArrowRight;
-
   const [year, setYear] = useState('all');
   const [category, setCategory] = useState('all');
   const [uniFilter, setUniFilter] = useState('all');
+  const { data, isLoading, error } = useTrainingAchievements({ year });
+  const { staggerContainer, staggerItem } = useLandingMotion();
+  const Arrow = isArabic ? FiArrowLeft : FiArrowRight;
 
   const visibility = data?.metricVisibility || {};
   const platform = data?.platform || {};
   const universities = data?.universities || [];
   const btec = data?.btec || {};
   const historical = data?.historical;
+  const unavailable = Boolean(error) || (!isLoading && !data);
 
   const years = useMemo(() => {
     const set = new Set();
+    for (const y of data?.years || []) set.add(String(y));
+    for (const uni of universities) {
+      for (const y of uni.years || []) set.add(String(y));
+    }
     for (const rec of historical?.records || []) {
       if (rec.year) set.add(String(rec.year));
     }
     return ['all', ...[...set].sort((a, b) => Number(b) - Number(a))];
-  }, [historical]);
+  }, [data?.years, universities, historical]);
 
   const filteredUnis = useMemo(() => {
     let list = universities;
     if (uniFilter !== 'all') list = list.filter((u) => u.id === uniFilter);
     if (category === 'btec_it' || category === 'btec_business') return [];
+    if (year !== 'all') {
+      list = list.filter((u) => (u.years || []).map(String).includes(String(year)));
+    }
     return list;
-  }, [universities, uniFilter, category]);
+  }, [universities, uniFilter, category, year]);
 
   const maxTrainees = Math.max(1, ...filteredUnis.map((u) => u.totalTrainees || 0));
 
@@ -116,7 +122,11 @@ export function TrainingImpactRecordSection() {
                 <Icon size={15} aria-hidden />
               </span>
               <p className="mt-3 text-2xl font-extrabold tabular-nums text-bat-primary sm:text-3xl">
-                <Counter value={isLoading ? null : platform[key]} enabled={!isLoading} />
+                <Counter
+                  value={isLoading ? null : platform[key]}
+                  enabled={!isLoading && !unavailable}
+                  unavailable={unavailable}
+                />
               </p>
               <p className="mt-1 text-xs font-bold leading-snug text-bat-ink sm:text-sm">
                 {t(`trainingImpact.metrics.${id}`)}
@@ -124,6 +134,14 @@ export function TrainingImpactRecordSection() {
             </motion.li>
           ))}
         </motion.ul>
+
+        {unavailable ? (
+          <p className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800" role="alert">
+            {t('trainingImpact.loadError', {
+              defaultValue: 'تعذر تحميل سجل الإنجازات التدريبية حاليًا. حاول تحديث الصفحة.',
+            })}
+          </p>
+        ) : null}
 
         {(showMetric('btecIt') || showMetric('btecBusiness')) && (btec.it || btec.business) ? (
           <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -215,7 +233,13 @@ export function TrainingImpactRecordSection() {
               </div>
             </div>
 
-            {filteredUnis.length === 0 ? (
+            {unavailable ? (
+              <p className="mt-6 text-sm font-semibold text-red-800" role="alert">
+                {t('trainingImpact.loadError', {
+                  defaultValue: 'تعذر تحميل سجل الإنجازات التدريبية حاليًا. حاول تحديث الصفحة.',
+                })}
+              </p>
+            ) : filteredUnis.length === 0 ? (
               <p className="mt-6 text-sm text-bat-muted">{t('trainingImpact.emptyUniversities')}</p>
             ) : (
               <ul className="mt-6 m-0 grid list-none gap-4 p-0 lg:grid-cols-2">
@@ -229,13 +253,7 @@ export function TrainingImpactRecordSection() {
                         className="block rounded-2xl border border-bat-border/80 bg-white/95 p-4 transition hover:border-bat-accent/50 sm:p-5"
                       >
                         <div className="flex gap-4">
-                          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-bat-surface-light p-2">
-                            {logo ? (
-                              <img src={logo} alt="" className="max-h-full max-w-full object-contain" loading="lazy" />
-                            ) : (
-                              <span className="text-[0.65rem] font-bold text-bat-primary">UNI</span>
-                            )}
-                          </div>
+                          <UniversityLogoMark uni={uni} src={logo} alt="" size="sm" fallbackLabel="UNI" />
                           <div className="min-w-0 flex-1">
                             <h4 className="text-base font-extrabold text-bat-ink">
                               {isArabic ? uni.nameAr : uni.nameEn || uni.nameAr}

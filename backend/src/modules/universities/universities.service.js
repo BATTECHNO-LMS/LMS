@@ -1,6 +1,13 @@
 ﻿const { ApiError } = require('../../utils/apiError');
 const { recordAudit } = require('../../utils/auditRecorder');
 const universitiesRepository = require('./universities.repository');
+const landingStatsService = require('../public/landingStats.service');
+const trainingAchievementsService = require('../public/trainingAchievements.service');
+
+function invalidatePublicUniversityCaches() {
+  landingStatsService._resetLandingStatsCache?.();
+  trainingAchievementsService._resetTrainingAchievementsCache?.();
+}
 
 function emptyToNull(value) {
   if (value === undefined) return undefined;
@@ -146,6 +153,7 @@ async function createUniversity(body) {
         status: createdUniversity?.status ?? payload.status ?? null,
       },
     });
+    invalidatePublicUniversityCaches();
     return createdUniversity;
   } catch (e) {
     if (e && e.code === 'P2002') {
@@ -200,6 +208,7 @@ async function updateUniversity(id, body) {
         specialties_changed: body.specialties !== undefined,
       },
     });
+    invalidatePublicUniversityCaches();
     return updatedUniversity;
   } catch (e) {
     if (e && e.code === 'P2002') {

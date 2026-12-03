@@ -104,7 +104,12 @@ export function SearchableSelect({
         onClick={() => setOpen((v) => !v)}
         onKeyDown={onKeyDown}
       >
-        <span className={selected ? '' : 'ij-placeholder'}>{selected ? selected.label : placeholder}</span>
+        <span className={`ij-combobox-value${selected?.logo ? ' has-logo' : ''}`}>
+          {selected?.logo ? (
+            <img src={selected.logo} alt="" className="ij-combobox-logo" width={28} height={28} loading="lazy" />
+          ) : null}
+          <span className={selected ? '' : 'ij-placeholder'}>{selected ? selected.label : placeholder}</span>
+        </span>
         <span className="ij-combobox-chevron" aria-hidden="true">
           ▾
         </span>
@@ -140,7 +145,10 @@ export function SearchableSelect({
                     onMouseEnter={() => setHighlight(index)}
                     onClick={() => selectOption(opt)}
                   >
-                    {opt.label}
+                    {opt.logo ? (
+                      <img src={opt.logo} alt="" className="ij-combobox-logo" width={28} height={28} loading="lazy" />
+                    ) : null}
+                    <span>{opt.label}</span>
                   </button>
                 </li>
               ))

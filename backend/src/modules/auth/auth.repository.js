@@ -1,4 +1,7 @@
 ﻿const { prisma } = require('../../config/db');
+const {
+  publicUniversityNotExcludedWhere,
+} = require('../../shared/universities/publicUniversityExclusion');
 
 async function findUniversityById(id) {
   return prisma.universities.findFirst({
@@ -220,6 +223,7 @@ async function findActiveUniversitiesForRegistration() {
       university_email_domains: {
         some: { is_active: true },
       },
+      ...publicUniversityNotExcludedWhere(),
     },
     select: {
       id: true,

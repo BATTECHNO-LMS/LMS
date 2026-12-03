@@ -1,4 +1,5 @@
 import { useLocale } from '../../../features/locale/index.js';
+import { UniversityLogoMark } from './UniversityLogoMark.jsx';
 
 /**
  * Localized partner display names from the verified register.
@@ -16,38 +17,31 @@ export function usePartnerText() {
 
 /**
  * Logo (when an approved asset exists) or a refined name plate (never an invented logo).
+ * Uses the shared university logo well for consistent sizing across homepage sections.
  *
- * @param {{ partner: import('../../../features/homepage/academicPartners.register.js').AcademicPartner, className?: string }} props
+ * @param {{ partner: import('../../../features/homepage/academicPartners.register.js').AcademicPartner, className?: string, size?: 'lg' | 'md' | 'sm' }} props
  */
-export function PartnerMark({ partner, className = '' }) {
+export function PartnerMark({ partner, className = '', size = 'lg' }) {
   const text = usePartnerText();
   const label = text.name(partner);
 
   if (partner.logoImport) {
     return (
-      <div className={`v2-logo-well ${className}`}>
-        <img
-          src={partner.logoImport}
-          alt={label}
-          width={180}
-          height={180}
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
+      <UniversityLogoMark
+        uni={{ id: partner.id, nameAr: partner.nameAr, nameEn: partner.nameEn }}
+        src={partner.logoImport}
+        alt={label}
+        size={size}
+        className={className}
+      />
     );
   }
 
   return (
-    <div className={`h-28 ${className}`}>
-      <div className="v2-nameplate" role="img" aria-label={label}>
-        <span className="v2-nameplate__mono" aria-hidden>
-          {text.initials(partner)}
-        </span>
-        <span className="v2-nameplate__abbr" aria-hidden>
-          {text.abbr(partner)}
-        </span>
-      </div>
+    <div className={`uni-logo-well uni-logo-well--${size} uni-logo-well--fallback ${className}`.trim()} role="img" aria-label={label}>
+      <span className="uni-logo-well__fallback-text" aria-hidden>
+        {text.initials(partner)}
+      </span>
     </div>
   );
 }

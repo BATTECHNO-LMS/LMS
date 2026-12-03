@@ -101,9 +101,44 @@ export const endpoints = {
   },
   public: {
     landingStats: `${API_V}/public/landing-stats`,
+    trainingAchievements: `${API_V}/public/training-achievements`,
+    trainingAchievementUniversity: (universityId) =>
+      `${API_V}/public/training-achievements/universities/${encodeURIComponent(universityId)}`,
+    trainingAdmissionConfig: `${API_V}/public/training-admission/config`,
+    trainingAdmissionSubmit: `${API_V}/public/training-admission/applications`,
+    trainingAdmissionTrack: `${API_V}/public/training-admission/applications/track`,
+    homepageCms: `${API_V}/public/homepage-cms`,
     internshipJourneyUniversities: `${API_V}/public/internship-journey/universities`,
     internshipJourneyTracks: `${API_V}/public/internship-journey/tracks`,
     internshipJourneyValidate: `${API_V}/public/internship-journey/validate`,
     internshipJourneyPlanPdf: `${API_V}/public/internship-journey/plan-pdf`,
+  },
+  adminTrainingAchievements: {
+    platformSnapshot: `${API_V}/admin/training-achievements/platform-snapshot`,
+    historical: `${API_V}/admin/training-achievements/historical`,
+    historicalVerification: (id) =>
+      `${API_V}/admin/training-achievements/historical/${encodeURIComponent(id)}/verification`,
+  },
+  adminHomepageCms: `${API_V}/admin/homepage-cms`,
+  adminHomepageCmsDraft: `${API_V}/admin/homepage-cms/draft`,
+  adminHomepageCmsPublish: `${API_V}/admin/homepage-cms/publish`,
+  adminTrainingAdmission: {
+    overview: `${API_V}/admin/training-admission/overview`,
+    applications: `${API_V}/admin/training-admission/applications`,
+    application: (id) => `${API_V}/admin/training-admission/applications/${encodeURIComponent(id)}`,
+    transition: (id) =>
+      `${API_V}/admin/training-admission/applications/${encodeURIComponent(id)}/transition`,
+    waitlist: (id) =>
+      `${API_V}/admin/training-admission/applications/${encodeURIComponent(id)}/waitlist`,
+    campaigns: `${API_V}/admin/training-admission/campaigns`,
+    groups: `${API_V}/admin/training-admission/groups`,
+    rooms: `${API_V}/admin/training-admission/rooms`,
+    schedulePreview: `${API_V}/admin/training-admission/scheduling/preview`,
+    scheduleCommit: `${API_V}/admin/training-admission/scheduling/commit`,
+  },
+  studentTrainingAdmission: {
+    mine: `${API_V}/student/training-admission/mine`,
+    confirmSchedule: (id) =>
+      `${API_V}/student/training-admission/applications/${encodeURIComponent(id)}/confirm-schedule`,
   },
 };

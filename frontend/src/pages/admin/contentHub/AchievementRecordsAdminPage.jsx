@@ -6,6 +6,8 @@ import { DataTable } from '../../../components/tables/DataTable.jsx';
 import { FormSwitch } from '../../../components/forms/index.js';
 import { useLocale, useTr } from '../../../features/locale/index.js';
 import { apiClient } from '../../../services/apiClient.js';
+import { endpoints } from '../../../services/endpoints.js';
+import { unwrapApiData } from '../../../services/apiHelpers.js';
 
 const EMPTY_FORM = {
   institutionNameAr: '',
@@ -43,13 +45,13 @@ export function AchievementRecordsAdminPage() {
     setError(null);
     try {
       const [snap, hist, cms] = await Promise.all([
-        apiClient.get('/admin/training-achievements/platform-snapshot'),
-        apiClient.get('/admin/training-achievements/historical'),
-        apiClient.get('/admin/homepage-cms'),
+        apiClient.get(endpoints.adminTrainingAchievements.platformSnapshot),
+        apiClient.get(endpoints.adminTrainingAchievements.historical),
+        apiClient.get(endpoints.adminHomepageCms),
       ]);
-      setSnapshot(snap.data?.data || null);
-      setStore(hist.data?.data || { records: [], audit: [] });
-      const draft = cms.data?.data?.draft || {};
+      setSnapshot(unwrapApiData(snap) || null);
+      setStore(unwrapApiData(hist) || { records: [], audit: [] });
+      const draft = unwrapApiData(cms)?.draft || {};
       setMetricVisibility(draft.achievementMetricVisibility || {});
       setCmsDirty(false);
     } catch (err) {
@@ -66,7 +68,7 @@ export function AchievementRecordsAdminPage() {
     setBusy(true);
     setError(null);
     try {
-      await apiClient.put('/admin/training-achievements/historical', form);
+      await apiClient.put(endpoints.adminTrainingAchievements.historical, form);
       setForm(EMPTY_FORM);
       await load();
     } catch (err) {
@@ -79,7 +81,7 @@ export function AchievementRecordsAdminPage() {
   async function verify(id, patch) {
     setBusy(true);
     try {
-      await apiClient.patch(`/admin/training-achievements/historical/${id}/verification`, patch);
+      await apiClient.patch(endpoints.adminTrainingAchievements.historicalVerification(id), patch);
       await load();
     } catch (err) {
       setError(err?.response?.data?.message || err.message || 'Verification failed');
@@ -91,8 +93,8 @@ export function AchievementRecordsAdminPage() {
   async function saveMetricVisibility() {
     setBusy(true);
     try {
-      await apiClient.put('/admin/homepage-cms/draft', { achievementMetricVisibility: metricVisibility });
-      await apiClient.post('/admin/homepage-cms/publish');
+      await apiClient.put(endpoints.adminHomepageCmsDraft, { achievementMetricVisibility: metricVisibility });
+      await apiClient.post(endpoints.adminHomepageCmsPublish);
       setCmsDirty(false);
       await load();
     } catch (err) {

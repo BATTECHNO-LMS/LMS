@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import { apiClient } from '../../services/apiClient.js';
+import { endpoints } from '../../services/endpoints.js';
+import { unwrapApiData } from '../../services/apiHelpers.js';
 
 /**
- * Public Training Impact Record (cached server-side; fetched once per mount).
+ * Public Training Impact Record (cached server-side).
+ * @param {{ year?: string }} [options]
  */
-export function useTrainingAchievements() {
+export function useTrainingAchievements(options = {}) {
+  const year = options.year && options.year !== 'all' ? String(options.year) : undefined;
   const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -13,10 +17,12 @@ export function useTrainingAchievements() {
     let cancelled = false;
     setIsLoading(true);
     apiClient
-      .get('/public/training-achievements')
+      .get(endpoints.public.trainingAchievements, {
+        params: year ? { year } : undefined,
+      })
       .then((res) => {
         if (cancelled) return;
-        setData(res.data?.data || null);
+        setData(unwrapApiData(res) || null);
         setError(null);
       })
       .catch((err) => {
@@ -30,7 +36,7 @@ export function useTrainingAchievements() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [year]);
 
   return { data, isLoading, error };
 }
@@ -45,10 +51,10 @@ export function useUniversityAchievement(universityId) {
     let cancelled = false;
     setIsLoading(true);
     apiClient
-      .get(`/public/training-achievements/universities/${universityId}`)
+      .get(endpoints.public.trainingAchievementUniversity(universityId))
       .then((res) => {
         if (cancelled) return;
-        setData(res.data?.data || null);
+        setData(unwrapApiData(res) || null);
         setError(null);
       })
       .catch((err) => {

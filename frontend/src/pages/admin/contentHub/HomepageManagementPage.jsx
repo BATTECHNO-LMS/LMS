@@ -18,6 +18,8 @@ import { getPublishedEvents } from '../../../features/homepage/events.register.j
 import { getPublishedNews } from '../../../features/homepage/news.register.js';
 import { getPublishedGallery } from '../../../features/homepage/gallery.register.js';
 import { apiClient } from '../../../services/apiClient.js';
+import { endpoints } from '../../../services/endpoints.js';
+import { unwrapApiData } from '../../../services/apiHelpers.js';
 import { contentStatusVariant, statusLabel } from './contentHub.shared.js';
 import {
   HOMEPAGE_CONTENT_AREAS,
@@ -51,8 +53,8 @@ export function HomepageManagementPage() {
   const loadAdmin = useCallback(async () => {
     setError(null);
     try {
-      const res = await apiClient.get('/admin/homepage-cms');
-      const data = res.data?.data;
+      const res = await apiClient.get(endpoints.adminHomepageCms);
+      const data = unwrapApiData(res);
       if (!data) return;
       const draft = data.draft || {};
       if (draft.sectionVisibility) setSectionVisible({ ...defaultSectionVisibility(), ...draft.sectionVisibility });
@@ -91,7 +93,7 @@ export function HomepageManagementPage() {
     setBusy(true);
     setError(null);
     try {
-      await apiClient.put('/admin/homepage-cms/draft', {
+      await apiClient.put(endpoints.adminHomepageCmsDraft, {
         sectionVisibility,
         sectionOrder,
       });
@@ -109,10 +111,10 @@ export function HomepageManagementPage() {
     setError(null);
     try {
       if (draftDirty) {
-        await apiClient.put('/admin/homepage-cms/draft', { sectionVisibility, sectionOrder });
+        await apiClient.put(endpoints.adminHomepageCmsDraft, { sectionVisibility, sectionOrder });
       }
-      const res = await apiClient.post('/admin/homepage-cms/publish');
-      setPublishedAt(res.data?.data?.publishedAt || new Date().toISOString());
+      const res = await apiClient.post(endpoints.adminHomepageCmsPublish);
+      setPublishedAt(unwrapApiData(res)?.publishedAt || new Date().toISOString());
       setPublishStatus('PUBLISHED');
       setDraftDirty(false);
     } catch (err) {

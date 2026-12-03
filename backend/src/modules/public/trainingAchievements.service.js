@@ -10,17 +10,19 @@ const historical = require('./historicalAchievements.service');
 const homepageCms = require('./homepageCms.service');
 
 const TTL_MS = 60_000;
-let cache = { expiresAt: 0, payload: null };
+let cache = { expiresAt: 0, payload: null, yearKey: 'all' };
 let inflight = null;
 
 function _resetTrainingAchievementsCache() {
-  cache = { expiresAt: 0, payload: null };
+  cache = { expiresAt: 0, payload: null, yearKey: 'all' };
 }
 
-async function safe(fn, fallback) {
+async function safe(fn, fallback, label = 'trainingAchievements') {
   try {
     return await fn();
-  } catch {
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error(`[${label}] aggregate failed:`, err?.message || err);
     return fallback;
   }
 }
@@ -39,13 +41,14 @@ function emptyPlatform() {
   };
 }
 
-async function computePayload() {
-  const [platform, universities, btec, publishedHistorical, cms] = await Promise.all([
-    safe(() => repo.getGlobalPlatformStats(), emptyPlatform()),
-    safe(() => repo.listUniversityAchievements(), []),
-    safe(() => repo.getBtecPlatformStats(), { btecIt: null, btecBusiness: null }),
-    safe(() => historical.listPublishedHistorical(), []),
-    safe(() => homepageCms.getPublishedHomepageCms(), null),
+async function computePayload({ year } = {}) {
+  const [platform, universities, years, btec, publishedHistorical, cms] = await Promise.all([
+    safe(() => repo.getGlobalPlatformStats({ year }), emptyPlatform(), 'platformStats'),
+    safe(() => repo.listUniversityAchievements({ year }), [], 'universityAchievements'),
+    safe(() => repo.listActivityYears(), [], 'activityYears'),
+    safe(() => repo.getBtecPlatformStats(), { btecIt: null, btecBusiness: null }, 'btecStats'),
+    safe(() => historical.listPublishedHistorical(), [], 'historical'),
+    safe(() => homepageCms.getPublishedHomepageCms(), null, 'homepageCms'),
   ]);
 
   const histSummary = historical.summarizeHistorical(publishedHistorical);
@@ -113,6 +116,11 @@ async function computePayload() {
   return {
     generatedAt: new Date().toISOString(),
     methodologyDoc: 'docs/homepage-v2/14_TRAINING_ACHIEVEMENT_RECORD.md',
+    exclusionDoc: 'docs/homepage-v2/17_PUBLIC_UNIVERSITY_EXCLUSION.md',
+    filters: {
+      year: year == null || year === '' || year === 'all' ? 'all' : Number(year),
+    },
+    years,
     metricVisibility,
     platform: {
       ...platform,
@@ -131,29 +139,35 @@ async function computePayload() {
   };
 }
 
-async function getTrainingAchievementsPublic() {
+async function getTrainingAchievementsPublic({ year } = {}) {
+  const yearKey = year == null || year === '' || year === 'all' ? 'all' : String(year);
   const now = Date.now();
-  if (cache.payload && now < cache.expiresAt) return { ...cache.payload };
+  if (cache.payload && cache.yearKey === yearKey && now < cache.expiresAt) {
+    return { ...cache.payload };
+  }
 
-  if (inflight) {
+  if (inflight && inflight.yearKey === yearKey) {
     try {
-      return { ...(await inflight) };
+      return { ...(await inflight.promise) };
     } catch {
-      return cache.payload ? { ...cache.payload } : await computePayload();
+      return cache.payload && cache.yearKey === yearKey
+        ? { ...cache.payload }
+        : computePayload({ year: yearKey === 'all' ? undefined : yearKey });
     }
   }
 
-  inflight = (async () => {
+  const promise = (async () => {
     try {
-      const payload = await computePayload();
-      cache = { expiresAt: Date.now() + TTL_MS, payload };
+      const payload = await computePayload({ year: yearKey === 'all' ? undefined : yearKey });
+      cache = { expiresAt: Date.now() + TTL_MS, payload, yearKey };
       return payload;
     } finally {
       inflight = null;
     }
   })();
+  inflight = { yearKey, promise };
 
-  return { ...(await inflight) };
+  return { ...(await promise) };
 }
 
 async function getUniversityAchievementPublic(universityId) {

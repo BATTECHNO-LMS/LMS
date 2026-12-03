@@ -214,91 +214,232 @@
 }
 
 .portal-login-menu {
+  --plm-navy: #132d4a;
+  --plm-navy-deep: #0c1d31;
+  --plm-gold: #c9a227;
+  --plm-ivory: #f7f4ee;
+  --plm-border: rgba(19, 45, 74, 0.12);
   position: relative;
+  z-index: 70;
 
   &__trigger {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.4rem;
     border: 0;
     cursor: pointer;
     border-radius: 999px;
-    background: var(--bat-primary, #0b3d5c);
+    background: var(--bat-primary, var(--plm-navy));
     color: #fff;
     font-weight: 700;
     font-size: 0.75rem;
-    padding: 0.5rem 0.9rem;
+    padding: 0.5rem 0.95rem;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    transition: filter 0.15s ease, box-shadow 0.15s ease;
 
     &:hover,
     &:focus-visible {
       filter: brightness(1.05);
-      outline: 2px solid rgba(212, 175, 55, 0.55);
+      outline: 2px solid rgba(201, 162, 39, 0.55);
       outline-offset: 2px;
     }
   }
 
-  &__panel {
-    position: absolute;
-    inset-inline-end: 0;
-    top: calc(100% + 0.4rem);
-    z-index: 60;
-    min-width: 16.5rem;
-    padding: 0.4rem;
-    border-radius: 0.9rem;
-    background: #fff;
-    border: 1px solid rgba(15, 40, 70, 0.1);
-    box-shadow: 0 16px 40px rgba(19, 37, 58, 0.16);
+  &__chevron {
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
 
-    &--start {
-      inset-inline-end: auto;
-      inset-inline-start: 0;
+    &.is-open {
+      transform: rotate(180deg);
     }
   }
 
-  &__item {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.65rem;
-    padding: 0.7rem 0.75rem;
-    border-radius: 0.7rem;
+  &__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: default;
+
+    &.is-visible {
+      background: rgba(12, 29, 49, 0.38);
+      animation: portal-login-menu-fade 0.18s ease both;
+    }
+  }
+
+  &__panel {
+    position: fixed;
+    z-index: 1210;
+    width: min(22rem, calc(100vw - 1.5rem));
+    padding: 0.85rem;
+    border-radius: 1rem;
+    background: linear-gradient(180deg, #fff 0%, var(--plm-ivory) 100%);
+    border: 1px solid var(--plm-border);
+    box-shadow:
+      0 22px 48px -24px rgba(12, 29, 49, 0.55),
+      0 0 0 1px rgba(201, 162, 39, 0.08);
+    animation: portal-login-menu-in 0.18s ease both;
+  }
+
+  &__intro {
+    padding: 0.15rem 0.35rem 0.75rem;
+    border-bottom: 1px solid rgba(19, 45, 74, 0.08);
+    margin-bottom: 0.65rem;
+  }
+
+  &__heading {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--plm-navy);
+    line-height: 1.35;
+  }
+
+  &__support {
+    margin: 0.35rem 0 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: rgba(19, 45, 74, 0.62);
+  }
+
+  &__list {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  &__card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 0.75rem;
+    border-radius: 0.85rem;
     text-decoration: none;
-    color: #13253a;
+    color: var(--plm-navy);
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.72);
+    transition:
+      background 0.15s ease,
+      border-color 0.15s ease,
+      box-shadow 0.15s ease,
+      transform 0.15s ease;
+
+    &:hover,
+    &:focus-visible,
+    &.is-active {
+      background: #fff;
+      border-color: rgba(201, 162, 39, 0.45);
+      box-shadow: 0 10px 24px -18px rgba(19, 45, 74, 0.55);
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid rgba(201, 162, 39, 0.65);
+      outline-offset: 1px;
+    }
+  }
+
+  &__icon {
+    width: 2.45rem;
+    height: 2.45rem;
+    border-radius: 0.75rem;
+    display: grid;
+    place-items: center;
+    background: rgba(19, 45, 74, 0.06);
+    border: 1px solid rgba(19, 45, 74, 0.08);
+    color: var(--plm-navy);
+    flex-shrink: 0;
+  }
+
+  &__copy {
+    min-width: 0;
 
     strong {
       display: block;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
+      font-weight: 800;
+      line-height: 1.35;
     }
 
     small {
       display: block;
-      margin-top: 0.15rem;
-      color: #3e4c5a;
-      font-size: 0.75rem;
-    }
-
-    &:hover,
-    &:focus-visible {
-      background: rgba(11, 61, 92, 0.06);
-      outline: none;
+      margin-top: 0.2rem;
+      color: rgba(19, 45, 74, 0.62);
+      font-size: 0.76rem;
+      font-weight: 650;
+      line-height: 1.45;
     }
   }
 
-  &__all {
-    display: block;
-    margin-top: 0.15rem;
-    padding: 0.55rem 0.75rem;
-    text-align: center;
-    font-size: 0.8rem;
+  &__go {
+    color: var(--plm-gold);
+    font-size: 1.15rem;
     font-weight: 700;
-    color: #0b3d5c;
-    text-decoration: none;
-    border-top: 1px solid rgba(15, 40, 70, 0.08);
+    line-height: 1;
+    opacity: 0.85;
+  }
 
-    &:hover,
-    &:focus-visible {
-      text-decoration: underline;
-    }
+  &__all {
+    display: none;
+  }
+}
+
+@keyframes portal-login-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-login-menu__panel,
+  .portal-login-menu__chevron,
+  .portal-login-menu__card,
+  .portal-login-menu__trigger {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.portal-login-menu__panel--sheet {
+  inset-inline: 0.75rem;
+  inset-block-end: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  top: auto !important;
+  left: 0.75rem !important;
+  right: 0.75rem !important;
+  width: auto !important;
+  max-height: min(70vh, 28rem);
+  overflow: auto;
+  border-radius: 1.1rem;
+  animation: portal-login-menu-sheet 0.22s ease both;
+  box-shadow: 0 24px 60px -20px rgba(12, 29, 49, 0.55);
+}
+
+@keyframes portal-login-menu-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes portal-login-menu-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

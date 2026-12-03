@@ -63,7 +63,7 @@ export function HeroFloatingNav() {
               className={({ isActive }) => `${linkClass}${isActive ? ` ${activeLinkClass}` : ''}`}
               onClick={close}
             >
-              {t('admission.applyCta', { defaultValue: 'قدّم طلب تدريب' })}
+              {t('admission.applyCta')}
             </NavLink>
           </nav>
 
@@ -141,7 +141,7 @@ export function HeroFloatingNav() {
                 className={({ isActive }) => `${mobileLinkClass}${isActive ? ` ${activeLinkClass}` : ''}`}
                 onClick={close}
               >
-                {t('admission.applyCta', { defaultValue: 'قدّم طلب تدريب' })}
+                {t('admission.applyCta')}
               </NavLink>
               <Link
                 to={PORTAL_ENTRIES.UNIVERSITY.loginPath}

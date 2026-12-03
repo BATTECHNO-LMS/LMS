@@ -942,5 +942,183 @@
       "university": "University",
       "allUniversities": "All universities"
     }
+  },
+  "admission": {
+    "applyTitle": "Apply for Training",
+    "applyCta": "Apply for Training",
+    "applySubtitle": "Training applications for university and BTEC students — submission does not guarantee acceptance.",
+    "step": "Stage",
+    "progress": "Progress",
+    "progressLabel": "Application progress",
+    "loading": "Loading admission settings…",
+    "loadingConfig": "Preparing available categories and pathways.",
+    "emptyValue": "—",
+    "edit": "Edit",
+    "back": "Back",
+    "continue": "Continue",
+    "submit": "Submit application",
+    "submitting": "Submitting…",
+    "submitFailed": "Could not submit the application. Please try again.",
+    "category": "Category",
+    "pathway": "Pathway",
+    "contact": "Contact",
+    "mode": "Delivery",
+    "university": "University",
+    "otherUniversity": "Other university",
+    "faculty": "Faculty",
+    "major": "Major",
+    "hours": "Required training hours",
+    "hoursOption": "{{count}} hours",
+    "studentNo": "University student number",
+    "school": "School",
+    "selectSchool": "Select school",
+    "selectUniversity": "Search and select a university",
+    "selectOption": "Select…",
+    "noResults": "No results found",
+    "suggestSchool": "Or suggest an unlisted school",
+    "grade": "Grade / level",
+    "mayNeedConsent": "School or guardian coordination may be required",
+    "delivery": "Delivery mode",
+    "deliveryTitle": "Training delivery mode",
+    "deliveryHint": "Only modes supported by the current campaign are shown. Face-to-face remains the primary focus.",
+    "nameAr": "Full name (Arabic)",
+    "nameEn": "Full name (English)",
+    "email": "Email",
+    "phone": "Mobile phone",
+    "phoneHint": "Prefer international format when possible.",
+    "phonePlaceholder": "+9627xxxxxxxx",
+    "governorate": "Governorate",
+    "city": "City",
+    "guardianName": "Guardian name",
+    "guardianPhone": "Guardian phone",
+    "preferredStart": "Preferred start date",
+    "availabilitySummary": "Selected periods: {{count}}",
+    "slots": "Slots",
+    "privacyConsent": "I understand submission does not guarantee acceptance or a training seat, and my data will be used for admission and scheduling only.",
+    "noGuarantee": "After submission you will receive status updates and next steps according to admission procedures.",
+    "successTitle": "Your first step toward the future is complete.",
+    "reference": "Reference",
+    "statusLabel": "Application status",
+    "keepToken": "Keep your tracking token to follow status securely.",
+    "noCampaign": "No published campaign is open yet. Your draft was validated locally — publish a campaign to accept live submissions.",
+    "noPathways": "Pathways will appear when configured in admission settings.",
+    "pathwayHint": "An available pathway in the current admission campaign.",
+    "search": "Search…",
+    "searchPathway": "Search pathways…",
+    "errCategory": "Select a category",
+    "errAcademic": "Complete academic information",
+    "errSchool": "Select or suggest a school",
+    "errPathway": "Select a training pathway",
+    "errPersonal": "Name, email, and phone are required",
+    "errAvailability": "Select at least one availability slot",
+    "errConsent": "Consent is required",
+    "days": {
+      "sun": "Sunday",
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday"
+    },
+    "periods": {
+      "morning": "Morning",
+      "midday": "Midday",
+      "afternoon": "Afternoon",
+      "evening": "Evening",
+      "any": "Flexible"
+    },
+    "statuses": {
+      "SUBMITTED": "Submitted",
+      "UNDER_REVIEW": "Under review",
+      "INFORMATION_REQUIRED": "Information required",
+      "PRE_ACCEPTED": "Pre-accepted",
+      "WAITING_FOR_SCHEDULE": "Waiting for schedule",
+      "WAITLISTED": "Waitlisted",
+      "SCHEDULE_PROPOSED": "Schedule proposed",
+      "AWAITING_CONFIRMATION": "Awaiting confirmation",
+      "CONFIRMED": "Confirmed",
+      "ENROLLED": "Enrolled",
+      "IN_TRAINING": "In training",
+      "COMPLETED": "Completed",
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn",
+      "CANCELLED": "Cancelled",
+      "PENDING": "Pending"
+    },
+    "categories": {
+      "UNIVERSITY_FT": {
+        "name": "University Field Training",
+        "desc": "An applied academic path connecting university study with professional practice.",
+        "points": ["Credible academic achievement", "Structured practical experience", "Stronger career readiness"]
+      },
+      "BTEC_IT": {
+        "name": "BTEC IT",
+        "desc": "Digital specialties and technical projects that build software and innovation skills.",
+        "points": ["Practical technical competencies", "Software and digital projects", "Modern digital pathways"]
+      },
+      "BTEC_BUSINESS": {
+        "name": "BTEC Business",
+        "desc": "Business, analytics, and management skills for durable professional readiness.",
+        "points": ["Professional business competencies", "Practical analysis and management", "Entrepreneurial readiness"]
+      }
+    },
+    "visual": {
+      "eyebrow": "Training admission",
+      "headline": "Your professional future starts here.",
+      "description": "An integrated training journey combining knowledge, practice, and professional skills for a stronger start.",
+      "done": "First step complete"
+    },
+    "steps": {
+      "category": {
+        "title": "Educational category",
+        "desc": "Choose the path that matches your current educational stage.",
+        "short": "Category"
+      },
+      "academic": {
+        "title": "Academic information",
+        "desc": "Enter only the academic details relevant to your selected category.",
+        "short": "Academic"
+      },
+      "pathway": {
+        "title": "Training pathway",
+        "desc": "Select an enabled pathway from the current admission configuration.",
+        "short": "Pathway"
+      },
+      "personal": {
+        "title": "Personal information",
+        "desc": "We use these details only to contact you and manage your application.",
+        "short": "Personal"
+      },
+      "availability": {
+        "title": "Training availability",
+        "desc": "Share preferred availability — this is not a final schedule assignment.",
+        "short": "Availability"
+      },
+      "review": {
+        "title": "Review & confirmation",
+        "desc": "Review carefully. Submission does not mean acceptance or a reserved seat.",
+        "short": "Review"
+      }
+    },
+    "review": {
+      "category": "Educational category",
+      "academic": "Academic information",
+      "pathway": "Pathway & delivery",
+      "contact": "Contact",
+      "availability": "Availability"
+    },
+    "next": {
+      "review": "Your application will be reviewed against admission, availability, and capacity criteria.",
+      "contact": "We will contact you by email or phone when a material update is available.",
+      "noSeat": "Receiving an application does not mean acceptance or a final training schedule."
+    }
+  },
+  "portalMenu": {
+    "title": "Select Your Portal",
+    "subtitle": "Choose the portal you want to sign in to.",
+    "universityDesc": "Students and academic staff",
+    "institutionDesc": "Institutions, trainers, and trainees",
+    "close": "Close"
   }
 }

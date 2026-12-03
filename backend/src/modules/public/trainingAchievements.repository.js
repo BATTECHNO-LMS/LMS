@@ -7,6 +7,10 @@
 
 const { Prisma } = require('@prisma/client');
 const { prisma } = require('../../config/db');
+const {
+  publicUniversitySqlNotExcluded,
+  publicAchievementResolvedUniversitySqlNotExcluded,
+} = require('../../shared/universities/publicUniversityExclusion');
 
 /** Shared trainee filter — embedded after FROM/JOIN clauses that alias fta/u. */
 const STUDENT_FILTER = Prisma.sql`
@@ -20,6 +24,9 @@ const STUDENT_FILTER = Prisma.sql`
 `;
 
 const UNI_ID = Prisma.sql`COALESCE(o.university_id, u.primary_university_id)`;
+
+/** Canonical activity year for historical FT rows (completed/archived included). */
+const ACTIVITY_YEAR = Prisma.sql`EXTRACT(YEAR FROM COALESCE(fta.completion_letter_issued_at, fta.updated_at, fta.created_at))::int`;
 
 const ACTIVE_STATUSES = Prisma.sql`
   fta.training_status IN (
@@ -35,7 +42,35 @@ const ACTIVE_STATUSES = Prisma.sql`
   )
 `;
 
-async function getGlobalPlatformStats() {
+function yearFilterSql(year) {
+  if (year == null || year === '' || year === 'all') return Prisma.empty;
+  const y = Number(year);
+  if (!Number.isInteger(y) || y < 2000 || y > 2100) return Prisma.empty;
+  return Prisma.sql`AND ${ACTIVITY_YEAR} = ${y}`;
+}
+
+function letterYearFilterSql(year) {
+  if (year == null || year === '' || year === 'all') return Prisma.empty;
+  const y = Number(year);
+  if (!Number.isInteger(y) || y < 2000 || y > 2100) return Prisma.empty;
+  return Prisma.sql`AND EXTRACT(YEAR FROM COALESCE(l.issued_at, l.created_at))::int = ${y}`;
+}
+
+async function listActivityYears() {
+  const rows = await prisma.$queryRaw`
+    SELECT DISTINCT ${ACTIVITY_YEAR} AS year
+    FROM field_training_applications fta
+    INNER JOIN users u ON u.id = fta.student_id
+    WHERE ${STUDENT_FILTER}
+      AND ${ACTIVITY_YEAR} IS NOT NULL
+    ORDER BY year DESC
+  `;
+  return rows.map((r) => Number(r.year)).filter((y) => Number.isFinite(y));
+}
+
+async function getGlobalPlatformStats({ year } = {}) {
+  const yf = yearFilterSql(year);
+  const lyf = letterYearFilterSql(year);
   const [trainees, hours, letters, archivedOpps, completedTraining, uniCount, institutionCount] =
     await Promise.all([
       prisma.$queryRaw`
@@ -50,13 +85,19 @@ async function getGlobalPlatformStats() {
           )::int AS completed
         FROM field_training_applications fta
         INNER JOIN users u ON u.id = fta.student_id
+        LEFT JOIN field_training_opportunities o ON o.id = fta.opportunity_id
         WHERE ${STUDENT_FILTER}
+          ${publicAchievementResolvedUniversitySqlNotExcluded()}
+          ${yf}
       `,
       prisma.$queryRaw`
         SELECT COALESCE(SUM(fta.completed_training_hours), 0)::int AS hours
         FROM field_training_applications fta
         INNER JOIN users u ON u.id = fta.student_id
+        LEFT JOIN field_training_opportunities o ON o.id = fta.opportunity_id
         WHERE ${STUDENT_FILTER}
+          ${publicAchievementResolvedUniversitySqlNotExcluded()}
+          ${yf}
       `,
       prisma.$queryRaw`
         SELECT
@@ -64,6 +105,8 @@ async function getGlobalPlatformStats() {
           COUNT(DISTINCT l.student_id)::int AS unique_recipients
         FROM field_training_completion_letters l
         INNER JOIN users u ON u.id = l.student_id
+        INNER JOIN field_training_applications a2 ON a2.id = l.application_id
+        LEFT JOIN field_training_opportunities o ON o.id = a2.opportunity_id
         WHERE l.status = 'issued'::field_training_completion_letter_status
           AND u.status = 'active'::user_status
           AND EXISTS (
@@ -71,6 +114,8 @@ async function getGlobalPlatformStats() {
             INNER JOIN roles r ON r.id = ur.role_id AND r.code = 'student'
             WHERE ur.user_id = u.id
           )
+          ${publicAchievementResolvedUniversitySqlNotExcluded()}
+          ${lyf}
       `,
       prisma.field_training_opportunities.count({ where: { status: 'archived' } }),
       prisma.training_programs.count({ where: { status: { in: ['COMPLETED', 'ARCHIVED'] } } }),
@@ -79,8 +124,11 @@ async function getGlobalPlatformStats() {
         FROM field_training_applications fta
         INNER JOIN users u ON u.id = fta.student_id
         LEFT JOIN field_training_opportunities o ON o.id = fta.opportunity_id
+        INNER JOIN universities un ON un.id = ${UNI_ID}
         WHERE ${STUDENT_FILTER}
           AND ${UNI_ID} IS NOT NULL
+          ${publicUniversitySqlNotExcluded('un')}
+          ${yf}
       `,
       prisma.$queryRaw`
         SELECT COUNT(DISTINCT org.id)::int AS count
@@ -109,7 +157,9 @@ async function getGlobalPlatformStats() {
   };
 }
 
-async function listUniversityAchievements() {
+async function listUniversityAchievements({ year } = {}) {
+  const yf = yearFilterSql(year);
+  const lyf = letterYearFilterSql(year);
   const rows = await prisma.$queryRaw`
     SELECT
       un.id,
@@ -126,6 +176,7 @@ async function listUniversityAchievements() {
            OR fta.completion_letter_issued_at IS NOT NULL
       )::int AS "completedTrainees",
       COALESCE(SUM(fta.completed_training_hours), 0)::int AS "completedHours",
+      ARRAY_REMOVE(ARRAY_AGG(DISTINCT ${ACTIVITY_YEAR}), NULL) AS years,
       (
         SELECT COUNT(*)::int
         FROM field_training_completion_letters l
@@ -134,6 +185,7 @@ async function listUniversityAchievements() {
         LEFT JOIN field_training_opportunities o2 ON o2.id = a2.opportunity_id
         WHERE l.status = 'issued'::field_training_completion_letter_status
           AND COALESCE(o2.university_id, u2.primary_university_id) = un.id
+          ${lyf}
       ) AS "issuedLetters",
       (
         SELECT COUNT(DISTINCT l.student_id)::int
@@ -143,12 +195,15 @@ async function listUniversityAchievements() {
         LEFT JOIN field_training_opportunities o2 ON o2.id = a2.opportunity_id
         WHERE l.status = 'issued'::field_training_completion_letter_status
           AND COALESCE(o2.university_id, u2.primary_university_id) = un.id
+          ${lyf}
       ) AS "uniqueLetterRecipients"
     FROM field_training_applications fta
     INNER JOIN users u ON u.id = fta.student_id
     LEFT JOIN field_training_opportunities o ON o.id = fta.opportunity_id
     INNER JOIN universities un ON un.id = ${UNI_ID}
     WHERE ${STUDENT_FILTER}
+      ${publicUniversitySqlNotExcluded('un')}
+      ${yf}
     GROUP BY un.id, un.name, un.name_en, un.logo_url, un.website
     HAVING COUNT(DISTINCT fta.student_id) > 0
     ORDER BY COUNT(DISTINCT fta.student_id) DESC, un.name ASC
@@ -166,6 +221,7 @@ async function listUniversityAchievements() {
     completedHours: Number(r.completedHours || 0),
     issuedLetters: Number(r.issuedLetters || 0),
     uniqueLetterRecipients: Number(r.uniqueLetterRecipients || 0),
+    years: Array.isArray(r.years) ? r.years.map((y) => Number(y)).filter((y) => Number.isFinite(y)) : [],
   }));
 }
 
@@ -300,4 +356,5 @@ module.exports = {
   listUniversityAchievements,
   getUniversityDetail,
   getBtecPlatformStats,
+  listActivityYears,
 };

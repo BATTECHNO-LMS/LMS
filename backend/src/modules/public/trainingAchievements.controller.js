@@ -6,9 +6,10 @@ const trainingAchievementsService = require('./trainingAchievements.service');
 const historicalAchievementsService = require('./historicalAchievements.service');
 const { _resetTrainingAchievementsCache } = require('./trainingAchievements.service');
 
-async function getPublic(_req, res, next) {
+async function getPublic(req, res, next) {
   try {
-    const data = await trainingAchievementsService.getTrainingAchievementsPublic();
+    const year = req.query?.year;
+    const data = await trainingAchievementsService.getTrainingAchievementsPublic({ year });
     return success(res, data);
   } catch (err) {
     return next(err);

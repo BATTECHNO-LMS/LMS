@@ -5,12 +5,14 @@
  * @see docs/homepage-v2/12_CONTENT_ARCHITECTURE_REVISION.md
  */
 
-import tafilaLogo from '../../assets/partners/tafila-university-transparent.webp';
-import aauLogo from '../../assets/partners/al-ahliyya-amman-university-transparent.webp';
-import israLogo from '../../assets/partners/isra-university-transparent.webp';
-import aqabaLogo from '../../assets/partners/aqaba-university-technology-transparent.webp';
-import mutahLogo from '../../assets/partners/mutah-university-transparent.webp';
+import { UNIVERSITY_LOGO_BY_ID } from './universityLogos.register.js';
 import mutahAgreementPhoto from '../../assets/partners/_incoming/mutah-agreement.webp';
+
+const tafilaLogo = UNIVERSITY_LOGO_BY_ID.ttu;
+const aauLogo = UNIVERSITY_LOGO_BY_ID.aau;
+const israLogo = UNIVERSITY_LOGO_BY_ID.isra;
+const aqabaLogo = UNIVERSITY_LOGO_BY_ID.aqaba;
+const mutahLogo = UNIVERSITY_LOGO_BY_ID.mutah;
 
 /** @typedef {'field_training' | 'cooperation' | 'strategic' | 'dual_study' | 'micro_credentials'} AgreementCategory */
 

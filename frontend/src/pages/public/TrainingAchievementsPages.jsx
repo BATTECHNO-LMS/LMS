@@ -6,6 +6,7 @@ import {
   useUniversityAchievement,
 } from '../../features/homepage/useTrainingAchievements.js';
 import { FT_CONF_PARTNERS, getPartnerById } from '../../features/homepage/academicPartners.register.js';
+import { resolveUniversityLogo } from '../../features/homepage/universityLogos.register.js';
 import { getPublishedNews } from '../../features/homepage/news.register.js';
 import { getPublishedEvents } from '../../features/homepage/events.register.js';
 import { getPublishedGallery } from '../../features/homepage/gallery.register.js';
@@ -13,12 +14,7 @@ import { ACHIEVEMENTS_PATH, NEWS_PATH, EVENTS_PATH } from '../../constants/publi
 import { PublicMarketingShell } from '../../components/landing/PublicMarketingShell.jsx';
 
 function logoFor(uni) {
-  const match = FT_CONF_PARTNERS.find(
-    (p) =>
-      p.nameAr === uni.nameAr ||
-      (uni.nameEn && p.nameEn?.toLowerCase() === String(uni.nameEn).toLowerCase())
-  );
-  return match?.logoImport || uni.logoUrl || null;
+  return resolveUniversityLogo(uni);
 }
 
 function partnerFor(uni) {

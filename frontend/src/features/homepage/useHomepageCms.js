@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { apiClient } from '../../services/apiClient.js';
+import { endpoints } from '../../services/endpoints.js';
+import { unwrapApiData } from '../../services/apiHelpers.js';
 import { HOMEPAGE_SECTION_CATALOG } from '../../pages/admin/contentHub/homepageAdmin.shared.js';
 
 const DEFAULT_VISIBILITY = Object.fromEntries(
@@ -15,10 +17,10 @@ export function useHomepageCms() {
   useEffect(() => {
     let cancelled = false;
     apiClient
-      .get('/public/homepage-cms')
+      .get(endpoints.public.homepageCms)
       .then((res) => {
         if (cancelled) return;
-        const vis = res.data?.data?.sectionVisibility;
+        const vis = unwrapApiData(res)?.sectionVisibility;
         if (vis && typeof vis === 'object') {
           setSectionVisibility({ ...DEFAULT_VISIBILITY, ...vis });
         }

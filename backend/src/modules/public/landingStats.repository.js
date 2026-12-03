@@ -1,5 +1,9 @@
 const { Prisma } = require('@prisma/client');
 const { prisma } = require('../../config/db');
+const {
+  publicUniversityNotExcludedWhere,
+  publicUniversitySqlNotExcluded,
+} = require('../../shared/universities/publicUniversityExclusion');
 
 const LANDING_VISITS_KEY = 'landing_page_visits';
 
@@ -32,7 +36,12 @@ async function countUsers() {
 
 /** @returns {Promise<number>} */
 async function countUniversities() {
-  return prisma.universities.count({ where: { status: 'active' } });
+  return prisma.universities.count({
+    where: {
+      status: 'active',
+      ...publicUniversityNotExcludedWhere(),
+    },
+  });
 }
 
 /** @returns {Promise<number>} */
@@ -231,6 +240,7 @@ async function listActiveUniversitiesPublic() {
       un.website
     FROM universities un
     WHERE un.status = 'active'::university_status
+      ${publicUniversitySqlNotExcluded('un')}
       AND (
         EXISTS (
           SELECT 1 FROM field_training_opportunities o
