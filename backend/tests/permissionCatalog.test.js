@@ -58,6 +58,38 @@ describe('enforceAcademicReviewerReadOnly', () => {
     assert.equal(out.body?.code, 'REVIEWER_READ_ONLY');
   });
 
+  for (const [method, url] of [
+    ['POST', '/api/v1/auth/session/activity'],
+    ['POST', '/api/v1/auth/session/presence'],
+    ['POST', '/api/v1/auth/sessions/current/end'],
+    ['POST', '/api/v1/activity/navigation'],
+    ['PATCH', '/api/v1/onboarding/field_training_reviewer/progress'],
+    ['POST', '/api/v1/popups/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dismiss'],
+    ['POST', '/api/v1/announcements/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/view'],
+  ]) {
+    it(`allows own session/UI-state write ${method} ${url} for reviewer`, () => {
+      const req = createMockReq({ method, originalUrl: url, user: makeRequester({ roles: ['reviewer'], isGlobal: false }) });
+      const out = runMiddlewareSync(enforceAcademicReviewerReadOnly, req);
+      assert.equal(out.nextCalled, true);
+    });
+  }
+
+  for (const [method, url] of [
+    ['POST', '/api/v1/academic/field-training/evaluation-reports/zip'],
+    ['POST', '/api/v1/academic/field-training/reports/university/generate'],
+    ['POST', '/api/v1/auth/session/activity/../../admin/users'],
+    ['DELETE', '/api/v1/auth/sessions/current/end'],
+    ['POST', '/api/v1/admin/announcements/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/view'],
+    ['POST', '/api/v1/onboarding/field_training_reviewer/progress/extra'],
+  ]) {
+    it(`still blocks ${method} ${url} for reviewer`, () => {
+      const req = createMockReq({ method, originalUrl: url, user: makeRequester({ roles: ['reviewer'], isGlobal: false }) });
+      const out = runMiddlewareSync(enforceAcademicReviewerReadOnly, req);
+      assert.equal(out.status, 403);
+      assert.equal(out.body?.code, 'REVIEWER_READ_ONLY');
+    });
+  }
+
   it('allows notification PATCH for reviewer', () => {
     const req = createMockReq({
       method: 'PATCH',

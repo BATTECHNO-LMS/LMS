@@ -74,10 +74,7 @@ function summarizeApplications(apps, extras = {}) {
     average_post_assessment_score: metrics.average(postValues),
     average_assessment_score: metrics.average([...preValues, ...postValues]),
     tasks_submitted: extras.submissions ?? 0,
-    task_submission_rate:
-      extras.tasks > 0 && approved.length > 0
-        ? metrics.rate(extras.submissions, extras.tasks * approved.length)
-        : extras.taskRate ?? null,
+    task_submission_rate: extras.taskRate ?? null,
     average_task_completion: extras.averageTaskCompletion ?? null,
     total_training_hours: metrics.sum(hoursValues),
     average_student_hours: metrics.average(hoursValues),
@@ -326,7 +323,14 @@ function analyzeTasks({ tasks, submissions, students }) {
   const passed = (submissions || []).filter((s) => ['approved', 'graded'].includes(s.review_status));
   const revision = (submissions || []).filter((s) => s.review_status === 'needs_revision');
   const approvedStudents = students.filter((s) => s.application_status === 'approved');
-  const expected = (tasks || []).length * approvedStudents.length;
+  const tasksPerOpportunity = new Map();
+  for (const task of tasks || []) {
+    tasksPerOpportunity.set(task.opportunity_id, (tasksPerOpportunity.get(task.opportunity_id) || 0) + 1);
+  }
+  const expected = approvedStudents.reduce(
+    (sum, s) => sum + (tasksPerOpportunity.get(s.opportunity_id) || 0),
+    0
+  );
   const missing = expected > 0 ? Math.max(0, expected - (submissions || []).length) : null;
   return {
     total_tasks: (tasks || []).length,
@@ -339,7 +343,8 @@ function analyzeTasks({ tasks, submissions, students }) {
     passed: passed.length,
     revision_required: revision.length,
     missing_submissions: missing,
-    submission_rate: expected > 0 ? metrics.rate((submissions || []).length, expected) : null,
+    submission_rate:
+      expected > 0 ? metrics.rate(Math.min((submissions || []).length, expected), expected) : null,
   };
 }
 
@@ -633,7 +638,6 @@ function buildUniversityAnalytics(input) {
   const summary = summarizeApplications(apps, {
     eligibleOpportunities,
     submissions: tasksA.total_submissions,
-    tasks: tasksA.total_tasks,
     taskRate: tasksA.submission_rate,
     averageTaskCompletion: tasksA.submission_rate,
     hoursValues: students.map((s) => s.completed_training_hours),

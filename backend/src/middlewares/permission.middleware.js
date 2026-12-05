@@ -56,8 +56,28 @@ function requirePermission(...permissionCodes) {
 }
 
 /**
+ * Writes that only touch the caller's own session/UI state (never academic or tenant data).
+ * Each target route scopes the write to req.user itself.
+ */
+const REVIEWER_SELF_SERVICE_WRITES = [
+  /^\/api\/v1\/auth\/session\/(activity|presence)$/,
+  /^\/api\/v1\/auth\/sessions\/(current|[0-9a-f-]{36})\/end$/,
+  /^\/api\/v1\/auth\/sessions\/end-others$/,
+  /^\/api\/v1\/auth\/mfa\/(setup\/start|setup\/verify|recovery-codes\/regenerate|disable|step-up)$/,
+  /^\/api\/v1\/activity\/navigation$/,
+  /^\/api\/v1\/onboarding\/[\w-]+\/(progress|complete|dismiss|restart)$/,
+  /^\/api\/v1\/(popups|announcements)\/[0-9a-f-]{36}\/(view|dismiss|acknowledge|click)$/,
+  /^\/api\/v1\/notifications\/[0-9a-f-]{36}\/(acknowledge|archive)$/,
+];
+
+function isReviewerSelfServiceWrite(method, path) {
+  if (method !== 'POST' && method !== 'PATCH') return false;
+  return REVIEWER_SELF_SERVICE_WRITES.some((re) => re.test(path));
+}
+
+/**
  * Hard fail-closed: reviewer without admin/super_admin cannot mutate.
- * Exceptions: own notification read marks; student self-service routes if also student.
+ * Exceptions: own notification read marks; own session / UI-state writes; student self-service routes if also student.
  */
 function enforceReviewerReadOnly(req, res, next) {
   if (!req.user) return next();
@@ -74,6 +94,7 @@ function enforceReviewerReadOnly(req, res, next) {
     if (method === 'PATCH' || method === 'PUT') return next();
   }
   if (roles.includes('student') && path.includes('/student/')) return next();
+  if (isReviewerSelfServiceWrite(method, path.split('?')[0])) return next();
 
   recordAuthorizationDenial(req, { reason: 'REVIEWER_READ_ONLY', code: 'REVIEWER_READ_ONLY' });
   return res.status(403).json({

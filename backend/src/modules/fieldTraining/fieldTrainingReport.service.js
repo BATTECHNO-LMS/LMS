@@ -133,14 +133,24 @@ async function assertStudentReportAccess(
   };
 }
 
+/** Restricts report filters to the academic supervisor's assigned applications (reviewer-only users). */
+async function withSupervisorScope(user, query, universityId) {
+  const { application_ids: _ignored, ...rest } = query || {};
+  const assigned = await require('./fieldTraining.supervisorScope').loadAssignedApplicationIds(user, {
+    universityId,
+  });
+  return assigned ? { ...rest, application_ids: [...assigned] } : rest;
+}
+
 async function getDashboard(user, query = {}) {
   const { universityId, capabilities } = resolveStaffUniversity(
     user,
     query.university_id,
     reportAccess.REPORT_ACTIONS.VIEW_REPORT
   );
+  const scopedQuery = await withSupervisorScope(user, query, universityId);
 
-  const dashboard = await reportRepo.buildUniversityDashboard(universityId, query);
+  const dashboard = await reportRepo.buildUniversityDashboard(universityId, scopedQuery);
   const university = await reportRepo.loadUniversity(universityId);
 
   const studentIds = await prisma.users.findMany({
@@ -151,7 +161,10 @@ async function getDashboard(user, query = {}) {
 
   const recentApplications = ids.length
     ? await prisma.field_training_applications.findMany({
-        where: { student_id: { in: ids } },
+        where: {
+          student_id: { in: ids },
+          ...(scopedQuery.application_ids ? { id: { in: scopedQuery.application_ids } } : {}),
+        },
         orderBy: { created_at: 'desc' },
         take: 8,
         include: {
@@ -185,7 +198,10 @@ async function getDashboard(user, query = {}) {
 
 async function getUniversityReport(user, query = {}, action = reportAccess.REPORT_ACTIONS.VIEW_REPORT) {
   const { universityId, capabilities } = resolveStaffUniversity(user, query.university_id, action);
-  const report = await reportRepo.buildUniversityReport(universityId, query);
+  const report = await reportRepo.buildUniversityReport(
+    universityId,
+    await withSupervisorScope(user, query, universityId)
+  );
   if (!report) throw new ApiError(404, 'University not found');
   return { ...attachReportMeta(report, user), capabilities };
 }
@@ -196,16 +212,13 @@ async function listUniversityApplications(user, query = {}) {
     query.university_id,
     reportAccess.REPORT_ACTIONS.VIEW_REPORT
   );
-  const report = await reportRepo.buildUniversityReport(universityId, query);
-  const assigned = await require('./fieldTraining.supervisorScope').loadAssignedApplicationIds(user, {
+  const report = await reportRepo.buildUniversityReport(
     universityId,
-  });
-  const students = assigned
-    ? (report.students || []).filter((row) => assigned.has(row.application_id))
-    : report.students;
+    await withSupervisorScope(user, query, universityId)
+  );
   return {
     university: report.university,
-    students,
+    students: report.students,
     summary: report.summary,
     capabilities,
   };
@@ -413,7 +426,8 @@ async function listAcademicStudents(user, query = {}) {
 
 async function listAcademicOpportunities(user, query = {}) {
   assertStaffReportAccess(user);
-  const scoped = withAcademicUniversity(user, query);
+  const academic = withAcademicUniversity(user, query);
+  const scoped = await withSupervisorScope(user, academic, academic.university_id);
   const opportunities = await reportRepo.listUniversityEligibleOpportunities(scoped.university_id, scoped);
   return {
     university_id: scoped.university_id,
@@ -424,8 +438,11 @@ async function listAcademicOpportunities(user, query = {}) {
 
 async function getAcademicOpportunity(user, opportunityId, query = {}) {
   assertStaffReportAccess(user);
-  const scoped = withAcademicUniversity(user, query);
-  const detail = await reportRepo.getUniversityOpportunityDetail(scoped.university_id, opportunityId);
+  const academic = withAcademicUniversity(user, query);
+  const scoped = await withSupervisorScope(user, academic, academic.university_id);
+  const detail = await reportRepo.getUniversityOpportunityDetail(scoped.university_id, opportunityId, {
+    application_ids: scoped.application_ids,
+  });
   if (!detail) {
     throw new ApiError(404, 'الفرصة غير موجودة أو غير مرتبطة بجامعتك', null, 'FIELD_TRAINING_NOT_FOUND');
   }

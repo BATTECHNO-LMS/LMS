@@ -264,6 +264,12 @@
     "FAILED": "راسب",
     "NOT_ELIGIBLE": "غير مؤهل"
   },
+  "reportStatus": {
+    "generated": "مُنشأ",
+    "not_generated": "غير مُنشأ",
+    "missing_file": "الملف غير متوفر",
+    "fidelity_unverified": "مُنشأ (غير متحقق من المطابقة)"
+  },
   "eligibility": {
     "ELIGIBLE": "مؤهل",
     "NOT_ELIGIBLE": "غير مؤهل",

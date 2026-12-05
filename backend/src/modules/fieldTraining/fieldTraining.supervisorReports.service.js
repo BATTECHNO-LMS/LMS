@@ -14,15 +14,29 @@ const { buildEvaluationDocxFilename } = require('./fieldTrainingEvaluation.filen
 const { resolveOfficialUniversityNumber } = require('./fieldTrainingEvaluation.universityNumber');
 const { extractUniversityNumberFromEmail } = require('./universityNumberFromEmail');
 const { contentDispositionAttachment } = require('./fieldTraining.completionLetter.filename');
+const supervisorScope = require('./fieldTraining.supervisorScope');
 
 function assertOpportunityReportAccess(user, opp) {
   if (!opp) throw new ApiError(404, 'Opportunity not found');
-  access.assertCanViewReports(user, opp.university_id);
+  const viewAccess = access.assertCanViewReports(user, opp.university_id);
   if (access.isInstructor(user) && !access.isUniversityAdmin(user) && !access.isSuperAdmin(user) && !access.isReviewer(user)) {
     if (!ftAccess.isAssignedInstructor(user, opp)) {
       throw new ApiError(403, access.MSG.instructorUnassigned, null, 'FIELD_TRAINING_FORBIDDEN');
     }
   }
+  return viewAccess;
+}
+
+/** Multi-university opportunities: university staff only see their own university's students. */
+async function studentUniversityWhere(user, viewAccess) {
+  if (access.isSuperAdmin(user) || viewAccess?.instructor) return {};
+  const universityId = user?.universityId;
+  if (!universityId) throw new ApiError(403, access.MSG.universityRequired, null, 'UNIVERSITY_REQUIRED');
+  const rows = await prisma.users.findMany({
+    where: { primary_university_id: universityId },
+    select: { id: true },
+  });
+  return { student_id: { in: rows.map((row) => row.id) } };
 }
 
 function evaluationStatusOf(evaluation) {
@@ -45,14 +59,19 @@ function letterStatusOf(letter, eligibility) {
 
 async function loadGroupedStudents(user, opportunityId) {
   const opp = await repo.findById(opportunityId);
-  assertOpportunityReportAccess(user, opp);
+  const viewAccess = assertOpportunityReportAccess(user, opp);
 
   const apps = await prisma.field_training_applications.findMany({
-    where: { opportunity_id: opportunityId, status: 'approved' },
+    where: {
+      opportunity_id: opportunityId,
+      status: 'approved',
+      ...(await studentUniversityWhere(user, viewAccess)),
+      ...supervisorScope.applicationSupervisorWhere(user),
+    },
   });
   const studentIds = [...new Set(apps.map((row) => row.student_id))];
   const appIds = apps.map((row) => row.id);
-  const [profiles, evaluations, letters] = await Promise.all([
+  const [profiles, evaluations, letters, assignments] = await Promise.all([
     repo.findStudentProfilesByIds(studentIds),
     appIds.length
       ? prisma.field_training_final_evaluations.findMany({
@@ -64,6 +83,7 @@ async function loadGroupedStudents(user, opportunityId) {
           where: { application_id: { in: appIds }, status: 'issued' },
         })
       : [],
+    supervisorScope.loadAssignmentsByApplicationIds(appIds),
   ]);
   const profileById = Object.fromEntries(profiles.map((row) => [row.id, row]));
   const evalByApp = new Map(evaluations.map((row) => [row.application_id, row]));
@@ -75,7 +95,9 @@ async function loadGroupedStudents(user, opportunityId) {
     const letter = letterByApp.get(app.id) || null;
     const universityNumber =
       resolveOfficialUniversityNumber(profile).number || extractUniversityNumberFromEmail(profile?.email) || '';
-    const supervisorName = names.displaySupervisorName(app.academic_supervisor_name);
+    const supervisorName = names.displaySupervisorName(
+      app.academic_supervisor_name || assignments.get(app.id)?.supervisor_name
+    );
     return {
       application_id: app.id,
       student_id: app.student_id,

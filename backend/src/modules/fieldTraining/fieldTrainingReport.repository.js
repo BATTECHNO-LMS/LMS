@@ -269,7 +269,7 @@ function emptyUniversitySummary(eligibleOpportunities = 0) {
   };
 }
 
-function summarizeApplications(apps, { eligibleOpportunities = 0, submissions = 0, tasks = 0 } = {}) {
+function summarizeApplications(apps, { eligibleOpportunities = 0, submissions = 0, expectedSubmissions = 0 } = {}) {
   const approved = apps.filter((app) => app.status === 'approved');
   return {
     eligible_opportunities: eligibleOpportunities,
@@ -287,8 +287,8 @@ function summarizeApplications(apps, { eligibleOpportunities = 0, submissions = 
     average_post_assessment_score: average(approved.map((app) => app.post_assessment_score)),
     tasks_submitted: submissions,
     task_submission_rate:
-      tasks > 0 && approved.length > 0
-        ? Math.round((submissions / (tasks * approved.length)) * 10000) / 100
+      expectedSubmissions > 0
+        ? Math.round((Math.min(submissions, expectedSubmissions) / expectedSubmissions) * 10000) / 100
         : null,
   };
 }
@@ -324,28 +324,33 @@ async function buildUniversityDashboard(universityId, filters = {}) {
     };
   }
 
-  const studentIds = [...new Set(apps.map((app) => app.student_id))];
+  const approvedApps = apps.filter((app) => app.status === 'approved');
   const createdAt = parseDateFilter(filters);
-  const submissions = await prisma.field_training_task_submissions.count({
-    where: {
-      student_id: { in: studentIds },
-      ...(createdAt ? { submitted_at: createdAt } : {}),
-    },
-  });
-  const tasks = await prisma.field_training_tasks.count({
-    where: {
-      field_training_opportunities: {
-        field_training_opportunity_eligibility: {
-          some: { university_id: universityId, is_active: true },
+  const submissions = approvedApps.length
+    ? await prisma.field_training_task_submissions.count({
+        where: {
+          application_id: { in: approvedApps.map((app) => app.id) },
+          ...(createdAt ? { submitted_at: createdAt } : {}),
         },
-      },
-    },
-  });
+      })
+    : 0;
+  const taskCounts = approvedApps.length
+    ? await prisma.field_training_tasks.groupBy({
+        by: ['opportunity_id'],
+        where: { opportunity_id: { in: [...new Set(approvedApps.map((app) => app.opportunity_id))] } },
+        _count: { _all: true },
+      })
+    : [];
+  const tasksByOpportunity = new Map(taskCounts.map((row) => [row.opportunity_id, row._count._all]));
+  const expectedSubmissions = approvedApps.reduce(
+    (sum, app) => sum + (tasksByOpportunity.get(app.opportunity_id) || 0),
+    0
+  );
 
   const summary = summarizeApplications(apps, {
     eligibleOpportunities,
     submissions,
-    tasks,
+    expectedSubmissions,
   });
 
   return {
@@ -1255,6 +1260,7 @@ async function listUniversityEligibleOpportunities(universityId, filters = {}) {
         where: {
           opportunity_id: { in: opportunityIds },
           student_id: { in: studentIds },
+          ...(Array.isArray(filters.application_ids) ? { id: { in: filters.application_ids } } : {}),
           ...(filters.status ? { status: filters.status } : {}),
           ...(filters.training_status ? { training_status: filters.training_status } : {}),
         },
@@ -1311,7 +1317,7 @@ async function listUniversityEligibleOpportunities(universityId, filters = {}) {
   });
 }
 
-async function getUniversityOpportunityDetail(universityId, opportunityId) {
+async function getUniversityOpportunityDetail(universityId, opportunityId, scope = {}) {
   const opportunity = await prisma.field_training_opportunities.findFirst({
     where: {
       id: opportunityId,
@@ -1333,9 +1339,11 @@ async function getUniversityOpportunityDetail(universityId, opportunityId) {
   });
   if (!opportunity) return null;
 
-  const report = await buildUniversityReport(universityId, { opportunity_id: opportunityId });
+  const scopeFilters = Array.isArray(scope.application_ids) ? { application_ids: scope.application_ids } : {};
+  const report = await buildUniversityReport(universityId, { opportunity_id: opportunityId, ...scopeFilters });
   const [listed] = await listUniversityEligibleOpportunities(universityId, {
     opportunity_id: opportunityId,
+    ...scopeFilters,
   });
 
   return {

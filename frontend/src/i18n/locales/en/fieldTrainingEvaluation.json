@@ -244,6 +244,12 @@
     "FAILED": "Failed",
     "NOT_ELIGIBLE": "Not eligible"
   },
+  "reportStatus": {
+    "generated": "Generated",
+    "not_generated": "Not generated",
+    "missing_file": "File missing",
+    "fidelity_unverified": "Generated (fidelity unverified)"
+  },
   "eligibility": {
     "ELIGIBLE": "Eligible",
     "NOT_ELIGIBLE": "Not eligible",

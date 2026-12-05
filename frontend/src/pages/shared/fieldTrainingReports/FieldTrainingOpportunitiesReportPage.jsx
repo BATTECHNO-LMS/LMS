@@ -9,11 +9,16 @@ import { useTenant } from '../../../features/tenant/index.js';
 import { useFieldTrainingOpportunities } from '../../../features/fieldTrainingReports/index.js';
 import { resolveReportParams } from './FieldTrainingReportFilters.jsx';
 import { getApiErrorMessage } from '../../../services/apiHelpers.js';
-import { formatFtDate, formatFtDateRange } from '../../../features/fieldTraining/fieldTrainingUi.js';
+import { formatFtDateRange } from '../../../features/fieldTraining/fieldTrainingUi.js';
+import { getReportPaths } from './reportCapabilities.js';
+import { useFtReportLabels } from './ftReportLabels.js';
 
-export function FieldTrainingOpportunitiesReportPage({ mode = 'academic' }) {
-  const { t } = useTranslation('fieldTrainingReports');
+export function FieldTrainingOpportunitiesReportPage({ basePath = '/academic/field-training/reports', mode = 'academic' }) {
+  const { t, i18n } = useTranslation('fieldTrainingReports');
   const { t: tCommon } = useTranslation('common');
+  const labels = useFtReportLabels();
+  const paths = getReportPaths(basePath, mode);
+  const isAr = String(i18n.language || '').startsWith('ar');
   const { user } = useAuth();
   const { scopeId, isAllTenantsSelected } = useTenant();
   const params = useMemo(
@@ -52,7 +57,7 @@ export function FieldTrainingOpportunitiesReportPage({ mode = 'academic' }) {
             : t('opportunities.description')
         }
         actions={
-          <Link className="btn btn--ghost btn--sm" to="/academic/field-training/reports">
+          <Link className="btn btn--ghost btn--sm" to={paths.hub}>
             {t('common.backToHub')}
           </Link>
         }
@@ -77,28 +82,34 @@ export function FieldTrainingOpportunitiesReportPage({ mode = 'academic' }) {
               {opportunities.map((opp) => (
                 <Link
                   key={opp.id}
-                  to={`/academic/field-training/opportunities/${opp.id}`}
+                  to={paths.opportunityDetail(opp.id)}
                   className="ft-report-opportunity-card"
                 >
                   <div className="ft-report-opportunity-card__top">
                     <h3 className="ft-report-opportunity-card__title">{opp.title}</h3>
                     <span className={`ft-status-badge ft-status-badge--${opp.status || 'unknown'}`}>
-                      {opp.status || 'غير متوفر'}
+                      {labels.or(labels.opportunityStatus(opp.status))}
                     </span>
                   </div>
                   <p className="ft-report-opportunity-card__meta">
-                    {opp.training_track?.name_ar || opp.training_track?.name_en || 'غير متوفر'}
+                    {labels.or(
+                      isAr
+                        ? opp.training_track?.name_ar || opp.training_track?.name_en
+                        : opp.training_track?.name_en || opp.training_track?.name_ar
+                    )}
                   </p>
                   <p className="ft-report-opportunity-card__meta">
-                    {t('opportunity.instructor')}: {opp.assigned_instructor?.full_name || 'غير متوفر'}
+                    {t('opportunity.instructor')}: {labels.or(opp.assigned_instructor?.full_name)}
                   </p>
                   <p className="ft-report-opportunity-card__meta">
-                    {t('opportunity.mode')}: {opp.training_mode || 'غير متوفر'} ·{' '}
-                    {formatFtDateRange(opp.start_date, opp.end_date) || t('common.unavailable')}
+                    {t('opportunity.mode')}: {labels.or(labels.mode(opp.training_mode))} ·{' '}
+                    {formatFtDateRange(opp.start_date, opp.end_date, i18n.language) || labels.unavailable}
                   </p>
                   <p className="ft-report-opportunity-card__meta">
                     {t('opportunity.specialties')}:{' '}
-                    {(opp.eligible_specialties || []).map((s) => s.label).filter(Boolean).join('، ') || 'غير متوفر'}
+                    {labels.or(
+                      (opp.eligible_specialties || []).map((s) => s.label).filter(Boolean).join(labels.listSeparator)
+                    )}
                   </p>
                   <dl className="ft-report-opportunity-card__stats">
                     <div>
@@ -120,7 +131,7 @@ export function FieldTrainingOpportunitiesReportPage({ mode = 'academic' }) {
                     <div>
                       <dt>{t('metrics.averageAttendance')}</dt>
                       <dd>
-                        {opp.average_attendance != null ? `${opp.average_attendance}%` : 'غير متوفر'}
+                        {opp.average_attendance != null ? `${opp.average_attendance}%` : labels.unavailable}
                       </dd>
                     </div>
                   </dl>

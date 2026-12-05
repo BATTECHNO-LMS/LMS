@@ -21,9 +21,9 @@ export function getReportPaths(basePath, mode = 'admin') {
       hub: basePath,
       university: `${basePath}/university`,
       students: `${basePath}/students`,
-      opportunities: '/academic/field-training/opportunities',
+      opportunities: '/reviewer/field-training/opportunities',
       student: `${basePath}/student`,
-      opportunityDetail: (id) => `/academic/field-training/opportunities/${id}`,
+      opportunityDetail: (id) => `/reviewer/field-training/opportunities/${id}`,
       evaluations: `${basePath}/evaluations`,
     };
   }

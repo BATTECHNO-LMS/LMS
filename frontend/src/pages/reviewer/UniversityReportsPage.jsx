@@ -1,11 +1,10 @@
-import { useMemo } from 'react';
-import { BarChart3, FileSpreadsheet, LineChart, PieChart } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Award, BarChart3, FileSpreadsheet, Users } from 'lucide-react';
 import { AdminPageHeader } from '../../components/admin/AdminPageHeader.jsx';
 import { AdminFilterBar } from '../../components/admin/AdminFilterBar.jsx';
 import { AdminStatsGrid } from '../../components/admin/AdminStatsGrid.jsx';
 import { SectionCard } from '../../components/admin/SectionCard.jsx';
 import { SearchInput } from '../../components/admin/SearchInput.jsx';
-import { SelectField } from '../../components/admin/SelectField.jsx';
 import { StatCard } from '../../components/common/StatCard.jsx';
 import { DataTable } from '../../components/tables/DataTable.jsx';
 import { useLocale } from '../../features/locale/index.js';
@@ -14,10 +13,15 @@ import { useTenant } from '../../features/tenant/index.js';
 import { useReport } from '../../features/reports/index.js';
 import { getApiErrorMessage } from '../../services/apiHelpers.js';
 
+function sumOf(rows, key) {
+  return rows.reduce((s, r) => s + Number(r[key] || 0), 0);
+}
+
 export function UniversityReportsPage() {
   const { locale } = useLocale();
   const isArabic = locale === 'ar';
   const { scopeId, isAllTenantsSelected } = useTenant();
+  const [search, setSearch] = useState('');
   const params = useMemo(
     () => ({
       university_id: !isAllTenantsSelected && scopeId ? scopeId : undefined,
@@ -26,7 +30,12 @@ export function UniversityReportsPage() {
   );
   const { data, isLoading, isError, error } = useReport('universities', params, { staleTime: 30_000 });
   const rows = data?.rows ?? [];
-  const summary = data?.summary ?? {};
+  const visibleRows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter((r) => String(r.university_name || '').toLowerCase().includes(q));
+  }, [rows, search]);
+  const ready = Boolean(data) && !isError;
 
   return (
     <div className="page page--dashboard page--reviewer">
@@ -39,28 +48,33 @@ export function UniversityReportsPage() {
         )}
       />
       <AdminFilterBar>
-        <SearchInput placeholder={tr(isArabic, 'بحث بالتقرير', 'Search reports')} aria-label={tr(isArabic, 'بحث', 'Search')} />
-        <SelectField id="year" label={tr(isArabic, 'السنة', 'Year')} defaultValue="">
-          <option value="">{tr(isArabic, 'كل السنوات', 'All years')}</option>
-          <option value="2026">2026</option>
-        </SelectField>
+        <SearchInput
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={tr(isArabic, 'بحث باسم الجامعة', 'Search by university')}
+          aria-label={tr(isArabic, 'بحث', 'Search')}
+        />
       </AdminFilterBar>
       <AdminStatsGrid>
-        <StatCard label={tr(isArabic, 'تقارير منشورة', 'Published reports')} value={String(summary.total_rows ?? rows.length)} icon={FileSpreadsheet} />
         <StatCard
-          label={tr(isArabic, 'مؤشرات رئيسية', 'Key metrics')}
-          value={String(rows.reduce((s, r) => s + Number(r.enrolled_students_count || 0), 0))}
+          label={tr(isArabic, 'الدفعات', 'Cohorts')}
+          value={ready ? String(sumOf(rows, 'cohorts_count')) : '—'}
+          icon={FileSpreadsheet}
+        />
+        <StatCard
+          label={tr(isArabic, 'الطلبة المسجلون', 'Enrolled students')}
+          value={ready ? String(sumOf(rows, 'enrolled_students_count')) : '—'}
+          icon={Users}
+        />
+        <StatCard
+          label={tr(isArabic, 'طلبات الاعتراف', 'Recognition requests')}
+          value={ready ? String(sumOf(rows, 'recognition_requests_count')) : '—'}
           icon={BarChart3}
         />
         <StatCard
-          label={tr(isArabic, 'اتجاهات', 'Trends')}
-          value={String(rows.reduce((s, r) => s + Number(r.recognition_requests_count || 0), 0))}
-          icon={LineChart}
-        />
-        <StatCard
-          label={tr(isArabic, 'توزيع', 'Distribution')}
-          value={String(rows.reduce((s, r) => s + Number(r.certificates_count || 0), 0))}
-          icon={PieChart}
+          label={tr(isArabic, 'الشهادات', 'Certificates')}
+          value={ready ? String(sumOf(rows, 'certificates_count')) : '—'}
+          icon={Award}
         />
       </AdminStatsGrid>
       <SectionCard title={tr(isArabic, 'التقارير المتاحة', 'Available reports')}>
@@ -74,7 +88,7 @@ export function UniversityReportsPage() {
             { key: 'recognition_requests_count', label: tr(isArabic, 'الاعتراف', 'Recognition') },
             { key: 'certificates_count', label: tr(isArabic, 'الشهادات', 'Certificates') },
           ]}
-          rows={rows}
+          rows={isError ? [] : visibleRows}
         />
       </SectionCard>
     </div>

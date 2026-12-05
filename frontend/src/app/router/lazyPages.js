@@ -474,10 +474,6 @@ export const ReviewerDashboardPage = lazyNamed(
   () => import('../../pages/reviewer/ReviewerDashboardPage.jsx'),
   'ReviewerDashboardPage'
 );
-export const ReviewerEnrollmentRequestsPage = lazyNamed(
-  () => import('../../pages/reviewer/ReviewerEnrollmentRequestsPage.jsx'),
-  'ReviewerEnrollmentRequestsPage'
-);
 export const UniversityReportsPage = lazyNamed(
   () => import('../../pages/reviewer/UniversityReportsPage.jsx'),
   'UniversityReportsPage'
@@ -497,6 +493,14 @@ export const ReviewerFieldTrainingApplicationsPage = lazyNamed(
 export const ReviewerFieldTrainingUniversityReportPage = lazyNamed(
   () => import('../../pages/reviewer/ReviewerFieldTrainingUniversityReportPage.jsx'),
   'ReviewerFieldTrainingUniversityReportPage'
+);
+export const ReviewerFieldTrainingOpportunitiesPage = lazyNamed(
+  () => import('../../pages/reviewer/ReviewerFieldTrainingOpportunitiesPage.jsx'),
+  'ReviewerFieldTrainingOpportunitiesPage'
+);
+export const ReviewerFieldTrainingOpportunityDetailPage = lazyNamed(
+  () => import('../../pages/reviewer/ReviewerFieldTrainingOpportunitiesPage.jsx'),
+  'ReviewerFieldTrainingOpportunityDetailPage'
 );
 export const ReviewerFieldTrainingStudentReportPage = lazyNamed(
   () => import('../../pages/reviewer/ReviewerFieldTrainingStudentReportPage.jsx'),

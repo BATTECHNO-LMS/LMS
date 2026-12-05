@@ -1,0 +1,680 @@
+{
+  "label": "after-en-375",
+  "email": "reviewer.a@synth-uni-a.test",
+  "locale": "en",
+  "width": 375,
+  "results": [
+    {
+      "name": "dashboard",
+      "route": "/reviewer/dashboard",
+      "finalUrl": "/reviewer/dashboard",
+      "dir": "ltr",
+      "lang": "en",
+      "h1": "Academic reviewer dashboard",
+      "overflowX": false,
+      "findings": []
+    },
+    {
+      "name": "university-reports",
+      "route": "/reviewer/university-reports",
+      "finalUrl": "/reviewer/university-reports",
+      "dir": "ltr",
+      "lang": "en",
+      "h1": "University reports",
+      "overflowX": false,
+      "findings": []
+    },
+    {
+      "name": "ft-hub",
+      "route": "/reviewer/field-training/reports",
+      "finalUrl": "/reviewer/field-training/reports",
+      "dir": "ltr",
+      "lang": "en",
+      "h1": "Field training: university dashboard",
+      "overflowX": false,
+      "findings": []
+    },
+    {
+      "name": "ft-students",
+      "route": "/reviewer/field-training/reports/students",
+      "finalUrl": "/reviewer/field-training/reports/students",
+      "dir": "ltr",
+      "lang": "en",
+      "h1": "University field training applications",
+      "overflowX": false,
+      "findings": []
+    },
+    {
+      "name": "ft-university",
+      "route": "/reviewer/field-training/reports/university",
+      "finalUrl": "/reviewer/field-training/reports/university",
+      "dir": "ltr",
+      "lang": "en",
+      "h1": "Comprehensive university field training report",
+      "overflowX": false,
+      "findings": []
+    },
+    {
+      "name": "ft-evaluations",
+      "route": "/reviewer/field-training/reports/evaluations",
+      "finalUrl": "/reviewer/field-training/reports/evaluations",
+      "dir": "ltr",
+      "lang": "en",
+      "h1": "Official evaluation reports",
+      "overflowX": false,
+      "findings": []
+    },
+    {
+      "name": "ft-student-report",
+      "route": "/reviewer/field-training/reports/student/869e9ff2-29ba-4f7d-b1cf-af1818911164",
+      "finalUrl": "/reviewer/field-training/reports/student/869e9ff2-29ba-4f7d-b1cf-af1818911164",
+      "dir": "ltr",
+      "lang": "en",
+      "h1": "Individual student field training report",
+      "overflowX": false,
+      "findings": []
+    },
+    {
+      "name": "ft-opportunities",
+      "route": "/reviewer/field-training/opportunities",
+      "finalUrl": "/reviewer/field-training/opportunities",
+      "dir": "ltr",
+      "lang": "en",
+      "h1": "University field training opportunities",
+      "overflowX": false,
+      "findings": []
+    },
+    {
+      "name": "ft-opportunity-o1",
+      "route": "/reviewer/field-training/opportunities/8e87ed3b-b120-4934-9534-081e94e21af7",
+      "finalUrl": "/reviewer/field-training/opportunities/8e87ed3b-b120-4934-9534-081e94e21af7",
+      "dir": "ltr",
+      "lang": "en",
+      "h1": "فرصة تدريب ميداني اصطناعية",
+      "overflowX": false,
+      "findings": []
+    },
+    {
+      "name": "after-logout",
+      "finalUrl": "/portals"
+    }
+  ],
+  "consoleErrors": [
+    {
+      "route": "dashboard",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "dashboard",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "dashboard",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "dashboard",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "dashboard",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "dashboard",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "university-reports",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "university-reports",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "university-reports",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "university-reports",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "university-reports",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "university-reports",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-hub",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-hub",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-hub",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-hub",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-hub",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-hub",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-students",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-students",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-students",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-students",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-students",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-students",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-university",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-university",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-university",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-university",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-university",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-university",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-evaluations",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-evaluations",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-evaluations",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-evaluations",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-evaluations",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-evaluations",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-student-report",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-student-report",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-student-report",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-student-report",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-student-report",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-student-report",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-opportunities",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-opportunities",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-opportunities",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-opportunities",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-opportunities",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-opportunities",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-opportunity-o1",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-opportunity-o1",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-opportunity-o1",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-opportunity-o1",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-opportunity-o1",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "ft-opportunity-o1",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    }
+  ],
+  "failed": [
+    {
+      "route": "dashboard",
+      "status": 500,
+      "url": "/popups/active"
+    },
+    {
+      "route": "dashboard",
+      "status": 500,
+      "url": "/onboarding/active?guide_key=field_training_reviewer"
+    },
+    {
+      "route": "dashboard",
+      "status": 500,
+      "url": "/onboarding/active"
+    },
+    {
+      "route": "dashboard",
+      "status": 500,
+      "url": "/announcements/active"
+    },
+    {
+      "route": "dashboard",
+      "status": 500,
+      "url": "/popups/active"
+    },
+    {
+      "route": "dashboard",
+      "status": 500,
+      "url": "/announcements/active"
+    },
+    {
+      "route": "university-reports",
+      "status": 500,
+      "url": "/popups/active"
+    },
+    {
+      "route": "university-reports",
+      "status": 500,
+      "url": "/onboarding/active?guide_key=field_training_reviewer"
+    },
+    {
+      "route": "university-reports",
+      "status": 500,
+      "url": "/announcements/active"
+    },
+    {
+      "route": "university-reports",
+      "status": 500,
+      "url": "/onboarding/active"
+    },
+    {
+      "route": "university-reports",
+      "status": 500,
+      "url": "/popups/active"
+    },
+    {
+      "route": "university-reports",
+      "status": 500,
+      "url": "/announcements/active"
+    },
+    {
+      "route": "ft-hub",
+      "status": 500,
+      "url": "/popups/active"
+    },
+    {
+      "route": "ft-hub",
+      "status": 500,
+      "url": "/onboarding/active?guide_key=field_training_reviewer"
+    },
+    {
+      "route": "ft-hub",
+      "status": 500,
+      "url": "/announcements/active"
+    },
+    {
+      "route": "ft-hub",
+      "status": 500,
+      "url": "/onboarding/active"
+    },
+    {
+      "route": "ft-hub",
+      "status": 500,
+      "url": "/popups/active"
+    },
+    {
+      "route": "ft-hub",
+      "status": 500,
+      "url": "/announcements/active"
+    },
+    {
+      "route": "ft-students",
+      "status": 500,
+      "url": "/popups/active"
+    },
+    {
+      "route": "ft-students",
+      "status": 500,
+      "url": "/onboarding/active?guide_key=field_training_reviewer"
+    },
+    {
+      "route": "ft-students",
+      "status": 500,
+      "url": "/announcements/active"
+    },
+    {
+      "route": "ft-students",
+      "status": 500,
+      "url": "/onboarding/active"
+    },
+    {
+      "route": "ft-students",
+      "status": 500,
+      "url": "/popups/active"
+    },
+    {
+      "route": "ft-students",
+      "status": 500,
+      "url": "/announcements/active"
+    },
+    {
+      "route": "ft-university",
+      "status": 500,
+      "url": "/popups/active"
+    },
+    {
+      "route": "ft-university",
+      "status": 500,
+      "url": "/onboarding/active?guide_key=field_training_reviewer"
+    },
+    {
+      "route": "ft-university",
+      "status": 500,
+      "url": "/announcements/active"
+    },
+    {
+      "route": "ft-university",
+      "status": 500,
+      "url": "/onboarding/active"
+    },
+    {
+      "route": "ft-university",
+      "status": 500,
+      "url": "/popups/active"
+    },
+    {
+      "route": "ft-university",
+      "status": 500,
+      "url": "/announcements/active"
+    },
+    {
+      "route": "ft-evaluations",
+      "status": 500,
+      "url": "/popups/active"
+    },
+    {
+      "route": "ft-evaluations",
+      "status": 500,
+      "url": "/onboarding/active?guide_key=field_training_reviewer"
+    },
+    {
+      "route": "ft-evaluations",
+      "status": 500,
+      "url": "/announcements/active"
+    },
+    {
+      "route": "ft-evaluations",
+      "status": 500,
+      "url": "/onboarding/active"
+    },
+    {
+      "route": "ft-evaluations",
+      "status": 500,
+      "url": "/popups/active"
+    },
+    {
+      "route": "ft-evaluations",
+      "status": 500,
+      "url": "/announcements/active"
+    },
+    {
+      "route": "ft-student-report",
+      "status": 500,
+      "url": "/announcements/active"
+    },
+    {
+      "route": "ft-student-report",
+      "status": 500,
+      "url": "/popups/active"
+    },
+    {
+      "route": "ft-student-report",
+      "status": 500,
+      "url": "/onboarding/active?guide_key=field_training_reviewer"
+    },
+    {
+      "route": "ft-student-report",
+      "status": 500,
+      "url": "/onboarding/active"
+    },
+    {
+      "route": "ft-student-report",
+      "status": 500,
+      "url": "/popups/active"
+    },
+    {
+      "route": "ft-student-report",
+      "status": 500,
+      "url": "/announcements/active"
+    },
+    {
+      "route": "ft-opportunities",
+      "status": 500,
+      "url": "/onboarding/active?guide_key=field_training_reviewer"
+    },
+    {
+      "route": "ft-opportunities",
+      "status": 500,
+      "url": "/popups/active"
+    },
+    {
+      "route": "ft-opportunities",
+      "status": 500,
+      "url": "/announcements/active"
+    },
+    {
+      "route": "ft-opportunities",
+      "status": 500,
+      "url": "/onboarding/active"
+    },
+    {
+      "route": "ft-opportunities",
+      "status": 500,
+      "url": "/popups/active"
+    },
+    {
+      "route": "ft-opportunities",
+      "status": 500,
+      "url": "/announcements/active"
+    },
+    {
+      "route": "ft-opportunity-o1",
+      "status": 500,
+      "url": "/popups/active"
+    },
+    {
+      "route": "ft-opportunity-o1",
+      "status": 500,
+      "url": "/onboarding/active?guide_key=field_training_reviewer"
+    },
+    {
+      "route": "ft-opportunity-o1",
+      "status": 500,
+      "url": "/announcements/active"
+    },
+    {
+      "route": "ft-opportunity-o1",
+      "status": 500,
+      "url": "/onboarding/active"
+    },
+    {
+      "route": "ft-opportunity-o1",
+      "status": 500,
+      "url": "/popups/active"
+    },
+    {
+      "route": "ft-opportunity-o1",
+      "status": 500,
+      "url": "/announcements/active"
+    }
+  ],
+  "requestCounts": {
+    "dashboard OPTIONS /auth/session/activity": 1,
+    "dashboard POST /auth/session/activity": 1,
+    "dashboard OPTIONS /notifications/unread-count": 1,
+    "dashboard OPTIONS /announcements/active": 1,
+    "dashboard OPTIONS /popups/active": 1,
+    "dashboard OPTIONS /onboarding/active": 2,
+    "dashboard GET /notifications/unread-count": 1,
+    "dashboard GET /popups/active": 2,
+    "dashboard GET /onboarding/active": 2,
+    "dashboard GET /announcements/active": 2,
+    "dashboard OPTIONS /academic/field-training/dashboard": 1,
+    "dashboard GET /academic/field-training/dashboard": 1,
+    "university-reports POST /auth/session/activity": 1,
+    "university-reports OPTIONS /reports/universities": 1,
+    "university-reports GET /notifications/unread-count": 1,
+    "university-reports GET /popups/active": 2,
+    "university-reports GET /onboarding/active": 2,
+    "university-reports GET /reports/universities": 1,
+    "university-reports GET /announcements/active": 2,
+    "ft-hub POST /auth/session/activity": 1,
+    "ft-hub GET /notifications/unread-count": 1,
+    "ft-hub GET /popups/active": 2,
+    "ft-hub GET /onboarding/active": 2,
+    "ft-hub GET /announcements/active": 2,
+    "ft-hub OPTIONS /academic/field-training/opportunities": 1,
+    "ft-hub GET /academic/field-training/opportunities": 1,
+    "ft-hub GET /academic/field-training/dashboard": 1,
+    "ft-hub OPTIONS /popups/active": 1,
+    "ft-hub OPTIONS /announcements/active": 1,
+    "ft-students OPTIONS /auth/session/activity": 1,
+    "ft-students POST /auth/session/activity": 1,
+    "ft-students OPTIONS /notifications/unread-count": 1,
+    "ft-students OPTIONS /onboarding/active": 2,
+    "ft-students GET /notifications/unread-count": 1,
+    "ft-students GET /popups/active": 2,
+    "ft-students GET /onboarding/active": 2,
+    "ft-students GET /announcements/active": 2,
+    "ft-students OPTIONS /academic/field-training/students": 1,
+    "ft-students GET /academic/field-training/students": 1,
+    "ft-university POST /auth/session/activity": 1,
+    "ft-university GET /popups/active": 2,
+    "ft-university GET /onboarding/active": 2,
+    "ft-university GET /notifications/unread-count": 1,
+    "ft-university GET /announcements/active": 2,
+    "ft-university OPTIONS /academic/field-training/reports/university": 1,
+    "ft-university GET /academic/field-training/reports/university": 1,
+    "ft-university OPTIONS /popups/active": 1,
+    "ft-university OPTIONS /announcements/active": 1,
+    "ft-evaluations OPTIONS /auth/session/activity": 1,
+    "ft-evaluations POST /auth/session/activity": 1,
+    "ft-evaluations OPTIONS /notifications/unread-count": 1,
+    "ft-evaluations OPTIONS /onboarding/active": 2,
+    "ft-evaluations GET /notifications/unread-count": 1,
+    "ft-evaluations GET /popups/active": 2,
+    "ft-evaluations GET /onboarding/active": 2,
+    "ft-evaluations GET /announcements/active": 2,
+    "ft-evaluations OPTIONS /academic/field-training/evaluation-reports": 1,
+    "ft-evaluations GET /academic/field-training/evaluation-reports": 1,
+    "ft-student-report POST /auth/session/activity": 1,
+    "ft-student-report GET /notifications/unread-count": 1,
+    "ft-student-report GET /announcements/active": 2,
+    "ft-student-report GET /popups/active": 2,
+    "ft-student-report GET /onboarding/active": 2,
+    "ft-student-report OPTIONS /activity/navigation": 1,
+    "ft-student-report OPTIONS /academic/field-training/reports/students/869e9ff2-29ba-4f7d-b1cf-af1818911164": 1,
+    "ft-student-report POST /activity/navigation": 1,
+    "ft-student-report GET /academic/field-training/reports/students/869e9ff2-29ba-4f7d-b1cf-af1818911164": 1,
+    "ft-student-report OPTIONS /announcements/active": 1,
+    "ft-student-report OPTIONS /popups/active": 1,
+    "ft-opportunities POST /auth/session/activity": 1,
+    "ft-opportunities GET /notifications/unread-count": 1,
+    "ft-opportunities GET /onboarding/active": 2,
+    "ft-opportunities GET /popups/active": 2,
+    "ft-opportunities GET /announcements/active": 2,
+    "ft-opportunities OPTIONS /academic/field-training/opportunities": 1,
+    "ft-opportunities GET /academic/field-training/opportunities": 1,
+    "ft-opportunity-o1 OPTIONS /auth/session/activity": 1,
+    "ft-opportunity-o1 POST /auth/session/activity": 1,
+    "ft-opportunity-o1 OPTIONS /notifications/unread-count": 1,
+    "ft-opportunity-o1 OPTIONS /onboarding/active": 2,
+    "ft-opportunity-o1 GET /notifications/unread-count": 1,
+    "ft-opportunity-o1 GET /popups/active": 2,
+    "ft-opportunity-o1 GET /onboarding/active": 2,
+    "ft-opportunity-o1 GET /announcements/active": 2,
+    "ft-opportunity-o1 OPTIONS /academic/field-training/opportunities/8e87ed3b-b120-4934-9534-081e94e21af7": 1,
+    "ft-opportunity-o1 GET /academic/field-training/opportunities/8e87ed3b-b120-4934-9534-081e94e21af7": 1
+  }
+}

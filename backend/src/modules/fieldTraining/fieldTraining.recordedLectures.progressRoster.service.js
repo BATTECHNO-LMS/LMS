@@ -141,11 +141,25 @@ function buildSummary(rows, hasLinkedSession) {
   };
 }
 
+/** Read-only academic viewers: own-university students, narrowed to assigned supervisees. */
+async function scopeReviewerParticipants(user, apps, opportunityId) {
+  if (!apps.length) return apps;
+  const universityStudents = await prisma.users.findMany({
+    where: { id: { in: apps.map((a) => a.student_id) }, primary_university_id: user.universityId },
+    select: { id: true },
+  });
+  const allowedStudents = new Set(universityStudents.map((u) => u.id));
+  const assigned = await require('./fieldTraining.supervisorScope').loadAssignedApplicationIds(user, {
+    opportunityId,
+  });
+  return apps.filter((a) => allowedStudents.has(a.student_id) && (!assigned || assigned.has(a.id)));
+}
+
 async function listLectureStudentProgress(lectureId, user, query = {}) {
   const row = await lectureRepo.findById(lectureId);
   if (!row) throw new ApiError(404, MSG.notFound, null, 'RECORDED_LECTURE_NOT_FOUND');
   const opportunity = row.field_training_opportunities;
-  await access.assertRecordedLectureReadAccess(user, opportunity);
+  const readAccess = await access.assertRecordedLectureReadAccess(user, opportunity);
 
   const page = normalizePage(query.page, 1);
   const pageSize = normalizePageSize(query.page_size ?? query.pageSize, 25);
@@ -155,7 +169,8 @@ async function listLectureStudentProgress(lectureId, user, query = {}) {
   const sortRaw = String(query.sort || 'progress_desc').trim().toLowerCase();
   const sort = SORT_ALLOWLIST.has(sortRaw) ? sortRaw : 'progress_desc';
 
-  const apps = await ftRepo.findEligibleAttendanceParticipants(row.opportunity_id);
+  let apps = await ftRepo.findEligibleAttendanceParticipants(row.opportunity_id);
+  if (readAccess?.readOnly) apps = await scopeReviewerParticipants(user, apps, row.opportunity_id);
   const studentIds = apps.map((a) => a.student_id);
   const profiles = studentIds.length ? await ftRepo.findStudentProfilesByIds(studentIds) : [];
   const profileById = Object.fromEntries(profiles.map((u) => [u.id, u]));

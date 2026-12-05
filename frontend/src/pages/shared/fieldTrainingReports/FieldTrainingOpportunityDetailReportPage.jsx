@@ -19,13 +19,18 @@ import { studentsExcelErrorMessage } from '../../../features/fieldTraining/field
 import { resolveReportParams } from './FieldTrainingReportFilters.jsx';
 import { FieldTrainingStudentsExcelButton } from './FieldTrainingStudentsExcelButton.jsx';
 import { getApiErrorMessage } from '../../../services/apiHelpers.js';
-import { formatFtDate } from '../../../features/fieldTraining/fieldTrainingUi.js';
+import { formatFtDateRange } from '../../../features/fieldTraining/fieldTrainingUi.js';
 import { Users, ClipboardList, CheckCircle2, BarChart3 } from 'lucide-react';
+import { getReportPaths } from './reportCapabilities.js';
+import { useFtReportLabels } from './ftReportLabels.js';
 
-export function FieldTrainingOpportunityDetailReportPage({ mode = 'academic' }) {
+export function FieldTrainingOpportunityDetailReportPage({ basePath = '/academic/field-training/reports', mode = 'academic' }) {
   const { opportunityId } = useParams();
-  const { t } = useTranslation('fieldTrainingReports');
+  const { t, i18n } = useTranslation('fieldTrainingReports');
   const { t: tCommon } = useTranslation('common');
+  const labels = useFtReportLabels();
+  const paths = getReportPaths(basePath, mode);
+  const isAr = String(i18n.language || '').startsWith('ar');
   const { user } = useAuth();
   const { scopeId, isAllTenantsSelected } = useTenant();
   const params = useMemo(
@@ -76,12 +81,12 @@ export function FieldTrainingOpportunityDetailReportPage({ mode = 'academic' }) 
         description={t('opportunities.detailDescription')}
         actions={
           <div className="ft-report-hub__actions">
-            <Link className="btn btn--ghost btn--sm" to="/academic/field-training/opportunities">
+            <Link className="btn btn--ghost btn--sm" to={paths.opportunities}>
               {t('opportunities.backToList')}
             </Link>
             <Link
               className="btn btn--outline btn--sm"
-              to={`/academic/field-training/students?opportunity_id=${opportunityId}`}
+              to={`${paths.students}?opportunity_id=${opportunityId}`}
             >
               {t('hub.applicationsLink')}
             </Link>
@@ -122,26 +127,32 @@ export function FieldTrainingOpportunityDetailReportPage({ mode = 'academic' }) 
             <dl className="ft-report-detail-grid">
               <div className="ft-report-detail-grid__item">
                 <dt>{t('opportunity.track')}</dt>
-                <dd>{opp.training_track?.name_ar || opp.training_track?.name_en || 'غير متوفر'}</dd>
+                <dd>
+                  {labels.or(
+                    isAr
+                      ? opp.training_track?.name_ar || opp.training_track?.name_en
+                      : opp.training_track?.name_en || opp.training_track?.name_ar
+                  )}
+                </dd>
               </div>
               <div className="ft-report-detail-grid__item">
                 <dt>{t('opportunity.instructor')}</dt>
-                <dd>{opp.assigned_instructor?.full_name || 'غير متوفر'}</dd>
+                <dd>{labels.or(opp.assigned_instructor?.full_name)}</dd>
               </div>
               <div className="ft-report-detail-grid__item">
                 <dt>{t('opportunity.mode')}</dt>
-                <dd>{opp.training_mode || 'غير متوفر'}</dd>
+                <dd>{labels.or(labels.mode(opp.training_mode))}</dd>
               </div>
               <div className="ft-report-detail-grid__item">
                 <dt>{t('opportunity.dates')}</dt>
-                <dd>
-                  {formatFtDate(opp.start_date)} إلى {formatFtDate(opp.end_date)}
-                </dd>
+                <dd>{formatFtDateRange(opp.start_date, opp.end_date, i18n.language) || labels.unavailable}</dd>
               </div>
               <div className="ft-report-detail-grid__item">
                 <dt>{t('opportunity.specialties')}</dt>
                 <dd>
-                  {(opp.eligible_specialties || []).map((s) => s.label).filter(Boolean).join('، ') || 'غير متوفر'}
+                  {labels.or(
+                    (opp.eligible_specialties || []).map((s) => s.label).filter(Boolean).join(labels.listSeparator)
+                  )}
                 </dd>
               </div>
             </dl>
@@ -164,16 +175,33 @@ export function FieldTrainingOpportunityDetailReportPage({ mode = 'academic' }) 
               columns={[
                 { key: 'student_name', label: t('table.student') },
                 { key: 'university_specialty_label', label: t('table.specialty') },
-                { key: 'application_status', label: t('table.applicationStatus') },
-                { key: 'training_status', label: t('table.trainingStatus') },
-                { key: 'attendance_percentage', label: t('table.attendance') },
-                { key: 'eligibility_status', label: t('table.eligibility') },
+                {
+                  key: 'application_status',
+                  label: t('table.applicationStatus'),
+                  render: (row) => labels.or(labels.applicationStatus(row.application_status)),
+                },
+                {
+                  key: 'training_status',
+                  label: t('table.trainingStatus'),
+                  render: (row) => labels.or(labels.trainingStatus(row.training_status)),
+                },
+                {
+                  key: 'attendance_percentage',
+                  label: t('table.attendance'),
+                  render: (row) =>
+                    row.attendance_percentage != null ? `${row.attendance_percentage}%` : labels.unavailable,
+                },
+                {
+                  key: 'eligibility_status',
+                  label: t('table.eligibility'),
+                  render: (row) => labels.or(labels.eligibility(row.eligibility_status)),
+                },
                 {
                   key: 'actions',
                   label: t('table.actions'),
                   render: (row) => (
                     <TableIconActions
-                      viewTo={`/academic/field-training/reports/student/${row.application_id}`}
+                      viewTo={`${paths.student}/${row.application_id}`}
                     />
                   ),
                 },

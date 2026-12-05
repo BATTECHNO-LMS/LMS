@@ -11,7 +11,6 @@ import {
   Briefcase,
   Award,
   Bell,
-  Library,
   Users,
   BookOpenCheck,
 } from 'lucide-react';
@@ -111,7 +110,6 @@ export const NAV_BY_ROLE = {
     navItem('/reviewer/field-training/reports', 'fieldTrainingReports', Briefcase, P.canViewUniversityReports, {
       portal: 'UNIVERSITY',
     }),
-    navItem('/reviewer/enrollment-requests', 'enrollmentRequests', Library, P.canViewUniversityReports),
     navItem('/reviewer/user-guide', 'userGuide', BookOpenCheck, P.canViewDashboard),
     navItem('/reviewer/notifications', 'notifications', Bell, P.canViewNotifications),
   ],

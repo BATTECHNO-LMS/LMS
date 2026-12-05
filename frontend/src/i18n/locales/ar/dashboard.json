@@ -269,7 +269,18 @@
     "fieldTrainingInTraining": "قيد التدريب الميداني",
     "fieldTrainingHint": "طلاب جامعتك فقط",
     "fieldTrainingPortal": "فتح بوابة التدريب الميداني",
+    "eligibleOpportunities": "فرص التدريب المتاحة",
+    "unreadAlerts": "تنبيهات غير مقروءة",
+    "certificates": "الشهادات",
+    "universitiesInScope": "الجامعات ضمن النطاق",
     "latest": "آخر التحديثات",
+    "latestApplications": "آخر طلبات التدريب الميداني",
+    "applicationsTable": {
+      "date": "التاريخ",
+      "student": "الطالب",
+      "opportunity": "الفرصة",
+      "status": "حالة التدريب"
+    },
     "table": {
       "time": "التاريخ",
       "event": "الطلب",

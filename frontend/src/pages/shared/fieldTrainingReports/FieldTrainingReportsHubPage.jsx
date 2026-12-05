@@ -35,6 +35,7 @@ import { getApiErrorMessage } from '../../../services/apiHelpers.js';
 import { resolveReportParams, FieldTrainingReportFilters } from './FieldTrainingReportFilters.jsx';
 import { FieldTrainingReportRoleBanner } from './FieldTrainingReportRoleBanner.jsx';
 import { getReportPaths, mergeReportCapabilities, usesAcademicReportApi } from './reportCapabilities.js';
+import { useFtReportLabels } from './ftReportLabels.js';
 import { formatFtDate } from '../../../features/fieldTraining/fieldTrainingUi.js';
 
 function MetricLink({ to, children }) {
@@ -48,6 +49,7 @@ function MetricLink({ to, children }) {
 export function FieldTrainingReportsHubPage({ basePath, mode = 'admin' }) {
   const { t, i18n } = useTranslation('fieldTrainingReports');
   const { t: tCommon } = useTranslation('common');
+  const labels = useFtReportLabels();
   const { user } = useAuth();
   useEffect(() => {
     ensureI18nNamespaces(['fieldTrainingReports', 'fieldTraining'], i18n.language);
@@ -231,7 +233,7 @@ export function FieldTrainingReportsHubPage({ basePath, mode = 'admin' }) {
             />
             <StatCard
               label={t('metrics.averageAttendance')}
-              value={summary.average_attendance != null ? `${summary.average_attendance}%` : 'غير متوفر'}
+              value={summary.average_attendance != null ? `${summary.average_attendance}%` : labels.unavailable}
               icon={BarChart3}
             />
             <StatCard
@@ -239,7 +241,7 @@ export function FieldTrainingReportsHubPage({ basePath, mode = 'admin' }) {
               value={
                 summary.average_pre_assessment_score != null
                   ? String(summary.average_pre_assessment_score)
-                  : 'غير متوفر'
+                  : labels.unavailable
               }
               icon={BarChart3}
             />
@@ -248,7 +250,7 @@ export function FieldTrainingReportsHubPage({ basePath, mode = 'admin' }) {
               value={
                 summary.average_post_assessment_score != null
                   ? String(summary.average_post_assessment_score)
-                  : 'غير متوفر'
+                  : labels.unavailable
               }
               icon={BarChart3}
             />
@@ -319,7 +321,11 @@ export function FieldTrainingReportsHubPage({ basePath, mode = 'admin' }) {
                     >
                       <h3 className="ft-report-opportunity-card__title">{opp.title}</h3>
                       <p className="ft-report-opportunity-card__meta">
-                        {opp.training_track?.name_ar || opp.training_track?.name_en || 'غير متوفر'}
+                        {labels.or(
+                          String(i18n.language || '').startsWith('ar')
+                            ? opp.training_track?.name_ar || opp.training_track?.name_en
+                            : opp.training_track?.name_en || opp.training_track?.name_ar
+                        )}
                       </p>
                       <dl className="ft-report-opportunity-card__stats">
                         <div>
@@ -353,8 +359,16 @@ export function FieldTrainingReportsHubPage({ basePath, mode = 'admin' }) {
               columns={[
                 { key: 'student_name', label: t('table.student') },
                 { key: 'opportunity_title', label: t('table.opportunity') },
-                { key: 'status', label: t('table.applicationStatus') },
-                { key: 'training_status', label: t('table.trainingStatus') },
+                {
+                  key: 'status',
+                  label: t('table.applicationStatus'),
+                  render: (row) => labels.or(labels.applicationStatus(row.status)),
+                },
+                {
+                  key: 'training_status',
+                  label: t('table.trainingStatus'),
+                  render: (row) => labels.or(labels.trainingStatus(row.training_status)),
+                },
                 {
                   key: 'created_at',
                   label: t('table.date'),

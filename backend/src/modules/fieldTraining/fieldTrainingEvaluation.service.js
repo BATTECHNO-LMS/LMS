@@ -1102,7 +1102,13 @@ async function listFinalReports(user, query = {}) {
   }
   if (generated === 'no') {
     const appWhere = { status: 'approved', ...require('./fieldTraining.supervisorScope').applicationSupervisorWhere(user) };
-    if (universityId) appWhere.field_training_opportunities = { university_id: universityId };
+    if (universityId) {
+      const universityStudents = await prisma.users.findMany({
+        where: { primary_university_id: universityId },
+        select: { id: true },
+      });
+      appWhere.student_id = { in: universityStudents.map((row) => row.id) };
+    }
     if (query.opportunity_id) appWhere.opportunity_id = query.opportunity_id;
     const apps = await prisma.field_training_applications.findMany({
       where: appWhere,
@@ -1143,6 +1149,17 @@ async function listFinalReports(user, query = {}) {
   }
 
   list = await attachTaskProgressToReportRows(list);
+  const unnamed = list.filter((row) => !row.academicSupervisorName && row.applicationId);
+  if (unnamed.length) {
+    const assignments = await require('./fieldTraining.supervisorScope').loadAssignmentsByApplicationIds(
+      unnamed.map((row) => row.applicationId)
+    );
+    list = list.map((row) =>
+      row.academicSupervisorName
+        ? row
+        : { ...row, academicSupervisorName: assignments.get(row.applicationId)?.supervisor_name || '' }
+    );
+  }
 
   return {
     reports: list,

@@ -28,6 +28,7 @@ async function buildApplicationWhere(filters = {}) {
   if (filters.opportunity_id) where.opportunity_id = filters.opportunity_id;
   if (filters.status) where.status = filters.status;
   if (filters.training_status) where.training_status = filters.training_status;
+  if (Array.isArray(filters.application_ids)) where.id = { in: filters.application_ids };
 
   const studentIds = await resolveStudentIdsForFilters(filters);
   if (studentIds !== null) {

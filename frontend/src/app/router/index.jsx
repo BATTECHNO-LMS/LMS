@@ -7,6 +7,7 @@ import { ProtectedRoute } from '../../components/common/ProtectedRoute.jsx';
 import { RoleBasedRoute } from '../../components/common/RoleBasedRoute.jsx';
 import { RootRedirect } from '../../components/common/RootRedirect.jsx';
 import { RoleShellPermissionOutlet } from '../../components/permissions/RoleShellPermissionOutlet.jsx';
+import { FieldTrainingReportsNsOutlet } from '../../pages/shared/fieldTrainingReports/FieldTrainingReportsNsOutlet.jsx';
 import { ADMIN_ROLE_SET, ROLES } from '../../constants/roles.js';
 import {
   INTERNSHIP_JOURNEY_PATH,
@@ -403,6 +404,7 @@ export function AppRouter() {
           <Route index element={<Navigate to="field-training/reports" replace />} />
           <Route element={<RoleBasedRoute allowedRoles={[ROLES.ADMIN, ROLES.REVIEWER]} />}>
             <Route element={<RoleShellPermissionOutlet />}>
+              <Route element={<FieldTrainingReportsNsOutlet />}>
               <Route path="field-training/reports" element={<Pages.AcademicFieldTrainingReportsHubPage />} />
               <Route path="field-training/reports/evaluations" element={<Pages.AcademicFieldTrainingEvaluationReportsPage />} />
               <Route path="field-training/reports/university" element={<Pages.AcademicFieldTrainingUniversityReportPage />} />
@@ -416,6 +418,7 @@ export function AppRouter() {
                 path="field-training/reports/student/:applicationId"
                 element={<Pages.AcademicFieldTrainingStudentReportPage />}
               />
+              </Route>
             </Route>
           </Route>
         </Route>
@@ -425,9 +428,10 @@ export function AppRouter() {
           <Route element={<RoleBasedRoute allowedRoles={[ROLES.REVIEWER]} />}>
             <Route path="security" element={<Pages.SecuritySessionsPage />} />
             <Route element={<RoleShellPermissionOutlet />}>
-              <Route path="dashboard" element={<Pages.ReviewerDashboardPage />} />
-              <Route path="enrollment-requests" element={<Pages.ReviewerEnrollmentRequestsPage />} />
+              <Route path="enrollment-requests" element={<Navigate to="/reviewer/dashboard" replace />} />
               <Route path="university-reports" element={<Pages.UniversityReportsPage />} />
+              <Route element={<FieldTrainingReportsNsOutlet />}>
+              <Route path="dashboard" element={<Pages.ReviewerDashboardPage />} />
               <Route path="field-training/reports" element={<Pages.ReviewerFieldTrainingHubPage />} />
               <Route
                 path="field-training/reports/evaluations"
@@ -445,6 +449,12 @@ export function AppRouter() {
                 path="field-training/reports/student/:applicationId"
                 element={<Pages.ReviewerFieldTrainingStudentReportPage />}
               />
+              <Route path="field-training/opportunities" element={<Pages.ReviewerFieldTrainingOpportunitiesPage />} />
+              <Route
+                path="field-training/opportunities/:opportunityId"
+                element={<Pages.ReviewerFieldTrainingOpportunityDetailPage />}
+              />
+              </Route>
               <Route path="field-training" element={<Navigate to="/reviewer/field-training/reports" replace />} />
               <Route path="field-training/*" element={<Navigate to="/reviewer/field-training/reports" replace />} />
               <Route path="certificates/:id" element={<Pages.CertificateDetailPage />} />

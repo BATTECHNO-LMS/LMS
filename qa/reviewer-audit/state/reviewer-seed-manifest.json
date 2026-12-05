@@ -1,0 +1,42 @@
+{
+  "seededAt": "2026-12-05T12:08:45.740Z",
+  "opportunities": {
+    "O1": "8e87ed3b-b120-4934-9534-081e94e21af7",
+    "O2": "2f4396b6-8d3c-4bd7-a3b5-1870ccdacd0e"
+  },
+  "reviewers": {
+    "reviewerA1": "71fcf632-b4bf-49e8-b8b4-375ba11247b2",
+    "reviewerA2": "1723b598-4960-43eb-abb0-00173fb1b910",
+    "reviewerB": "3fdec444-975c-4547-8fc0-3b2edd05a206",
+    "reviewerNoUni": "754605e4-7ac7-4847-9c03-48ee1a0d6938"
+  },
+  "applications": {
+    "a1o1": "736d0dc2-c9f3-4f50-a942-53a1d9430be4",
+    "a2o1": "869e9ff2-29ba-4f7d-b1cf-af1818911164",
+    "a3o1": "01422b01-90da-4efb-9c4c-8cbcc17d25b0",
+    "a4o1": "36a10611-462c-41d5-b6c2-2eddb4894e88",
+    "a5o1": "0ceb2cca-337d-40e6-9fea-a7e26e7ecdef",
+    "a6o1": "ae8949aa-a5ea-4e4d-8497-fb44ea11ece1",
+    "a1o2": "c7012d0a-1c19-4056-9b9f-40434c3d32a1",
+    "b1o2": "574f467a-baa3-496b-9e89-396461c10db2",
+    "b2o2": "7883dcbf-e8b9-4476-a26d-ea6e5470c034"
+  },
+  "expected": {
+    "reviewerA1": {
+      "assignedApplications": 3,
+      "students": [
+        "studentA@O1",
+        "studentA2@O1",
+        "studentA@O2"
+      ]
+    },
+    "reviewerA2": {
+      "assignedApplications": 2
+    },
+    "reviewerB": {
+      "assignedApplications": 2
+    },
+    "uniA_all_applications_O1_O2": 7
+  },
+  "note": "Synthetic only. Password shared with Phase 8B seed; not recorded here."
+}

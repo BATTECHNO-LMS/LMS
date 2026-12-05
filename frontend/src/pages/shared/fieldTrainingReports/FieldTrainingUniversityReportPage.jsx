@@ -22,11 +22,13 @@ import { FieldTrainingReportFilters, resolveReportParams } from './FieldTraining
 import { FieldTrainingReportCharts, displayReportValue } from './FieldTrainingReportCharts.jsx';
 import { FieldTrainingReportRoleBanner } from './FieldTrainingReportRoleBanner.jsx';
 import { getReportPaths, mergeReportCapabilities } from './reportCapabilities.js';
+import { useFtReportLabels } from './ftReportLabels.js';
 import { getApiErrorMessage } from '../../../services/apiHelpers.js';
 
 export function FieldTrainingUniversityReportPage({ basePath, mode = 'admin' }) {
   const { t } = useTranslation('fieldTrainingReports');
   const { t: tCommon } = useTranslation('common');
+  const labels = useFtReportLabels();
   const { user } = useAuth();
   const { scopeId, isAllTenantsSelected } = useTenant();
   const [filters, setFilters] = useState({});
@@ -187,8 +189,10 @@ export function FieldTrainingUniversityReportPage({ basePath, mode = 'admin' }) 
       {params.university_id && !isLoading && !isError ? (
         <>
           <p className="ft-report-subtitle">
-            {data?.university?.name ?? 'غير متوفر'}
-            {data?.university?.name_en ? ` · ${data.university.name_en}` : ''}
+            {labels.or(data?.university?.name)}
+            {data?.university?.name_en && data.university.name_en !== data.university.name
+              ? ` · ${data.university.name_en}`
+              : ''}
           </p>
           {stale ? (
             <p className="ft-report-warning" role="status">
@@ -318,9 +322,22 @@ export function FieldTrainingUniversityReportPage({ basePath, mode = 'admin' }) 
                 { key: 'student_name', label: t('table.student') },
                 { key: 'university_specialty_label', label: t('table.specialty') },
                 { key: 'opportunity_title', label: t('table.opportunity') },
-                { key: 'application_status', label: t('table.applicationStatus') },
-                { key: 'training_status', label: t('table.trainingStatus') },
-                { key: 'attendance_percentage', label: t('table.attendance') },
+                {
+                  key: 'application_status',
+                  label: t('table.applicationStatus'),
+                  render: (row) => labels.or(labels.applicationStatus(row.application_status)),
+                },
+                {
+                  key: 'training_status',
+                  label: t('table.trainingStatus'),
+                  render: (row) => labels.or(labels.trainingStatus(row.training_status)),
+                },
+                {
+                  key: 'attendance_percentage',
+                  label: t('table.attendance'),
+                  render: (row) =>
+                    row.attendance_percentage != null ? `${row.attendance_percentage}%` : labels.unavailable,
+                },
                 { key: 'required_training_hours', label: t('table.requiredHours') },
                 { key: 'completed_training_hours', label: t('table.completedHours') },
                 { key: 'remaining_training_hours', label: t('table.remainingHours') },
@@ -328,9 +345,24 @@ export function FieldTrainingUniversityReportPage({ basePath, mode = 'admin' }) 
                 { key: 'hours_completion_status_label', label: t('table.hoursStatus') },
                 { key: 'pre_assessment_score', label: t('table.preAssessment') },
                 { key: 'post_assessment_score', label: t('table.postAssessment') },
-                { key: 'final_task_status', label: t('table.finalTask') },
-                { key: 'eligibility_status', label: t('table.eligibility') },
-                { key: 'completion_letter_status', label: t('table.completionLetter') },
+                {
+                  key: 'final_task_status',
+                  label: t('table.finalTask'),
+                  render: (row) => labels.or(labels.finalTaskStatus(row.final_task_status)),
+                },
+                {
+                  key: 'eligibility_status',
+                  label: t('table.eligibility'),
+                  render: (row) => labels.or(labels.eligibility(row.eligibility_status)),
+                },
+                {
+                  key: 'completion_letter_status',
+                  label: t('table.completionLetter'),
+                  render: (row) =>
+                    row.completion_letter_status
+                      ? t(`certificateStatus.${row.completion_letter_status}`, row.completion_letter_status)
+                      : labels.unavailable,
+                },
                 {
                   key: 'actions',
                   label: t('table.actions'),

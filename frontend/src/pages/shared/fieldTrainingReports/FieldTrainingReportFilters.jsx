@@ -7,6 +7,7 @@ import { useAuth, resolveAuthUniversityId } from '../../../features/auth/index.j
 import { useUniversities } from '../../../features/universities/index.js';
 import { ROLES } from '../../../constants/roles.js';
 import { usesAcademicReportApi } from './reportCapabilities.js';
+import { useFtReportLabels } from './ftReportLabels.js';
 
 const STATUS_OPTIONS = ['pending', 'approved', 'rejected'];
 const TRAINING_STATUS_OPTIONS = [
@@ -26,6 +27,7 @@ const ELIGIBILITY_OPTIONS = ['pending', 'eligible', 'ineligible', 'needs_review'
 
 export function FieldTrainingReportFilters({ value, onChange, mode = 'admin', showUniversity = true }) {
   const { t } = useTranslation('fieldTrainingReports');
+  const labels = useFtReportLabels();
   const { user } = useAuth();
   const { scopeId, isAllTenantsSelected } = useTenant();
   const lockUniversity = usesAcademicReportApi(mode) || !['super_admin'].includes(user?.role);
@@ -75,7 +77,7 @@ export function FieldTrainingReportFilters({ value, onChange, mode = 'admin', sh
         <option value="">{t('filters.allStatuses')}</option>
         {STATUS_OPTIONS.map((status) => (
           <option key={status} value={status}>
-            {status}
+            {labels.applicationStatus(status)}
           </option>
         ))}
       </SelectField>
@@ -88,7 +90,7 @@ export function FieldTrainingReportFilters({ value, onChange, mode = 'admin', sh
         <option value="">{t('filters.allTrainingStatuses')}</option>
         {TRAINING_STATUS_OPTIONS.map((status) => (
           <option key={status} value={status}>
-            {status}
+            {labels.trainingStatus(status)}
           </option>
         ))}
       </SelectField>
@@ -101,7 +103,7 @@ export function FieldTrainingReportFilters({ value, onChange, mode = 'admin', sh
         <option value="">{t('filters.allEligibility')}</option>
         {ELIGIBILITY_OPTIONS.map((status) => (
           <option key={status} value={status}>
-            {status}
+            {labels.eligibility(status)}
           </option>
         ))}
       </SelectField>

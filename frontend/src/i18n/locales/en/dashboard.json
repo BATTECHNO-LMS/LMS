@@ -269,7 +269,18 @@
     "fieldTrainingInTraining": "In field training",
     "fieldTrainingHint": "Your university only",
     "fieldTrainingPortal": "Open field training portal",
+    "eligibleOpportunities": "Available training opportunities",
+    "unreadAlerts": "Unread alerts",
+    "certificates": "Certificates",
+    "universitiesInScope": "Universities in scope",
     "latest": "Latest updates",
+    "latestApplications": "Latest field training applications",
+    "applicationsTable": {
+      "date": "Date",
+      "student": "Student",
+      "opportunity": "Opportunity",
+      "status": "Training status"
+    },
     "table": {
       "time": "Created",
       "event": "Request",

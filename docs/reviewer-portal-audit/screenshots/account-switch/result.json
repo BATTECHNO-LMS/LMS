@@ -1,0 +1,9 @@
+{
+  "aSeesOwnData": true,
+  "afterLogoutUrl": "/portals",
+  "tokenAfterLogout": false,
+  "bUser": "reviewer.b@synth-uni-b.test",
+  "hits": [],
+  "bSamplesWithAData": 0,
+  "bSampleCount": 15
+}

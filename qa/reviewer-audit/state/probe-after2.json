@@ -1,0 +1,429 @@
+[
+  {
+    "email": "reviewer.a@synth-uni-a.test",
+    "login": 200,
+    "dashboard": {
+      "status": 200,
+      "summary": {
+        "eligible_opportunities": 2,
+        "total_applicants": 3,
+        "pending_review": 0,
+        "accepted_students": 3,
+        "rejected_students": 0,
+        "expelled_students": 0,
+        "in_training_students": 2,
+        "completed_students": 1,
+        "eligible_students": 1,
+        "completion_letters_issued": 1,
+        "average_attendance": 83.34,
+        "average_pre_assessment_score": 47.5,
+        "average_post_assessment_score": 90,
+        "tasks_submitted": 3,
+        "task_submission_rate": 75
+      },
+      "recent": [
+        "طالب اصطناعي أ",
+        "طالبة اصطناعية أ٢",
+        "طالب اصطناعي أ"
+      ]
+    },
+    "students": {
+      "status": 200,
+      "rows": [
+        "طالب اصطناعي أ",
+        "طالبة اصطناعية أ٢",
+        "طالب اصطناعي أ"
+      ],
+      "summary_total": 3,
+      "participating_students": 3
+    },
+    "universityReport": {
+      "status": 200,
+      "total": 3,
+      "students": [
+        "طالب اصطناعي أ",
+        "طالبة اصطناعية أ٢",
+        "طالب اصطناعي أ"
+      ]
+    },
+    "opportunities": {
+      "status": 200,
+      "items": [
+        {
+          "title": "فرصة تدريب ميداني مشتركة اصطناعية",
+          "applicants": 1
+        },
+        {
+          "title": "فرصة تدريب ميداني اصطناعية",
+          "applicants": 2
+        }
+      ]
+    },
+    "opportunity_O1": {
+      "status": 200,
+      "students": [
+        "طالبة اصطناعية أ٢",
+        "طالب اصطناعي أ"
+      ]
+    },
+    "opportunity_O2": {
+      "status": 200,
+      "students": [
+        "طالب اصطناعي أ"
+      ]
+    },
+    "studentReports": {
+      "a1o1": 200,
+      "a2o1": 200,
+      "a3o1": 403,
+      "a4o1": 403,
+      "a5o1": 403,
+      "a6o1": 403,
+      "a1o2": 200,
+      "b1o2": 403,
+      "b2o2": 403
+    },
+    "evaluationReports": {
+      "status": 200
+    },
+    "supervisorGroups_O1": {
+      "status": 200,
+      "groups": [
+        {
+          "supervisor": "مراجع أكاديمي أ",
+          "students": [
+            "طالب اصطناعي أ",
+            "طالبة اصطناعية أ٢"
+          ]
+        }
+      ]
+    },
+    "supervisorGroups_O2": {
+      "status": 200,
+      "groups": [
+        {
+          "supervisor": "مراجع أكاديمي أ",
+          "students": [
+            "طالب اصطناعي أ"
+          ]
+        }
+      ]
+    },
+    "zipExplicitIds": {
+      "status": 403,
+      "type": "application/json",
+      "code": "REVIEWER_READ_ONLY"
+    },
+    "recordedLectures": {
+      "status": 200
+    },
+    "certificates": {
+      "status": 200,
+      "count": 0,
+      "total": null
+    },
+    "enrollmentsPending": {
+      "status": 403
+    },
+    "reportsUniversities": {
+      "status": 200
+    },
+    "generateUniversity": 403,
+    "usersList": {
+      "status": 403,
+      "count": 0
+    },
+    "selfServiceWrites": {
+      "sessionActivity": 200,
+      "navigation": 200,
+      "businessWriteBlocked": {
+        "status": 403,
+        "code": "REVIEWER_READ_ONLY"
+      }
+    },
+    "evaluationSupervisorNames": [
+      {
+        "student": "طالب اصطناعي أ",
+        "supervisor": "مراجع أكاديمي أ"
+      },
+      {
+        "student": "طالبة اصطناعية أ٢",
+        "supervisor": "مراجع أكاديمي أ"
+      }
+    ]
+  },
+  {
+    "email": "reviewer.a2@synth-uni-a.test",
+    "login": 200,
+    "dashboard": {
+      "status": 200,
+      "summary": {
+        "eligible_opportunities": 2,
+        "total_applicants": 2,
+        "pending_review": 0,
+        "accepted_students": 2,
+        "rejected_students": 0,
+        "expelled_students": 1,
+        "in_training_students": 1,
+        "completed_students": 0,
+        "eligible_students": 0,
+        "completion_letters_issued": 0,
+        "average_attendance": 50,
+        "average_pre_assessment_score": 35,
+        "average_post_assessment_score": null,
+        "tasks_submitted": 1,
+        "task_submission_rate": 25
+      },
+      "recent": [
+        "طالب اصطناعي أ٦",
+        "طالب اصطناعي أ٣"
+      ]
+    },
+    "students": {
+      "status": 200,
+      "rows": [
+        "طالب اصطناعي أ٦",
+        "طالب اصطناعي أ٣"
+      ],
+      "summary_total": 2,
+      "participating_students": 2
+    },
+    "universityReport": {
+      "status": 200,
+      "total": 2,
+      "students": [
+        "طالب اصطناعي أ٦",
+        "طالب اصطناعي أ٣"
+      ]
+    },
+    "opportunities": {
+      "status": 200,
+      "items": [
+        {
+          "title": "فرصة تدريب ميداني مشتركة اصطناعية",
+          "applicants": 0
+        },
+        {
+          "title": "فرصة تدريب ميداني اصطناعية",
+          "applicants": 2
+        }
+      ]
+    },
+    "opportunity_O1": {
+      "status": 200,
+      "students": [
+        "طالب اصطناعي أ٦",
+        "طالب اصطناعي أ٣"
+      ]
+    },
+    "opportunity_O2": {
+      "status": 200,
+      "students": []
+    },
+    "studentReports": {
+      "a1o1": 403,
+      "a2o1": 403,
+      "a3o1": 200,
+      "a4o1": 403,
+      "a5o1": 403,
+      "a6o1": 200,
+      "a1o2": 403,
+      "b1o2": 403,
+      "b2o2": 403
+    },
+    "evaluationReports": {
+      "status": 200
+    },
+    "supervisorGroups_O1": {
+      "status": 200,
+      "groups": [
+        {
+          "supervisor": "مراجع أكاديمي أ٢",
+          "students": [
+            "طالب اصطناعي أ٣",
+            "طالب اصطناعي أ٦"
+          ]
+        }
+      ]
+    },
+    "supervisorGroups_O2": {
+      "status": 200,
+      "groups": []
+    },
+    "zipExplicitIds": {
+      "status": 403,
+      "type": "application/json",
+      "code": "REVIEWER_READ_ONLY"
+    },
+    "recordedLectures": {
+      "status": 200
+    },
+    "certificates": {
+      "status": 200,
+      "count": 0,
+      "total": null
+    },
+    "enrollmentsPending": {
+      "status": 403
+    },
+    "reportsUniversities": {
+      "status": 200
+    },
+    "generateUniversity": 403,
+    "usersList": {
+      "status": 403,
+      "count": 0
+    },
+    "selfServiceWrites": {
+      "sessionActivity": 200,
+      "navigation": 200,
+      "businessWriteBlocked": {
+        "status": 403,
+        "code": "REVIEWER_READ_ONLY"
+      }
+    },
+    "evaluationSupervisorNames": [
+      {
+        "student": "طالب اصطناعي أ٣",
+        "supervisor": "مراجع أكاديمي أ٢"
+      },
+      {
+        "student": "طالب اصطناعي أ٦",
+        "supervisor": "مراجع أكاديمي أ٢"
+      }
+    ]
+  },
+  {
+    "email": "reviewer.b@synth-uni-b.test",
+    "login": 200,
+    "dashboard": {
+      "status": 200,
+      "summary": {
+        "eligible_opportunities": 1,
+        "total_applicants": 2,
+        "pending_review": 0,
+        "accepted_students": 2,
+        "rejected_students": 0,
+        "expelled_students": 0,
+        "in_training_students": 1,
+        "completed_students": 1,
+        "eligible_students": 0,
+        "completion_letters_issued": 0,
+        "average_attendance": null,
+        "average_pre_assessment_score": null,
+        "average_post_assessment_score": null,
+        "tasks_submitted": 0,
+        "task_submission_rate": null
+      },
+      "recent": [
+        "طالبة اصطناعية ب٢",
+        "طالب اصطناعي ب"
+      ]
+    },
+    "students": {
+      "status": 200,
+      "rows": [
+        "طالبة اصطناعية ب٢",
+        "طالب اصطناعي ب"
+      ],
+      "summary_total": 2,
+      "participating_students": 2
+    },
+    "universityReport": {
+      "status": 200,
+      "total": 2,
+      "students": [
+        "طالبة اصطناعية ب٢",
+        "طالب اصطناعي ب"
+      ]
+    },
+    "opportunities": {
+      "status": 200,
+      "items": [
+        {
+          "title": "فرصة تدريب ميداني مشتركة اصطناعية",
+          "applicants": 2
+        }
+      ]
+    },
+    "opportunity_O1": {
+      "status": 404,
+      "students": []
+    },
+    "opportunity_O2": {
+      "status": 200,
+      "students": [
+        "طالبة اصطناعية ب٢",
+        "طالب اصطناعي ب"
+      ]
+    },
+    "studentReports": {
+      "a1o1": 403,
+      "a2o1": 403,
+      "a3o1": 403,
+      "a4o1": 403,
+      "a5o1": 403,
+      "a6o1": 403,
+      "a1o2": 403,
+      "b1o2": 200,
+      "b2o2": 200
+    },
+    "evaluationReports": {
+      "status": 200
+    },
+    "supervisorGroups_O1": {
+      "status": 403,
+      "groups": []
+    },
+    "supervisorGroups_O2": {
+      "status": 200,
+      "groups": [
+        {
+          "supervisor": "مراجع أكاديمي ب",
+          "students": [
+            "طالب اصطناعي ب",
+            "طالبة اصطناعية ب٢"
+          ]
+        }
+      ]
+    },
+    "zipExplicitIds": {
+      "status": 403,
+      "type": "application/json",
+      "code": "REVIEWER_READ_ONLY"
+    },
+    "recordedLectures": {
+      "status": 403
+    },
+    "certificates": {
+      "status": 200,
+      "count": 0,
+      "total": null
+    },
+    "enrollmentsPending": {
+      "status": 403
+    },
+    "reportsUniversities": {
+      "status": 200
+    },
+    "generateUniversity": 403,
+    "usersList": {
+      "status": 403,
+      "count": 0
+    },
+    "selfServiceWrites": {
+      "sessionActivity": 200,
+      "navigation": 200,
+      "businessWriteBlocked": {
+        "status": 403,
+        "code": "REVIEWER_READ_ONLY"
+      }
+    },
+    "evaluationSupervisorNames": []
+  },
+  {
+    "email": "reviewer.nouni@phase8b.test",
+    "login": 401,
+    "loginCode": "PORTAL_REQUIRED"
+  }
+]

@@ -8,7 +8,7 @@ import { DataTable } from '../../../components/tables/DataTable.jsx';
 import { LoadingSpinner } from '../../../components/common/LoadingSpinner.jsx';
 import { StatusBadge } from '../../../components/admin/StatusBadge.jsx';
 import { TaskProgressBadge } from '../../../features/fieldTraining/TaskProgressBadge.jsx';
-import { useAuth } from '../../../features/auth/index.js';
+import { useAuth, resolveAuthUniversityId } from '../../../features/auth/index.js';
 import { useTenant } from '../../../features/tenant/index.js';
 import { ROLES } from '../../../constants/roles.js';
 import { getApiErrorMessage } from '../../../services/apiHelpers.js';
@@ -19,6 +19,7 @@ import {
   generateEvaluationReports,
 } from '../../../features/fieldTrainingEvaluation/fieldTrainingEvaluation.service.js';
 import { SupervisorStudentGroups } from '../../admin/fieldTraining/components/manage/SupervisorStudentGroups.jsx';
+import { formatFtDateRange } from '../../../features/fieldTraining/fieldTrainingUi.js';
 
 const STATUS_VARIANT = {
   PASSED: 'success',
@@ -33,13 +34,18 @@ export function FieldTrainingEvaluationReportsPage({ mode = 'admin', apiScope })
   const scope = apiScope || (mode === 'reviewer' || mode === 'academic' ? 'academic' : mode);
   const { t, i18n } = useTranslation('fieldTrainingEvaluation');
   const { t: tCommon } = useTranslation('common');
+  const { t: tReports } = useTranslation('fieldTrainingReports');
+  const unavailable = tReports('common.unavailable');
+  const dateLocale = i18n.language?.startsWith('ar') ? 'ar' : 'en';
   const { user } = useAuth();
   const { scopeId, isAllTenantsSelected } = useTenant();
   const qc = useQueryClient();
   const universityId =
-    user?.role === ROLES.SUPER_ADMIN && !isAllTenantsSelected
-      ? scopeId
-      : user?.universityId || user?.university_id || scopeId;
+    scope === 'academic'
+      ? resolveAuthUniversityId(user)
+      : user?.role === ROLES.SUPER_ADMIN && !isAllTenantsSelected
+        ? scopeId
+        : user?.universityId || user?.university_id || scopeId;
   const [filters, setFilters] = useState({ generated: 'all' });
   const [selected, setSelected] = useState(() => new Set());
   const [message, setMessage] = useState('');
@@ -76,7 +82,7 @@ export function FieldTrainingEvaluationReportsPage({ mode = 'admin', apiScope })
       setMessage(
         t('page.zipSummary', {
           selected: meta.selected || selected.size,
-          included: meta.included || 'غير متوفر',
+          included: meta.included ?? 0,
           missing: meta.missing || '0',
           failed: meta.failed || '0',
         })
@@ -120,8 +126,7 @@ export function FieldTrainingEvaluationReportsPage({ mode = 'admin', apiScope })
       {
         key: 'period',
         label: t('page.period'),
-        render: (row) =>
-          row.trainingStart ? `${new Date(row.trainingStart).toLocaleDateString()} – ${row.trainingEnd ? new Date(row.trainingEnd).toLocaleDateString() : ''}` : 'غير متوفر',
+        render: (row) => formatFtDateRange(row.trainingStart, row.trainingEnd, i18n.language) || unavailable,
       },
       { key: 'attendance', label: t('page.attendance') },
       { key: 'actualHours', label: t('page.hours') },
@@ -129,7 +134,7 @@ export function FieldTrainingEvaluationReportsPage({ mode = 'admin', apiScope })
         key: 'taskProgress',
         label: t('page.taskProgress'),
         render: (row) =>
-          row.task_progress?.display ? <TaskProgressBadge progress={row.task_progress} /> : 'غير متوفر',
+          row.task_progress?.display ? <TaskProgressBadge progress={row.task_progress} /> : unavailable,
       },
       { key: 'professionalTotal', label: t('page.professional') },
       { key: 'finalScore', label: t('page.finalScore') },
@@ -145,7 +150,7 @@ export function FieldTrainingEvaluationReportsPage({ mode = 'admin', apiScope })
               })}
             </StatusBadge>
           ) : (
-            'غير متوفر'
+            unavailable
           ),
       },
       {
@@ -157,14 +162,20 @@ export function FieldTrainingEvaluationReportsPage({ mode = 'admin', apiScope })
               {t(`status.${row.finalStatus}`, { lng: i18n.language?.startsWith('ar') ? 'ar' : undefined })}
             </StatusBadge>
           ) : (
-            'غير متوفر'
+            unavailable
           ),
       },
-      { key: 'reportStatus', label: t('page.reportStatus') },
+      {
+        key: 'reportStatus',
+        label: t('page.reportStatus'),
+        render: (row) =>
+          row.reportStatus ? t(`reportStatus.${row.reportStatus}`, { defaultValue: row.reportStatus }) : unavailable,
+      },
       {
         key: 'generatedAt',
         label: t('page.generatedAt'),
-        render: (row) => (row.generatedAt ? new Date(row.generatedAt).toLocaleString() : 'غير متوفر'),
+        render: (row) =>
+          row.generatedAt ? new Date(row.generatedAt).toLocaleString(dateLocale) : unavailable,
       },
       {
         key: 'actions',
@@ -179,7 +190,7 @@ export function FieldTrainingEvaluationReportsPage({ mode = 'admin', apiScope })
           ) : null,
       },
     ],
-    [i18n.language, scope, selected, t]
+    [i18n.language, scope, selected, t, unavailable, dateLocale]
   );
 
   const missingIds = reports.filter((row) => !row.id && row.applicationId).map((row) => row.applicationId);

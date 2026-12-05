@@ -123,9 +123,15 @@ export function formatFtDate(value) {
   return s.length >= 10 ? s.slice(0, 10) : s;
 }
 
-export function formatFtDateRange(start, end) {
+export function formatFtDateRange(start, end, lng = 'ar') {
   const a = formatFtDate(start);
   const b = formatFtDate(end);
+  if (!String(lng || 'ar').startsWith('ar')) {
+    if (a && b) return `${a} – ${b}`;
+    if (a) return `From ${a}`;
+    if (b) return `Until ${b}`;
+    return null;
+  }
   if (a && b) return `من ${a} إلى ${b}`;
   if (a) return `من ${a}`;
   if (b) return `حتى ${b}`;

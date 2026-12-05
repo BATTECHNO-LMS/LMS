@@ -39,9 +39,11 @@ function DetailGrid({ items }) {
 }
 
 export function FieldTrainingStudentReportPage({ basePath, applicationId, mode = 'admin' }) {
-  const { t } = useTranslation('fieldTrainingReports');
+  const { t, i18n } = useTranslation('fieldTrainingReports');
   const { t: tCommon } = useTranslation('common');
+  const { t: tFt } = useTranslation('fieldTraining');
   const { user } = useAuth();
+  const [tab, setTab] = useState('summary');
   const [exporting, setExporting] = useState(null);
   const [exportError, setExportError] = useState(null);
   const [letterBusy, setLetterBusy] = useState('');
@@ -60,6 +62,8 @@ export function FieldTrainingStudentReportPage({ basePath, applicationId, mode =
 
   const attendance = data?.attendance_summary ?? {};
   const letter = data?.completion_letter ?? {};
+  const ftLabel = (group, value) => (value ? tFt(`${group}.${value}`, { defaultValue: value }) : null);
+  const listSeparator = i18n.language?.startsWith('ar') ? '، ' : ', ';
 
   async function handleExport(format) {
     if (exporting) return;
@@ -84,10 +88,15 @@ export function FieldTrainingStudentReportPage({ basePath, applicationId, mode =
             [t('student.university'), data.student?.university?.name],
             [t('student.universitySpecialty'), data.student?.university_specialty_label],
             [t('student.canonicalSpecialty'), data.student?.canonical_specialty_label],
-            [t('student.accountStatus'), data.student?.account_status],
+            [
+              t('student.accountStatus'),
+              data.student?.account_status
+                ? tCommon(`status.${data.student.account_status}`, { defaultValue: data.student.account_status })
+                : null,
+            ],
           ]
         : [],
-    [data, t]
+    [data, t, tCommon]
   );
 
   return (
@@ -158,7 +167,7 @@ export function FieldTrainingStudentReportPage({ basePath, applicationId, mode =
               [t('hours.completed'), data.executive_summary?.completed_hours ?? t('common.unavailable')],
               [t('hours.required'), data.executive_summary?.required_hours ?? t('common.unavailable')],
               [t('table.taskProgress'), data.executive_summary?.task_progress?.display ?? t('common.unavailable')],
-              [t('student.trainingStatus'), data.executive_summary?.training_status_label ?? data.application?.training_status],
+              [t('student.trainingStatus'), data.executive_summary?.training_status_label ?? ftLabel('trainingStatus', data.application?.training_status)],
               [t('letter.issued'), data.executive_summary?.certificate_status_label],
             ].map(([label, value]) => (
               <div key={label} className="ft-report-mini-kpi">
@@ -201,7 +210,7 @@ export function FieldTrainingStudentReportPage({ basePath, applicationId, mode =
                 [t('opportunity.track'), data.opportunity?.training_track?.name_ar ?? data.opportunity?.training_track?.name_en],
                 [t('opportunity.instructor'), data.opportunity?.assigned_instructor?.full_name],
                 [t('opportunity.dates'), formatFtDateRange(data.opportunity?.start_date, data.opportunity?.end_date) || t('common.unavailable')],
-                [t('opportunity.mode'), data.opportunity?.training_mode],
+                [t('opportunity.mode'), ftLabel('modes', data.opportunity?.training_mode)],
                 [t('opportunity.location'), data.opportunity?.location],
               ]}
             />
@@ -211,8 +220,8 @@ export function FieldTrainingStudentReportPage({ basePath, applicationId, mode =
             <DetailGrid
               items={[
                 [t('application.submittedAt'), formatFtDate(data.application?.created_at)],
-                [t('application.status'), data.application?.status],
-                [t('application.trainingStatus'), data.application?.training_status],
+                [t('application.status'), ftLabel('applicationStatus', data.application?.status)],
+                [t('application.trainingStatus'), ftLabel('trainingStatus', data.application?.training_status)],
                 [t('table.taskProgress'), data.application?.task_progress?.display ?? data.executive_summary?.task_progress?.display],
                 [t('application.adminNote'), data.application?.admin_note],
                 [t('application.expulsionReason'), data.application?.expulsion_reason],
@@ -226,7 +235,7 @@ export function FieldTrainingStudentReportPage({ basePath, applicationId, mode =
             <DetailGrid
               items={[
                 [t('assessment.score'), data.pre_assessment?.score],
-                [t('assessment.level'), data.pre_assessment?.level],
+                [t('assessment.level'), ftLabel('knowledgeLevel', data.pre_assessment?.level)],
                 [t('assessment.submittedAt'), formatFtDate(data.pre_assessment?.submitted_at)],
               ]}
             />
@@ -267,7 +276,7 @@ export function FieldTrainingStudentReportPage({ basePath, applicationId, mode =
               rows={(data.sessions ?? []).map((session) => ({
                 id: session.id,
                 title: session.title,
-                session_date: `${session.session_date ?? ''} ${session.start_time ?? ''}`.trim(),
+                session_date: [formatFtDate(session.session_date), session.start_time].filter(Boolean).join(' · '),
                 attendance_status:
                   session.attendance_status_label ||
                   (session.attendance?.status
@@ -411,10 +420,10 @@ export function FieldTrainingStudentReportPage({ basePath, applicationId, mode =
           <SectionCard title={t('sections.eligibility')}>
             <DetailGrid
               items={[
-                [t('student.trainingStatus'), data.completion_decision?.final_status_label ?? data.application?.training_status],
-                [t('eligibility.status'), data.completion_decision?.eligibility],
+                [t('student.trainingStatus'), data.completion_decision?.final_status_label ?? ftLabel('trainingStatus', data.application?.training_status)],
+                [t('eligibility.status'), ftLabel('eligibility', data.completion_decision?.eligibility)],
                 [t('letter.issuedAt'), formatFtDate(data.completion_decision?.completion_date)],
-                [t('eligibility.missing'), (data.completion_decision?.missing_requirements || []).join('ØŒ ') || t('common.unavailable')],
+                [t('eligibility.missing'), (data.completion_decision?.missing_requirements || []).join(listSeparator) || t('common.unavailable')],
               ]}
             />
           </SectionCard>
