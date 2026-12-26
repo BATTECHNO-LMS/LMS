@@ -148,8 +148,8 @@ test.describe('Field training integration', { concurrency: 1 }, () => {
         assigned_instructor_id: instructor.id,
         location: 'عمان',
         training_mode: 'hybrid',
-        // One 10:00–11:00 attended session below = 1 completed hour; must match for eligibility.
-        required_training_hours: 1,
+        // Completion letters require 140 recorded hours; attendance alone does not write completed hours.
+        required_training_hours: 140,
         description: 'وصف كامل لفرصة تدريب ميداني للاختبار التكاملي.',
         requires_pre_assessment: true,
         requires_post_assessment: true,
@@ -197,6 +197,7 @@ test.describe('Field training integration', { concurrency: 1 }, () => {
       .send({
         type: 'pre',
         title: 'التقييم القبلي',
+        closes_at: nextWeekDateOnly() + 'T23:59:00+03:00',
         questions: [
           {
             question_text: 'سؤال 1',
@@ -209,9 +210,10 @@ test.describe('Field training integration', { concurrency: 1 }, () => {
     assert.strictEqual(preCreate.status, 201);
     ctx.preAssessmentId = preCreate.body.data.assessment.id;
 
-    await request(app)
+    const prePublish = await request(app)
       .post(`/api/v1/admin/field-training/assessments/${ctx.preAssessmentId}/publish`)
       .set('Authorization', bearerForUser(admin));
+    assert.strictEqual(prePublish.status, 200, JSON.stringify(prePublish.body));
 
     const preQ = await prisma.field_training_assessment_questions.findFirst({
       where: { assessment_id: ctx.preAssessmentId },
@@ -329,6 +331,7 @@ test.describe('Field training integration', { concurrency: 1 }, () => {
       .send({
         type: 'post',
         title: 'التقييم البعدي',
+        closes_at: nextWeekDateOnly() + 'T23:59:00+03:00',
         questions: [
           {
             question_text: 'سؤال بعدي',
@@ -338,10 +341,12 @@ test.describe('Field training integration', { concurrency: 1 }, () => {
           },
         ],
       });
+    assert.strictEqual(postCreate.status, 201, JSON.stringify(postCreate.body));
     ctx.postAssessmentId = postCreate.body.data.assessment.id;
-    await request(app)
+    const postPublish = await request(app)
       .post(`/api/v1/admin/field-training/assessments/${ctx.postAssessmentId}/publish`)
       .set('Authorization', bearerForUser(admin));
+    assert.strictEqual(postPublish.status, 200, JSON.stringify(postPublish.body));
 
     const postQ = await prisma.field_training_assessment_questions.findFirst({
       where: { assessment_id: ctx.postAssessmentId },
@@ -350,6 +355,29 @@ test.describe('Field training integration', { concurrency: 1 }, () => {
       .post(`/api/v1/student/field-training/assessments/${ctx.postAssessmentId}/submit`)
       .set('Authorization', bearerForUser(student))
       .send({ answers: { [postQ.id]: true } });
+
+    // Attendance percentage and completed hours are separate gates.
+    // One attended hour must be recorded explicitly before eligibility.
+    const hoursRes = await request(app)
+      .patch(`/api/v1/admin/field-training/applications/${ctx.applicationId}/hours`)
+      .set('Authorization', bearerForUser(admin))
+      .send({ completed_hours: 140, note: 'ساعات مكتملة وفق الحد الأدنى لكتاب الإنهاء' });
+    assert.strictEqual(hoursRes.status, 200, JSON.stringify(hoursRes.body));
+
+    const ratingRes = await request(app)
+      .post(`/api/v1/admin/field-training/applications/${ctx.applicationId}/supervisor-ratings`)
+      .set('Authorization', bearerForUser(admin))
+      .send({
+        thinking_and_initiative: 5,
+        problem_solving: 5,
+        teamwork: 5,
+        professional_conduct: 5,
+        supervisor_cooperation: 5,
+        rules_compliance: 5,
+        notes: 'تقييم مهني مكتمل للاختبار التكاملي',
+        source: 'MANUAL_AUTHORIZED_EVALUATION',
+      });
+    assert.strictEqual(ratingRes.status, 201, JSON.stringify(ratingRes.body));
 
     const appRow = await prisma.field_training_applications.findUnique({
       where: { id: ctx.applicationId },
@@ -363,7 +391,7 @@ test.describe('Field training integration', { concurrency: 1 }, () => {
     const letterRes = await request(app)
       .post(`/api/v1/admin/field-training/applications/${ctx.applicationId}/issue-completion-letter`)
       .set('Authorization', bearerForUser(admin));
-    assert.strictEqual(letterRes.status, 201);
+    assert.strictEqual(letterRes.status, 201, JSON.stringify(letterRes.body));
 
     const dl = await request(app)
       .get(`/api/v1/student/field-training/completion-letters/${ctx.applicationId}/download`)
@@ -394,7 +422,10 @@ test.describe('Field training integration', { concurrency: 1 }, () => {
     const letterRes = await request(app)
       .get(`/api/v1/student/field-training/completion-letters/${ctx.applicationId}/download`)
       .set('Authorization', bearerForUser(student));
-    assert.strictEqual(letterRes.status, 403);
+    // Expelled students are denied. The completion-letter gate reports the
+    // application state as no longer valid (409) rather than a generic 403.
+    assert.strictEqual(letterRes.status, 409, JSON.stringify(letterRes.body));
+    assert.equal(letterRes.body.code, 'COMPLETION_LETTER_NOT_CURRENTLY_VALID');
   });
 
   test('student cannot download another student submission', async (t) => {
@@ -517,7 +548,7 @@ test.describe('Field training integration', { concurrency: 1 }, () => {
 
     const crossUniRes = await request(app)
       .get('/api/v1/academic/field-training/reports/university')
-      .query({ university_id: '00000000-0000-0000-0000-000000000001' })
+      .query({ university_id: '00000000-0000-4000-8000-000000000001' })
       .set('Authorization', bearerForUser(reviewerUser));
     assert.strictEqual(crossUniRes.status, 403);
 
