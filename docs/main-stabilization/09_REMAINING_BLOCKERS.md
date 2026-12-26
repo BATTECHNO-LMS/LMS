@@ -14,6 +14,10 @@
 - PDF generation with Puppeteer 25 on the CI Node 20 runtime. Puppeteer 25 declares Node `>=22.12.0`.
 - GitHub Actions on the remediated tree, because push is forbidden.
 
+## CI note after the first branch push
+
+The first GitHub Actions run on `86832ea` failed `backend-unit` and `backend-empty-db-reproducibility` during `npm ci`. `bcrypt@5.1.1` could not extract its prebuilt binary after `tar` was overridden to 8.2.1. `secret-scan` failed on the historical Neon URL, which is the unresolved exposure above.
+
 ## Residual non-blocking findings
 
 - Backend audit still reports 2 moderate `uuid` findings through `exceljs`. They do not fail `--audit-level=high`.

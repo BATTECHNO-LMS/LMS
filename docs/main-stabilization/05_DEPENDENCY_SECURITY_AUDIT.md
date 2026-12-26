@@ -15,6 +15,7 @@ Backend:
 - `npm audit fix` without `--force`
 - `puppeteer` `^24.43.1` → `^25.19.0`
 - `zod` `^3.24.1` → `^4.6.7`
+- `bcrypt` `^5.1.1` → `^6.0.0`, because the `tar@^8.2.1` override broke `bcrypt@5.1.1` prebuilt install on Node 20
 - overrides: `tar@^8.2.1`, `unzipper@^0.12.5`, `deepmerge-ts@^9.0.0`, `effect@3.22.6`
 - `prisma` was left on 6.x. The audit fix path for Prisma was a major upgrade and was not forced.
 
