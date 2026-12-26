@@ -366,6 +366,7 @@ describe('baselineManifest (DB-MIGRATION-003)', () => {
       // Post-assurance migrations exist after cutoff by design (baseline v1 still resolves 27).
       '20261020140000_field_training_logbook_portfolio_notifications',
       '20261020160000_field_training_phase3_qr_intervention_external',
+      '20261226180000_institution_recorded_lectures_parity',
     ]);
   });
 

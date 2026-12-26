@@ -268,6 +268,103 @@ router.get(
   validateRequest({ params: v.materialIdParam }),
   c.getMaterialPlaybackUrl
 );
+const {
+  recordedLectureHeartbeatLimiter,
+} = require('../fieldTraining/fieldTraining.recordedLectures.heartbeatRateLimit.middleware');
+
+router.post(
+  '/programs/:programId/recorded-lectures/youtube/preview',
+  authenticate,
+  manage,
+  validateRequest({ params: v.programIdParam, body: v.youtubeUrlBody }),
+  c.previewYoutubeRecordedLecture
+);
+router.post(
+  '/programs/:programId/recorded-lectures/youtube/import',
+  authenticate,
+  manage,
+  validateRequest({ params: v.programIdParam, body: v.youtubeUrlBody }),
+  c.importYoutubeRecordedLecture
+);
+router.post(
+  '/programs/:programId/recorded-lectures/youtube/playlist/preview',
+  authenticate,
+  manage,
+  validateRequest({ params: v.programIdParam, body: v.youtubeUrlBody }),
+  c.previewYoutubeRecordedLecturePlaylist
+);
+router.post(
+  '/programs/:programId/recorded-lectures/youtube/playlist/import',
+  authenticate,
+  manage,
+  validateRequest({ params: v.programIdParam, body: v.youtubePlaylistImportBody }),
+  c.importYoutubeRecordedLecturePlaylist
+);
+router.post(
+  '/programs/:programId/recorded-lectures/youtube/playlist/sync/preview',
+  authenticate,
+  manage,
+  validateRequest({ params: v.programIdParam, body: v.youtubePlaylistSyncBody }),
+  c.previewYoutubeRecordedLecturePlaylistSync
+);
+router.post(
+  '/programs/:programId/recorded-lectures/youtube/playlist/sync',
+  authenticate,
+  manage,
+  validateRequest({ params: v.programIdParam, body: v.youtubePlaylistSyncBody }),
+  c.applyYoutubeRecordedLecturePlaylistSync
+);
+router.patch(
+  '/programs/:programId/recorded-lectures/reorder',
+  authenticate,
+  manage,
+  validateRequest({ params: v.programIdParam, body: v.reorderLecturesBody }),
+  c.reorderRecordedLectures
+);
+router.get(
+  '/programs/:programId/recorded-lectures/progress-summary',
+  authenticate,
+  anyRole,
+  validateRequest({ params: v.programIdParam, query: v.progressRosterQuery }),
+  c.getRecordedLectureProgramSummary
+);
+router.get(
+  '/programs/:programId/recorded-lectures/:lectureId/progress',
+  authenticate,
+  anyRole,
+  validateRequest({ params: v.programLectureParam }),
+  c.getRecordedLectureWatchProgress
+);
+router.post(
+  '/programs/:programId/recorded-lectures/:lectureId/watch-session',
+  authenticate,
+  anyRole,
+  validateRequest({ params: v.programLectureParam, body: v.watchSessionBody }),
+  c.startRecordedLectureWatchSession
+);
+router.post(
+  '/programs/:programId/recorded-lectures/:lectureId/heartbeat',
+  authenticate,
+  anyRole,
+  recordedLectureHeartbeatLimiter,
+  validateRequest({ params: v.programLectureParam, body: v.heartbeatBody }),
+  c.heartbeatRecordedLecture
+);
+router.post(
+  '/programs/:programId/recorded-lectures/:lectureId/player-event',
+  authenticate,
+  anyRole,
+  recordedLectureHeartbeatLimiter,
+  validateRequest({ params: v.programLectureParam, body: v.heartbeatBody }),
+  c.playerEventRecordedLecture
+);
+router.get(
+  '/programs/:programId/recorded-lectures/:lectureId',
+  authenticate,
+  anyRole,
+  validateRequest({ params: v.programLectureParam }),
+  c.getLearnerLecture
+);
 router.get(
   '/programs/:programId/recorded-lectures',
   authenticate,
@@ -282,6 +379,13 @@ router.post(
   validateRequest({ params: v.programIdParam, body: v.createRecordedLectureBody }),
   c.createRecordedLecture
 );
+router.get(
+  '/recorded-lectures/:lectureId/students',
+  authenticate,
+  anyRole,
+  validateRequest({ params: v.lectureIdParam, query: v.progressRosterQuery }),
+  c.listRecordedLectureStudentProgress
+);
 router.patch(
   '/recorded-lectures/:lectureId',
   authenticate,
@@ -289,12 +393,26 @@ router.patch(
   validateRequest({ params: v.lectureIdParam, body: v.recordedLectureBody }),
   c.updateRecordedLecture
 );
+router.patch(
+  '/recorded-lectures/:lectureId/status',
+  authenticate,
+  manage,
+  validateRequest({ params: v.lectureIdParam, body: v.lectureStatusBody }),
+  c.changeRecordedLectureStatus
+);
 router.post(
   '/recorded-lectures/:lectureId/publish',
   authenticate,
   manage,
   validateRequest({ params: v.lectureIdParam, body: v.publishLectureBody }),
   c.publishRecordedLecture
+);
+router.post(
+  '/recorded-lectures/:lectureId/hide',
+  authenticate,
+  manage,
+  validateRequest({ params: v.lectureIdParam }),
+  c.hideRecordedLecture
 );
 router.delete(
   '/recorded-lectures/:lectureId',

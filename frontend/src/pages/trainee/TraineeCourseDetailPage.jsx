@@ -15,6 +15,7 @@ import {
   downloadTaskInstructionFile,
 } from '../../features/training/training.service.js';
 import { TraineeTaskCard } from '../../features/training/components/taskSubmission/TraineeTaskCard.jsx';
+import { TraineeRecordedLecturesTab } from '../../features/training/components/TraineeRecordedLecturesTab.jsx';
 import {
   TrainingAssessmentAttemptPanel,
   EvaluationWizard,
@@ -307,40 +308,7 @@ export function TraineeCourseDetailPage() {
 
       {tab === 'lectures' ? (
         <SectionCard title="المحاضرات المسجلة">
-          {tabLoading && data.recordedLectures == null ? (
-            <LoadingSpinner />
-          ) : (data.recordedLectures || []).length ? (
-            <ul className="simple-list course-lecture-list">
-              {data.recordedLectures.map((lec) => (
-                <li key={lec.id} className="course-lecture-card">
-                  <strong>{lec.title}</strong>
-                  {lec.description ? (
-                    <div className="auth-register__helper">{lec.description}</div>
-                  ) : null}
-                  <div className="auth-register__helper">
-                    المدة:{' '}
-                    {lec.durationSeconds != null
-                      ? [
-                          Math.floor(lec.durationSeconds / 3600),
-                          Math.floor((lec.durationSeconds % 3600) / 60),
-                          Math.floor(lec.durationSeconds % 60),
-                        ]
-                          .map((v) => String(v).padStart(2, '0'))
-                          .join(':')
-                      : '—'}
-                  </div>
-                  <Link
-                    className="btn btn--primary btn--sm"
-                    to={`/trainee/courses/${programId}/lectures/${lec.id}`}
-                  >
-                    مشاهدة المحاضرة
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyState title="لا توجد محاضرات مسجلة حتى الآن." />
-          )}
+          <TraineeRecordedLecturesTab programId={programId} />
         </SectionCard>
       ) : null}
 
@@ -507,9 +475,37 @@ export function TraineeCourseDetailPage() {
               <dd>{data.progress?.attendancePct ?? 0}%</dd>
             </div>
             <div className="detail-list__row">
-              <dt>الساعات</dt>
-              <dd>{data.progress?.hoursCompleted ?? 0}</dd>
+              <dt>الساعات المعتمدة</dt>
+              <dd>
+                {data.progress?.hoursCompleted ?? 0}
+                {data.progress?.hoursRemaining != null ? ` — المتبقي: ${data.progress.hoursRemaining}` : ''}
+              </dd>
             </div>
+            {data.progress?.recordedLectures ? (
+              <>
+                <div className="detail-list__row">
+                  <dt>المحاضرات المسجلة</dt>
+                  <dd>
+                    {data.progress.recordedLectures.completedCount ?? 0} / {data.progress.recordedLectures.lectureCount ?? 0}
+                    {data.progress.recordedLectures.completionPct != null
+                      ? ` (${data.progress.recordedLectures.completionPct}%)`
+                      : ''}
+                  </dd>
+                </div>
+                <div className="detail-list__row">
+                  <dt>مدة المشاهدة الفعلية</dt>
+                  <dd>{data.progress.recordedLectures.watchedDurationSeconds ?? 0} ث</dd>
+                </div>
+                <div className="detail-list__row">
+                  <dt>المدة المتاحة للمحاضرات</dt>
+                  <dd>{data.progress.recordedLectures.availableDurationSeconds ?? 0} ث</dd>
+                </div>
+                <div className="detail-list__row">
+                  <dt>ملاحظة الساعات</dt>
+                  <dd>{data.progress.recordedLectures.recognizedHoursNote}</dd>
+                </div>
+              </>
+            ) : null}
             <div className="detail-list__row">
               <dt>الاختبار القبلي</dt>
               <dd>

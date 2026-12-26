@@ -131,6 +131,33 @@ async function renderTrainingReportExcel(report, { includeRaw = false } = {}) {
     );
   }
 
+  if (snap.recordedLectures) {
+    addKvSheet(wb, '04ج_المحاضرات_المسجلة', 'المحاضرات المسجلة', [
+      ['عدد المحاضرات', snap.recordedLectures.lectureCount],
+      ['المحاضرات المكتملة', snap.recordedLectures.completedCount],
+      ['المدة المتاحة (ث)', snap.recordedLectures.availableDurationSeconds],
+      ['مدة المشاهدة الفعلية (ث)', snap.recordedLectures.watchedDurationSeconds],
+      ['نسبة إكمال المحاضرات', snap.recordedLectures.completionPct],
+      ['ساعات مكتملة معتمدة', snap.attendance?.hoursCompleted],
+      ['الساعات المتبقية', snap.attendance?.hoursRemaining],
+      ['ملاحظة الساعات', snap.recordedLectures.recognizedHoursNote],
+    ]);
+    if (snap.recordedLectures.lectures?.length) {
+      addTableSheet(
+        wb,
+        '04د_تفاصيل_المحاضرات',
+        ['المحاضرة', 'المدة', 'المشاهدة', 'التقدم', 'الحالة'],
+        snap.recordedLectures.lectures.map((row) => [
+          row.title,
+          row.durationSeconds,
+          row.uniqueWatchedSeconds,
+          row.progressPercentage,
+          row.watchStatus,
+        ])
+      );
+    }
+  }
+
   addKvSheet(wb, '05_الاختبار_القبلي', 'الاختبار القبلي', [
     ['المتوسط', snap.preTest?.average ?? snap.preTest?.score],
     ['الوسيط', snap.preTest?.median],

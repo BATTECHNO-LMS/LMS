@@ -212,6 +212,34 @@ function renderIndividualSections(snap) {
     )}`
   );
 
+  if (snap.recordedLectures) {
+    add(
+      'recorded-lectures',
+      'المحاضرات المسجلة',
+      `${table(
+        ['المحاضرات', 'المكتمل', 'المدة المتاحة (ث)', 'مدة المشاهدة الفعلية (ث)', 'نسبة الإكمال'],
+        [[
+          snap.recordedLectures.lectureCount,
+          snap.recordedLectures.completedCount,
+          snap.recordedLectures.availableDurationSeconds,
+          snap.recordedLectures.watchedDurationSeconds,
+          snap.recordedLectures.completionPct,
+        ]]
+      )}
+      <div class="callout">${escapeHtml(snap.recordedLectures.recognizedHoursNote || '')}</div>
+      ${table(
+        ['المحاضرة', 'المدة', 'المشاهدة', 'التقدم', 'الحالة'],
+        (snap.recordedLectures.lectures || []).map((row) => [
+          row.title,
+          row.durationSeconds,
+          row.uniqueWatchedSeconds,
+          row.progressPercentage,
+          row.watchStatus,
+        ])
+      )}`
+    );
+  }
+
   add(
     'learning',
     'قياس أثر التعلّم',

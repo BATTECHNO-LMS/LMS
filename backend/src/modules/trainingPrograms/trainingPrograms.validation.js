@@ -163,6 +163,8 @@ const recordedLectureBody = z.object({
   cohort_id: z.string().uuid().optional().nullable(),
   session_id: z.string().uuid().optional().nullable(),
   thumbnail_url: z.string().max(2000).optional().nullable(),
+  status: z.string().max(20).optional(),
+  lecture_status: z.string().max(20).optional(),
   meta: z.record(z.string(), z.any()).optional().nullable(),
 });
 
@@ -173,6 +175,79 @@ const createRecordedLectureBody = recordedLectureBody.extend({
 const publishLectureBody = z.object({
   publish: z.boolean().optional(),
   unpublish: z.boolean().optional(),
+});
+
+const youtubeUrlBody = z.object({
+  url: z.string().trim().min(1).max(2000),
+});
+
+const youtubePlaylistImportBody = z.object({
+  url: z.string().trim().min(1).max(2000),
+  import_all: z.coerce.boolean().optional(),
+  importAll: z.coerce.boolean().optional(),
+  video_ids: z.array(z.string().trim().min(1).max(128)).max(2000).optional(),
+  videoIds: z.array(z.string().trim().min(1).max(128)).max(2000).optional(),
+});
+
+const youtubePlaylistSyncBody = z.object({
+  playlist_id: z.string().trim().min(1).max(128).optional(),
+  playlistId: z.string().trim().min(1).max(128).optional(),
+  import_all: z.coerce.boolean().optional(),
+  importAll: z.coerce.boolean().optional(),
+  import_new: z.coerce.boolean().optional(),
+  hide_removed: z.coerce.boolean().optional(),
+  hideRemoved: z.coerce.boolean().optional(),
+  video_ids: z.array(z.string().trim().min(1).max(128)).max(2000).optional(),
+  videoIds: z.array(z.string().trim().min(1).max(128)).max(2000).optional(),
+});
+
+const reorderLecturesBody = z
+  .object({
+    lecture_ids: z.array(z.string().uuid()).max(2000).optional(),
+    lectureIds: z.array(z.string().uuid()).max(2000).optional(),
+  })
+  .transform((body) => ({
+    lecture_ids: Array.isArray(body.lecture_ids) ? body.lecture_ids : body.lectureIds || [],
+  }));
+
+const lectureStatusBody = z.object({
+  status: z.string().trim().min(1).max(20),
+});
+
+const programLectureParam = z.object({
+  programId: z.string().uuid(),
+  lectureId: z.string().uuid(),
+});
+
+const watchSessionBody = z.object({
+  watchSessionId: z.string().uuid().optional(),
+  watch_session_id: z.string().uuid().optional(),
+});
+
+const heartbeatBody = z.object({
+  watchSessionId: z.string().uuid().optional(),
+  watch_session_id: z.string().uuid().optional(),
+  sequenceNumber: z.coerce.number().int().min(0).optional(),
+  sequence_number: z.coerce.number().int().min(0).optional(),
+  fromSecond: z.coerce.number().int().min(0).optional(),
+  from_second: z.coerce.number().int().min(0).optional(),
+  toSecond: z.coerce.number().int().min(0).optional(),
+  to_second: z.coerce.number().int().min(0).optional(),
+  currentTime: z.coerce.number().int().min(0).optional(),
+  current_time: z.coerce.number().int().min(0).optional(),
+  playerState: z.string().trim().min(1).max(32).optional(),
+  player_state: z.string().trim().min(1).max(32).optional(),
+});
+
+const progressRosterQuery = z.object({
+  page: z.coerce.number().int().min(1).optional(),
+  page_size: z.coerce.number().int().min(1).max(100).optional(),
+  pageSize: z.coerce.number().int().min(1).max(100).optional(),
+  search: z.string().max(200).optional(),
+  filter: z.string().max(40).optional(),
+  sort: z.string().max(40).optional(),
+  cohort_id: z.string().uuid().optional(),
+  cohortId: z.string().uuid().optional(),
 });
 
 const createTaskBody = z.object({
@@ -388,6 +463,15 @@ module.exports = {
   recordedLectureBody,
   createRecordedLectureBody,
   publishLectureBody,
+  youtubeUrlBody,
+  youtubePlaylistImportBody,
+  youtubePlaylistSyncBody,
+  reorderLecturesBody,
+  lectureStatusBody,
+  programLectureParam,
+  watchSessionBody,
+  heartbeatBody,
+  progressRosterQuery,
   createTaskBody,
   updateTaskBody,
 };

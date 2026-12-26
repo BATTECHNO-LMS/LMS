@@ -178,6 +178,15 @@ async function buildIndividualTrainingReportData(enrollmentId) {
     ]);
 
   const attendance = computeAttendanceBreakdown(sessions, attendanceRecords);
+  let recordedLectures = null;
+  try {
+    recordedLectures = await require('./trainingRecordedLectures.progressRoster.service').getEnrollmentLectureSummary(
+      enrollmentId,
+      program.id
+    );
+  } catch {
+    recordedLectures = null;
+  }
   const sessionRows = sessions.map((s) => {
     const rec = attendanceRecords.find((a) => a.session_id === s.id);
     return {
@@ -393,8 +402,13 @@ async function buildIndividualTrainingReportData(enrollmentId) {
       ...attendance,
       requiredAttendancePct: program.required_attendance_pct != null ? Number(program.required_attendance_pct) : null,
       hoursRequired: program.required_hours != null ? Number(program.required_hours) : null,
+      hoursRemaining:
+        program.required_hours != null
+          ? Math.max(0, Number(program.required_hours) - Number(attendance.hoursCompleted || 0))
+          : null,
       sessions: sessionRows,
     },
+    recordedLectures,
     preTest,
     postTest,
     learningImprovement: improvement,

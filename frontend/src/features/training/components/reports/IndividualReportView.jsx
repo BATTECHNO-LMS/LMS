@@ -268,6 +268,45 @@ export function IndividualReportView({ enrollmentId, canGenerate = false }) {
         </section>
       ) : null}
 
+      {snap.recordedLectures ? (
+        <section className="training-report-section">
+          <h4>المحاضرات المسجلة</h4>
+          <p>
+            المكتمل {snap.recordedLectures.completedCount ?? 0} / {snap.recordedLectures.lectureCount ?? 0}
+            {snap.recordedLectures.completionPct != null ? ` — ${snap.recordedLectures.completionPct}%` : ''}
+          </p>
+          <p>
+            المدة المتاحة: {snap.recordedLectures.availableDurationSeconds ?? 0} ث — المشاهدة الفعلية:{' '}
+            {snap.recordedLectures.watchedDurationSeconds ?? 0} ث
+          </p>
+          <p className="muted">{snap.recordedLectures.recognizedHoursNote}</p>
+          {snap.recordedLectures.lectures?.length ? (
+            <div className="training-report-table-wrap">
+              <table className="training-report-table">
+                <thead>
+                  <tr>
+                    <th>المحاضرة</th>
+                    <th>المشاهدة</th>
+                    <th>التقدم</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {snap.recordedLectures.lectures.map((row) => (
+                    <tr key={row.lectureId}>
+                      <td>{row.title}</td>
+                      <td>{row.uniqueWatchedSeconds ?? 0}</td>
+                      <td>{row.progressPercentage == null ? '—' : `${row.progressPercentage}%`}</td>
+                      <td>{row.watchStatus}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
       {snap.recommendation || snap.summary ? (
         <section className="training-report-section">
           <h4>التوصية</h4>

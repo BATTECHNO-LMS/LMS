@@ -504,6 +504,226 @@ async function deleteRecordedLecture(req, res, next) {
     return next(e);
   }
 }
+async function hideRecordedLecture(req, res, next) {
+  try {
+    return success(res, await service.hideRecordedLecture(R(req), req.validated.params.lectureId));
+  } catch (e) {
+    return next(e);
+  }
+}
+async function changeRecordedLectureStatus(req, res, next) {
+  try {
+    return success(
+      res,
+      await service.changeRecordedLectureStatus(
+        R(req),
+        req.validated.params.lectureId,
+        req.validated.body || req.body || {}
+      )
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
+async function reorderRecordedLectures(req, res, next) {
+  try {
+    return success(
+      res,
+      await service.reorderRecordedLectures(
+        R(req),
+        req.validated.params.programId,
+        req.validated.body || req.body || {}
+      )
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
+async function getLearnerLecture(req, res, next) {
+  try {
+    return success(
+      res,
+      await service.getLearnerLecture(
+        R(req),
+        req.validated.params.programId,
+        req.validated.params.lectureId
+      )
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
+async function previewYoutubeRecordedLecture(req, res, next) {
+  try {
+    return success(
+      res,
+      await service.previewYoutubeRecordedLecture(
+        R(req),
+        req.validated.params.programId,
+        req.validated.body || req.body || {}
+      )
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
+async function importYoutubeRecordedLecture(req, res, next) {
+  try {
+    return created(
+      res,
+      await service.importYoutubeRecordedLecture(
+        R(req),
+        req.validated.params.programId,
+        req.validated.body || req.body || {}
+      )
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
+async function previewYoutubeRecordedLecturePlaylist(req, res, next) {
+  try {
+    return success(
+      res,
+      await service.previewYoutubeRecordedLecturePlaylist(
+        R(req),
+        req.validated.params.programId,
+        req.validated.body || req.body || {}
+      )
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
+async function importYoutubeRecordedLecturePlaylist(req, res, next) {
+  try {
+    return created(
+      res,
+      await service.importYoutubeRecordedLecturePlaylist(
+        R(req),
+        req.validated.params.programId,
+        req.validated.body || req.body || {}
+      )
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
+async function previewYoutubeRecordedLecturePlaylistSync(req, res, next) {
+  try {
+    return success(
+      res,
+      await service.previewYoutubeRecordedLecturePlaylistSync(
+        R(req),
+        req.validated.params.programId,
+        req.validated.body || req.body || {}
+      )
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
+async function applyYoutubeRecordedLecturePlaylistSync(req, res, next) {
+  try {
+    return success(
+      res,
+      await service.applyYoutubeRecordedLecturePlaylistSync(
+        R(req),
+        req.validated.params.programId,
+        req.validated.body || req.body || {}
+      )
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
+async function startRecordedLectureWatchSession(req, res, next) {
+  try {
+    return success(
+      res,
+      await service.startRecordedLectureWatchSession(
+        R(req),
+        req.validated.params.programId,
+        req.validated.params.lectureId,
+        req.validated.body || req.body || {}
+      )
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
+async function getRecordedLectureWatchProgress(req, res, next) {
+  try {
+    return success(
+      res,
+      await service.getRecordedLectureWatchProgress(
+        R(req),
+        req.validated.params.programId,
+        req.validated.params.lectureId
+      )
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
+async function heartbeatRecordedLecture(req, res, next) {
+  try {
+    return success(
+      res,
+      await service.heartbeatRecordedLecture(
+        R(req),
+        req.validated.params.programId,
+        req.validated.params.lectureId,
+        req.validated.body || req.body || {}
+      )
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
+async function playerEventRecordedLecture(req, res, next) {
+  try {
+    return success(
+      res,
+      await service.playerEventRecordedLecture(
+        R(req),
+        req.validated.params.programId,
+        req.validated.params.lectureId,
+        req.validated.body || req.body || {}
+      )
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
+async function listRecordedLectureStudentProgress(req, res, next) {
+  try {
+    return success(
+      res,
+      await service.listRecordedLectureStudentProgress(
+        R(req),
+        req.validated.params.lectureId,
+        req.validated.query || req.query || {}
+      )
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
+async function getRecordedLectureProgramSummary(req, res, next) {
+  try {
+    return success(
+      res,
+      await service.getRecordedLectureProgramSummary(
+        R(req),
+        req.validated.params.programId,
+        req.validated.query || req.query || {}
+      )
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
 async function getMaterialPlaybackUrl(req, res, next) {
   try {
     return success(res, await service.getMaterialPlaybackUrl(R(req), req.validated.params.materialId));
@@ -707,6 +927,22 @@ module.exports = {
   updateRecordedLecture,
   publishRecordedLecture,
   deleteRecordedLecture,
+  hideRecordedLecture,
+  changeRecordedLectureStatus,
+  reorderRecordedLectures,
+  getLearnerLecture,
+  previewYoutubeRecordedLecture,
+  importYoutubeRecordedLecture,
+  previewYoutubeRecordedLecturePlaylist,
+  importYoutubeRecordedLecturePlaylist,
+  previewYoutubeRecordedLecturePlaylistSync,
+  applyYoutubeRecordedLecturePlaylistSync,
+  startRecordedLectureWatchSession,
+  getRecordedLectureWatchProgress,
+  heartbeatRecordedLecture,
+  playerEventRecordedLecture,
+  listRecordedLectureStudentProgress,
+  getRecordedLectureProgramSummary,
   getMaterialPlaybackUrl,
   updateTask,
   listProgramTasksDetailed,

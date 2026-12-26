@@ -262,6 +262,101 @@ export async function listRecordedLectures(programId) {
   return asList(unwrapApiData(res));
 }
 
+export async function getRecordedLecture(programId, lectureId) {
+  const res = await apiClient.get(`${base}/programs/${programId}/recorded-lectures/${lectureId}`);
+  return unwrapApiData(res);
+}
+
+export async function previewYoutubeRecordedLecture(programId, url) {
+  const res = await apiClient.post(`${base}/programs/${programId}/recorded-lectures/youtube/preview`, { url });
+  return unwrapApiData(res);
+}
+
+export async function importYoutubeRecordedLecture(programId, url) {
+  const res = await apiClient.post(`${base}/programs/${programId}/recorded-lectures/youtube/import`, { url });
+  return unwrapApiData(res);
+}
+
+export async function previewYoutubeRecordedLecturePlaylist(programId, url) {
+  const res = await apiClient.post(`${base}/programs/${programId}/recorded-lectures/youtube/playlist/preview`, {
+    url,
+  });
+  return unwrapApiData(res);
+}
+
+export async function importYoutubeRecordedLecturePlaylist(programId, body) {
+  const res = await apiClient.post(
+    `${base}/programs/${programId}/recorded-lectures/youtube/playlist/import`,
+    body
+  );
+  return unwrapApiData(res);
+}
+
+export async function previewRecordedLecturePlaylistSync(programId, playlistId) {
+  const res = await apiClient.post(
+    `${base}/programs/${programId}/recorded-lectures/youtube/playlist/sync/preview`,
+    { playlist_id: playlistId }
+  );
+  return unwrapApiData(res);
+}
+
+export async function applyRecordedLecturePlaylistSync(programId, body) {
+  const res = await apiClient.post(
+    `${base}/programs/${programId}/recorded-lectures/youtube/playlist/sync`,
+    body
+  );
+  return unwrapApiData(res);
+}
+
+export async function reorderRecordedLectures(programId, lectureIds) {
+  const res = await apiClient.patch(`${base}/programs/${programId}/recorded-lectures/reorder`, {
+    lecture_ids: lectureIds,
+  });
+  return asList(unwrapApiData(res));
+}
+
+export async function hideRecordedLecture(lectureId) {
+  const res = await apiClient.post(`${base}/recorded-lectures/${lectureId}/hide`);
+  return unwrapApiData(res);
+}
+
+export async function changeRecordedLectureStatus(lectureId, status) {
+  const res = await apiClient.patch(`${base}/recorded-lectures/${lectureId}/status`, { status });
+  return unwrapApiData(res);
+}
+
+export async function fetchRecordedLectureStudentProgress(lectureId, params = {}) {
+  const res = await apiClient.get(`${base}/recorded-lectures/${lectureId}/students`, { params });
+  return unwrapApiData(res);
+}
+
+export async function fetchRecordedLectureProgramSummary(programId, params = {}) {
+  const res = await apiClient.get(`${base}/programs/${programId}/recorded-lectures/progress-summary`, {
+    params,
+  });
+  return unwrapApiData(res);
+}
+
+export async function startRecordedLectureWatchSession(programId, lectureId, body = {}) {
+  const res = await apiClient.post(
+    `${base}/programs/${programId}/recorded-lectures/${lectureId}/watch-session`,
+    body
+  );
+  return unwrapApiData(res);
+}
+
+export async function sendRecordedLectureHeartbeat(programId, lectureId, body) {
+  const res = await apiClient.post(
+    `${base}/programs/${programId}/recorded-lectures/${lectureId}/heartbeat`,
+    body
+  );
+  return unwrapApiData(res);
+}
+
+export function recordedLectureHeartbeatUrl(programId, lectureId) {
+  return `${base}/programs/${programId}/recorded-lectures/${lectureId}/heartbeat`;
+}
+
 export async function createRecordedLecture(programId, body) {
   const res = await apiClient.post(`${base}/programs/${programId}/recorded-lectures`, body);
   return unwrapApiData(res);

@@ -114,6 +114,21 @@ function mapMaterial(m) {
     createdAt: m.created_at,
     updatedAt: m.updated_at,
     createdBy: m.created_by,
+    provider: m.provider ? String(m.provider).toUpperCase() : null,
+    providerVideoId: m.provider_video_id || null,
+    sourceType: m.source_type
+      ? String(m.source_type).toUpperCase()
+      : m.provider_video_id
+        ? 'SINGLE'
+        : m.material_type === RECORDED_LECTURE_TYPE
+          ? 'MANUAL'
+          : null,
+    sourcePlaylistId: m.source_playlist_id || null,
+    sourcePlaylistUrl: m.source_playlist_url || null,
+    thumbnailUrl: m.thumbnail_url || meta.thumbnailUrl || null,
+    channelTitle: meta.channelTitle || null,
+    status: String(m.lecture_status || (m.is_published ? 'published' : 'draft')).toLowerCase(),
+    lectureStatus: String(m.lecture_status || (m.is_published ? 'published' : 'draft')).toLowerCase(),
   };
 }
 
@@ -374,9 +389,24 @@ async function deleteProgramMaterial(requester, materialId) {
 }
 
 async function listRecordedLectures(requester, programId) {
-  return listProgramMaterials(requester, programId, {
+  const rows = await listProgramMaterials(requester, programId, {
     recordedLecturesOnly: true,
     excludeRecordedLectures: false,
+  });
+  const program = await loadProgramOrThrow(programId);
+  const view = await assertCanViewProgramContent(requester, program);
+  if (view.mode !== 'learner' || !view.enrollment) return rows;
+  const watch = require('./trainingRecordedLectures.watch.service');
+  const progressMap = await watch.progressByLectureIds(
+    view.enrollment.id,
+    rows.map((row) => row.id)
+  );
+  return rows.map((row) => {
+    const progressRow = progressMap.get(String(row.id));
+    return {
+      ...row,
+      progress: watch.mapStudentProgress(progressRow, { durationSeconds: row.durationSeconds }),
+    };
   });
 }
 
@@ -408,6 +438,34 @@ async function createRecordedLecture(requester, programId, body = {}) {
     if (!session) throw new ApiError(400, 'الجلسة غير مرتبطة بهذه الدورة');
   }
 
+  let provider = null;
+  let providerVideoId = null;
+  let sourceType = 'manual';
+  if (url) {
+    try {
+      const { parseYoutubeVideoInput } = require('../fieldTraining/fieldTraining.recordedLectures.youtubeUrls');
+      const parsed = parseYoutubeVideoInput(url);
+      provider = 'youtube';
+      providerVideoId = parsed.videoId;
+      sourceType = 'single';
+      const dup = await prisma.training_materials.findFirst({
+        where: {
+          program_id: programId,
+          material_type: RECORDED_LECTURE_TYPE,
+          provider,
+          provider_video_id: providerVideoId,
+        },
+        select: { id: true },
+      });
+      if (dup) throw new ApiError(409, 'هذا الفيديو مضاف مسبقًا لهذه الدورة التدريبية.', null, 'RECORDED_LECTURE_DUPLICATE');
+    } catch (err) {
+      if (err instanceof ApiError && err.code === 'RECORDED_LECTURE_DUPLICATE') throw err;
+      if (err instanceof ApiError && err.statusCode === 409) throw err;
+      // Non-YouTube URLs remain manual lecture sources.
+    }
+  }
+
+  const published = body.is_published === true || body.publish === true;
   const row = await prisma.training_materials.create({
     data: {
       program_id: programId,
@@ -427,7 +485,12 @@ async function createRecordedLecture(requester, programId, body = {}) {
           : null,
       available_from: body.available_from ? new Date(body.available_from) : null,
       visibility: body.visibility || 'ENROLLED',
-      is_published: body.is_published === true || body.publish === true,
+      is_published: published,
+      lecture_status: published ? 'published' : 'draft',
+      provider,
+      provider_video_id: providerVideoId,
+      source_type: sourceType,
+      thumbnail_url: body.thumbnail_url || null,
       sort_order: Number(body.sort_order || 0),
       meta_json: {
         ...(body.meta && typeof body.meta === 'object' ? body.meta : {}),
@@ -531,10 +594,25 @@ async function updateRecordedLecture(requester, lectureId, body = {}) {
         ? { available_from: payload.available_from ? new Date(payload.available_from) : null }
         : {}),
       ...(payload.visibility !== undefined ? { visibility: payload.visibility } : {}),
-      ...(payload.is_published !== undefined ? { is_published: Boolean(payload.is_published) } : {}),
+      ...(payload.is_published !== undefined
+        ? {
+            is_published: Boolean(payload.is_published),
+            lecture_status: payload.is_published ? 'published' : 'draft',
+          }
+        : {}),
+      ...(payload.status !== undefined || payload.lecture_status !== undefined
+        ? (() => {
+            const status = String(payload.status || payload.lecture_status || '').toLowerCase();
+            if (!['draft', 'published', 'hidden'].includes(status)) {
+              throw new ApiError(400, 'حالة المحاضرة غير معروفة.');
+            }
+            return { lecture_status: status, is_published: status === 'published' };
+          })()
+        : {}),
       ...(payload.sort_order !== undefined ? { sort_order: Number(payload.sort_order) } : {}),
       ...(payload.session_id !== undefined ? { session_id: payload.session_id || null } : {}),
       ...(payload.cohort_id !== undefined ? { cohort_id: payload.cohort_id || null } : {}),
+      ...(payload.thumbnail_url !== undefined ? { thumbnail_url: payload.thumbnail_url } : {}),
       ...(payload.meta !== undefined || payload.thumbnail_url !== undefined
         ? {
             meta_json: {
@@ -584,7 +662,11 @@ async function publishRecordedLecture(requester, lectureId, publish = true) {
 
   const row = await prisma.training_materials.update({
     where: { id: lectureId },
-    data: { is_published: Boolean(publish), updated_at: new Date() },
+    data: {
+      is_published: Boolean(publish),
+      lecture_status: publish ? 'published' : existing.lecture_status === 'hidden' ? 'hidden' : 'draft',
+      updated_at: new Date(),
+    },
   });
 
   await recordAudit({
@@ -612,6 +694,30 @@ async function deleteRecordedLecture(requester, lectureId) {
   assertOrganizationAccess(requester, program.organization_id);
   await assertManageMaterials(requester, existing.program_id);
 
+  const progressCount = await prisma.training_recorded_lecture_progress.count({
+    where: { lecture_id: lectureId },
+  });
+  if (progressCount > 0) {
+    const archived = await prisma.training_materials.update({
+      where: { id: lectureId },
+      data: { lecture_status: 'hidden', is_published: false, updated_at: new Date() },
+    });
+    await recordAudit({
+      userId: requester.userId,
+      organizationId: program.organization_id,
+      actionType: 'RECORDED_LECTURE_HIDDEN',
+      entityType: 'training_recorded_lecture',
+      entityId: lectureId,
+      newValues: safeAuditValues({
+        archivedBecauseProgress: true,
+        progressCount,
+        role: roleOf(requester),
+        programId: program.id,
+      }),
+    });
+    return { id: lectureId, deleted: false, archived: true, lecture: mapMaterial(archived) };
+  }
+
   await prisma.training_materials.delete({ where: { id: lectureId } });
   await softDeleteFile(existing.file_id, requester);
 
@@ -625,6 +731,53 @@ async function deleteRecordedLecture(requester, lectureId) {
   });
 
   return { id: lectureId, deleted: true };
+}
+
+async function hideRecordedLecture(requester, lectureId) {
+  return updateRecordedLecture(requester, lectureId, { status: 'hidden' });
+}
+
+async function changeRecordedLectureStatus(requester, lectureId, status) {
+  return updateRecordedLecture(requester, lectureId, { status });
+}
+
+async function reorderRecordedLectures(requester, programId, lectureIds = []) {
+  const program = await loadProgramOrThrow(programId);
+  assertOrganizationAccess(requester, program.organization_id);
+  await assertManageMaterials(requester, programId);
+  const ids = Array.isArray(lectureIds) ? lectureIds.map(String) : [];
+  const existing = await prisma.training_materials.findMany({
+    where: { program_id: programId, material_type: RECORDED_LECTURE_TYPE },
+    select: { id: true },
+  });
+  const existingIds = new Set(existing.map((row) => row.id));
+  if (ids.length !== existingIds.size || ids.some((id) => !existingIds.has(id))) {
+    throw new ApiError(400, 'يجب أن يشمل الترتيب جميع محاضرات هذه الدورة.');
+  }
+  if (new Set(ids).size !== ids.length) {
+    throw new ApiError(400, 'قائمة الترتيب تحتوي على معرفات مكررة.');
+  }
+  await prisma.$transaction(
+    ids.map((id, index) =>
+      prisma.training_materials.update({
+        where: { id },
+        data: { sort_order: index + 1, updated_at: new Date() },
+      })
+    )
+  );
+  return listRecordedLectures(requester, programId);
+}
+
+async function getLearnerLecture(requester, programId, lectureId) {
+  const rows = await listRecordedLectures(requester, programId);
+  const lecture = rows.find((row) => String(row.id) === String(lectureId));
+  if (!lecture) throw new ApiError(404, 'المحاضرة المسجلة غير موجودة.', null, 'RECORDED_LECTURE_NOT_FOUND');
+  const index = rows.findIndex((row) => String(row.id) === String(lectureId));
+  return {
+    lecture,
+    previous: index > 0 ? { id: rows[index - 1].id, title: rows[index - 1].title } : null,
+    next: index >= 0 && index < rows.length - 1 ? { id: rows[index + 1].id, title: rows[index + 1].title } : null,
+  };
 }
 
 async function getMaterialPlaybackUrl(requester, materialId) {
@@ -795,6 +948,10 @@ module.exports = {
   updateRecordedLecture,
   publishRecordedLecture,
   deleteRecordedLecture,
+  hideRecordedLecture,
+  changeRecordedLectureStatus,
+  reorderRecordedLectures,
+  getLearnerLecture,
   getMaterialPlaybackUrl,
   listProgramTasksDetailed,
   updateTask,

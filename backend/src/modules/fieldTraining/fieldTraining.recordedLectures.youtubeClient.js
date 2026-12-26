@@ -281,6 +281,8 @@ function normalizeVideoMetadata(item, { playlistPosition = null } = {}) {
     privacyStatus: privacy,
     uploadStatus,
     playlistPosition,
+    channelTitle: String(item.snippet?.channelTitle || '').trim() || null,
+    embeddable: item.status?.embeddable ?? null,
     available: !deleted && Boolean(item.id) && privacy !== 'private',
   };
 }

@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { RefreshCw, Users, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useQuery } from '@tanstack/react-query';
 import { Button } from '../../../../../components/common/Button.jsx';
 import { StatusBadge } from '../../../../../components/admin/StatusBadge.jsx';
 import { StudentProgressBar } from '../../../../../components/student/StudentProgressBar.jsx';
 import { useRecordedLectureStudentProgress } from '../../../../../features/fieldTraining/hooks/useAdminFieldTraining.js';
+import { fetchRecordedLectureStudentProgress as fetchInstitutionRecordedLectureStudentProgress } from '../../../../../features/training/training.service.js';
 import { getApiErrorMessage } from '../../../../../services/apiHelpers.js';
 
 const FILTERS = [
@@ -60,36 +62,9 @@ function KpiCard({ label, value }) {
   );
 }
 
-export function ManageRecordedLectureProgressPanel({
-  lecture,
-  apiScope = 'admin',
-  onClose,
-}) {
+function RecordedLectureProgressPanelView({ lecture, onClose, query, searchInput, setSearchInput, filter, setFilter, sort, setSort, page, setPage }) {
   const { t, i18n } = useTranslation('fieldTraining');
-  const [searchInput, setSearchInput] = useState('');
-  const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState('all');
-  const [sort, setSort] = useState('progress_desc');
-  const [page, setPage] = useState(1);
   const [refreshedAt, setRefreshedAt] = useState(null);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setSearch(searchInput.trim());
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [filter, sort, lecture?.id]);
-
-  const query = useRecordedLectureStudentProgress(
-    lecture?.id,
-    { page, pageSize: 25, search, filter, sort },
-    { scope: apiScope }
-  );
 
   useEffect(() => {
     if (query.isSuccess) setRefreshedAt(new Date());
@@ -338,5 +313,107 @@ export function ManageRecordedLectureProgressPanel({
         </>
       )}
     </section>
+  );
+}
+
+function useProgressPanelState(lectureId) {
+  const [searchInput, setSearchInput] = useState('');
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('all');
+  const [sort, setSort] = useState('progress_desc');
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(searchInput.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [filter, sort, lectureId]);
+
+  return {
+    searchInput,
+    setSearchInput,
+    search,
+    filter,
+    setFilter,
+    sort,
+    setSort,
+    page,
+    setPage,
+  };
+}
+
+export function ManageRecordedLectureProgressPanel({
+  lecture,
+  apiScope = 'admin',
+  onClose,
+}) {
+  const state = useProgressPanelState(lecture?.id);
+  const query = useRecordedLectureStudentProgress(
+    lecture?.id,
+    { page: state.page, pageSize: 25, search: state.search, filter: state.filter, sort: state.sort },
+    { scope: apiScope }
+  );
+  return (
+    <RecordedLectureProgressPanelView
+      lecture={lecture}
+      onClose={onClose}
+      query={query}
+      searchInput={state.searchInput}
+      setSearchInput={state.setSearchInput}
+      filter={state.filter}
+      setFilter={state.setFilter}
+      sort={state.sort}
+      setSort={state.setSort}
+      page={state.page}
+      setPage={state.setPage}
+    />
+  );
+}
+
+function useInstitutionRecordedLectureStudentProgress(lectureId, params) {
+  const queryParams = {
+    page: params.page ?? 1,
+    page_size: params.pageSize ?? 25,
+    search: params.search || undefined,
+    filter: params.filter || 'all',
+    sort: params.sort || 'progress_desc',
+  };
+  return useQuery({
+    queryKey: ['training', 'recorded-lecture-students', lectureId, queryParams],
+    queryFn: () => fetchInstitutionRecordedLectureStudentProgress(lectureId, queryParams),
+    enabled: Boolean(lectureId),
+    refetchInterval: 20000,
+  });
+}
+
+export function InstitutionManageRecordedLectureProgressPanel({ lecture, onClose }) {
+  const state = useProgressPanelState(lecture?.id);
+  const query = useInstitutionRecordedLectureStudentProgress(lecture?.id, {
+    page: state.page,
+    pageSize: 25,
+    search: state.search,
+    filter: state.filter,
+    sort: state.sort,
+  });
+  return (
+    <RecordedLectureProgressPanelView
+      lecture={lecture}
+      onClose={onClose}
+      query={query}
+      searchInput={state.searchInput}
+      setSearchInput={state.setSearchInput}
+      filter={state.filter}
+      setFilter={state.setFilter}
+      sort={state.sort}
+      setSort={state.setSort}
+      page={state.page}
+      setPage={state.setPage}
+    />
   );
 }

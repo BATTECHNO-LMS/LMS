@@ -3644,6 +3644,7 @@ model training_enrollments {
   training_evaluation_assignments training_evaluation_assignments?
   training_evaluation_responses   training_evaluation_responses[]
   training_individual_reports     training_individual_reports[]
+  training_recorded_lecture_progress training_recorded_lecture_progress[]
 
   @@unique([cohort_id, user_id], map: "uq_training_enrollments_cohort_user")
   @@index([organization_id], map: "idx_training_enrollments_org")
@@ -4204,14 +4205,66 @@ model training_materials {
   created_by       String?   @db.Uuid
   created_at       DateTime  @default(now()) @db.Timestamptz(6)
   updated_at       DateTime  @default(now()) @db.Timestamptz(6)
+  /// YouTube (or other provider) identity for recorded lectures. Null for uploaded/manual files.
+  provider            String?  @db.VarChar(20)
+  provider_video_id   String?  @db.VarChar(128)
+  source_type         String?  @db.VarChar(20)
+  source_playlist_id  String?  @db.VarChar(128)
+  source_playlist_url String?  @db.VarChar(2000)
+  thumbnail_url       String?  @db.VarChar(1000)
+  /// draft | published | hidden. Kept in sync with is_published for lecture rows.
+  lecture_status      String   @default("published") @db.VarChar(20)
 
   training_programs training_programs @relation(fields: [program_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  training_recorded_lecture_progress training_recorded_lecture_progress[]
 
   @@index([program_id], map: "idx_training_materials_program")
   @@index([organization_id], map: "idx_training_materials_org")
   @@index([cohort_id], map: "idx_training_materials_cohort")
   @@index([material_type], map: "idx_training_materials_type")
   @@index([file_id], map: "idx_training_materials_file")
+}
+
+/// One progress row per enrollment and institution recorded lecture.
+model training_recorded_lecture_progress {
+  id                       String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lecture_id               String    @db.Uuid
+  enrollment_id            String    @db.Uuid
+  user_id                  String    @db.Uuid
+  video_duration_seconds   Int?
+  unique_watched_seconds   Int       @default(0)
+  total_playback_seconds   Int       @default(0)
+  last_position_seconds    Int       @default(0)
+  progress_percentage      Decimal?  @db.Decimal(5, 2)
+  started_at               DateTime? @db.Timestamptz(6)
+  last_watched_at          DateTime? @db.Timestamptz(6)
+  completed_at             DateTime? @db.Timestamptz(6)
+  heartbeat_cursors        Json      @default("{}")
+  created_at               DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime  @default(now()) @db.Timestamptz(6)
+
+  training_materials   training_materials   @relation(fields: [lecture_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  training_enrollments training_enrollments @relation(fields: [enrollment_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  training_recorded_lecture_watch_segments training_recorded_lecture_watch_segments[]
+
+  @@unique([lecture_id, enrollment_id], map: "uq_trl_progress_lecture_enrollment")
+  @@index([lecture_id], map: "idx_trl_progress_lecture")
+  @@index([enrollment_id], map: "idx_trl_progress_enrollment")
+  @@index([user_id], map: "idx_trl_progress_user")
+  @@index([last_watched_at], map: "idx_trl_progress_last_watched")
+}
+
+model training_recorded_lecture_watch_segments {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  progress_id  String   @db.Uuid
+  start_second Int
+  end_second   Int
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime @default(now()) @db.Timestamptz(6)
+
+  training_recorded_lecture_progress training_recorded_lecture_progress @relation(fields: [progress_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([progress_id], map: "idx_trl_watch_segments_progress")
 }
 
 model kpi_definitions {

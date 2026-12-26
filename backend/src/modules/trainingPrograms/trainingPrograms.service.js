@@ -1245,6 +1245,11 @@ async function getTraineeProgramDetail(requester, programId, { sections } = {}) 
         duration_seconds: true,
         session_id: true,
         sort_order: true,
+        thumbnail_url: true,
+        provider: true,
+        provider_video_id: true,
+        lecture_status: true,
+        meta_json: true,
       },
     });
   }
@@ -1297,6 +1302,22 @@ async function getTraineeProgramDetail(requester, programId, { sections } = {}) 
     trainerAssignmentNote: bag.trainerCount === 0 ? 'لم يتم تعيين مدرب بعد' : null,
     progress: progressSnapshot,
   };
+
+  try {
+    const lectureSummary = await require('./trainingRecordedLectures.progressRoster.service').getEnrollmentLectureSummary(
+      enrollment.id,
+      programId
+    );
+    const hoursCompleted = Number(progressSnapshot?.hoursCompleted || 0);
+    const hoursRequired = Number(program.required_hours || 0);
+    payload.progress = {
+      ...(progressSnapshot || { enrollmentId: enrollment.id }),
+      recordedLectures: lectureSummary,
+      hoursRemaining: hoursRequired > 0 ? Math.max(0, hoursRequired - hoursCompleted) : 0,
+    };
+  } catch {
+    // Lecture summary is additive; course progress remains session-based.
+  }
 
   if (wanted.has('sessions')) {
     const sessions = bag.sessions || [];
@@ -1370,6 +1391,9 @@ async function getTraineeProgramDetail(requester, programId, { sections } = {}) 
             hasFile: Boolean(m.storage_key || m.file_id),
             hasExternalUrl: Boolean(m.url),
             sortOrder: m.sort_order,
+            thumbnailUrl: m.thumbnail_url || m.meta_json?.thumbnailUrl || null,
+            provider: m.provider ? String(m.provider).toUpperCase() : null,
+            providerVideoId: m.provider_video_id || null,
           }));
   }
   if (wanted.has('certificate')) {
@@ -1430,6 +1454,117 @@ async function publishRecordedLecture(requester, lectureId, body = {}) {
 async function deleteRecordedLecture(requester, lectureId) {
   const courseContent = require('./courseContent.service');
   return courseContent.deleteRecordedLecture(requester, lectureId);
+}
+
+async function hideRecordedLecture(requester, lectureId) {
+  const courseContent = require('./courseContent.service');
+  return courseContent.hideRecordedLecture(requester, lectureId);
+}
+
+async function changeRecordedLectureStatus(requester, lectureId, body = {}) {
+  const courseContent = require('./courseContent.service');
+  return courseContent.changeRecordedLectureStatus(
+    requester,
+    lectureId,
+    body.status || body.lecture_status
+  );
+}
+
+async function reorderRecordedLectures(requester, programId, body = {}) {
+  const courseContent = require('./courseContent.service');
+  return courseContent.reorderRecordedLectures(
+    requester,
+    programId,
+    body.lecture_ids || body.lectureIds || []
+  );
+}
+
+async function getLearnerLecture(requester, programId, lectureId) {
+  const courseContent = require('./courseContent.service');
+  return courseContent.getLearnerLecture(requester, programId, lectureId);
+}
+
+async function previewYoutubeRecordedLecture(requester, programId, body = {}) {
+  return require('./trainingRecordedLectures.youtubeImport.service').previewSingle(requester, programId, body);
+}
+
+async function importYoutubeRecordedLecture(requester, programId, body = {}) {
+  return require('./trainingRecordedLectures.youtubeImport.service').importSingle(requester, programId, body);
+}
+
+async function previewYoutubeRecordedLecturePlaylist(requester, programId, body = {}) {
+  return require('./trainingRecordedLectures.youtubeImport.service').previewPlaylist(requester, programId, body);
+}
+
+async function importYoutubeRecordedLecturePlaylist(requester, programId, body = {}) {
+  return require('./trainingRecordedLectures.youtubeImport.service').importPlaylist(requester, programId, body);
+}
+
+async function previewYoutubeRecordedLecturePlaylistSync(requester, programId, body = {}) {
+  return require('./trainingRecordedLectures.youtubeImport.service').previewPlaylistSync(
+    requester,
+    programId,
+    body
+  );
+}
+
+async function applyYoutubeRecordedLecturePlaylistSync(requester, programId, body = {}) {
+  return require('./trainingRecordedLectures.youtubeImport.service').applyPlaylistSync(
+    requester,
+    programId,
+    body
+  );
+}
+
+async function startRecordedLectureWatchSession(requester, programId, lectureId, body = {}) {
+  return require('./trainingRecordedLectures.watch.service').startWatchSession(
+    programId,
+    lectureId,
+    requester.userId,
+    body
+  );
+}
+
+async function getRecordedLectureWatchProgress(requester, programId, lectureId) {
+  return require('./trainingRecordedLectures.watch.service').getProgress(
+    programId,
+    lectureId,
+    requester.userId
+  );
+}
+
+async function heartbeatRecordedLecture(requester, programId, lectureId, body = {}) {
+  return require('./trainingRecordedLectures.watch.service').processHeartbeat(
+    programId,
+    lectureId,
+    requester.userId,
+    body
+  );
+}
+
+async function playerEventRecordedLecture(requester, programId, lectureId, body = {}) {
+  return require('./trainingRecordedLectures.watch.service').processPlayerEvent(
+    programId,
+    lectureId,
+    requester.userId,
+    body
+  );
+}
+
+async function listRecordedLectureStudentProgress(requester, lectureId, query = {}) {
+  return require('./trainingRecordedLectures.progressRoster.service').listLectureStudentProgress(
+    requester,
+    lectureId,
+    query
+  );
+}
+
+async function getRecordedLectureProgramSummary(requester, programId, query = {}) {
+  return require('./trainingRecordedLectures.progressRoster.service').getProgramProgressSummary(
+    requester,
+    programId,
+    query
+  );
 }
 
 async function getMaterialPlaybackUrl(requester, materialId) {
@@ -1681,6 +1816,22 @@ module.exports = {
   updateRecordedLecture,
   publishRecordedLecture,
   deleteRecordedLecture,
+  hideRecordedLecture,
+  changeRecordedLectureStatus,
+  reorderRecordedLectures,
+  getLearnerLecture,
+  previewYoutubeRecordedLecture,
+  importYoutubeRecordedLecture,
+  previewYoutubeRecordedLecturePlaylist,
+  importYoutubeRecordedLecturePlaylist,
+  previewYoutubeRecordedLecturePlaylistSync,
+  applyYoutubeRecordedLecturePlaylistSync,
+  startRecordedLectureWatchSession,
+  getRecordedLectureWatchProgress,
+  heartbeatRecordedLecture,
+  playerEventRecordedLecture,
+  listRecordedLectureStudentProgress,
+  getRecordedLectureProgramSummary,
   getMaterialPlaybackUrl,
   updateTask,
   listProgramTasksDetailed,
