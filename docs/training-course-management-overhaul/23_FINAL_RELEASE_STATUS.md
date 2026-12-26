@@ -9,12 +9,13 @@ The institution course management center was implemented and locally exercised o
 - Production was not deployed.
 - Remote CI on `main` is failing.
 - Secret-scan is failing; credential rotation was not verified.
-- 100% of discovered surfaces were not verified (trainer MFA, lecture player, full mobile matrix, complete English).
+- 100% of discovered surfaces were not verified (trainer MFA, lecture player, full mobile matrix, remaining nested English manager copy).
 - Full 30-step E2E was not completed.
+- Feature branch and PR #10 are published, but merge and deploy remain blocked.
 
 ## Why not only GITHUB_BRANCH_PUSHED_PRODUCTION_BLOCKED
 
-If the feature branch and PR are published, production remains blocked. The implementation and certification are also incomplete, so the single honest status is `PARTIAL`.
+The candidate is on GitHub, and production is blocked. Implementation and certification are also incomplete, so the single honest status is `PARTIAL`.
 
 ## Remaining owner actions
 

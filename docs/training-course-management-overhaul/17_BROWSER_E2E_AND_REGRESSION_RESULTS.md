@@ -2,7 +2,7 @@
 
 ## Local browser visits
 
-Admin list, create, edit, overview, and all 16 tabs including settings were visited on the isolated stack. English overview chrome was recaptured after switching locale. Mobile 390px overview and trainees were recaptured.
+Admin list, create, edit, overview, and all 16 tabs including settings were visited on the isolated stack. English list, create, overview, cohorts, trainers, trainees, sessions, attendance, and settings were recaptured after localization. Mobile 390px overview and trainees were recaptured. Nested lecture, material, and task manager copy remains partly Arabic.
 
 Trainee list, overview, and tabs sessions/lectures/materials/tasks/assessments/progress were visited.
 
@@ -17,7 +17,7 @@ Trainer live login was not completed (no local trainer MFA secret).
 ## Automated tests
 
 - Frontend unit: 252 passed
-- Frontend production build: succeeded
+- Frontend production build: succeeded after the localization follow-up
 - Backend unit: 1430 passed, 3 skipped, 1 failed — `institutionPortal.unit.test.js` “rejects login without portalType (BUG-013)”. This test was not modified. The failure is a pre-existing schema expectation and is unrelated to the course-management files.
 
 ## Regression

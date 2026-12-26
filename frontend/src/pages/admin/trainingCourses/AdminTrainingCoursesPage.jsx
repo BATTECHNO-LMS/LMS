@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { BookOpen, Plus } from 'lucide-react';
 import { AdminPageHeader } from '../../../components/admin/AdminPageHeader.jsx';
 import { AdminActionBar } from '../../../components/admin/AdminActionBar.jsx';
@@ -16,13 +17,17 @@ import { listOrganizations } from '../../../features/organizations/organizations
 import { getApiErrorMessage } from '../../../services/apiHelpers.js';
 import { useAuth } from '../../../features/auth/index.js';
 import { ROLES } from '../../../constants/roles.js';
-import { trainingProgramStatusLabel, TRAINING_PROGRAM_STATUS_LABEL_AR } from '../../../features/training/trainingProgramStatus.js';
+import { courseLabel, normalizeCourseLocale } from '../../../features/training/courseManagement/courseManagementLabels.js';
+import { courseCopy } from '../../../features/training/courseManagement/courseCopy.js';
 import '../../../features/training/courseManagement/courseManagement.css';
 
 const COURSE_LIST_STATUS_FILTERS = ['DRAFT', 'PUBLISHED', 'REGISTRATION_OPEN', 'IN_PROGRESS', 'COMPLETED', 'ARCHIVED'];
 
 export function AdminTrainingCoursesPage() {
   const { user } = useAuth();
+  const { i18n } = useTranslation();
+  const locale = normalizeCourseLocale(i18n.language);
+  const copy = (key) => courseCopy(key, locale);
   const isSuperAdmin = Boolean(user?.isGlobal || user?.role === ROLES.SUPER_ADMIN);
   const [searchParams, setSearchParams] = useSearchParams();
   const [items, setItems] = useState([]);
@@ -48,7 +53,7 @@ export function AdminTrainingCoursesPage() {
       setInstitutions(Array.isArray(orgs) ? orgs : []);
     } catch (err) {
       setItems([]);
-      setError(getApiErrorMessage(err, 'تعذر تحميل الدورات التدريبية حاليًا. يرجى المحاولة مرة أخرى.'));
+      setError(getApiErrorMessage(err, copy('listLoadFailed')));
     } finally {
       setLoading(false);
     }
@@ -97,7 +102,7 @@ export function AdminTrainingCoursesPage() {
   const columns = [
     {
       key: 'title',
-      label: 'الدورة',
+      label: copy('title'),
       mobileTitle: true,
       render: (row) => (
         <Link className="link" to={`/admin/training-courses/${row.id}`}>
@@ -105,28 +110,28 @@ export function AdminTrainingCoursesPage() {
         </Link>
       ),
     },
-    { key: 'organizationName', label: 'المؤسسة', mobileSubtitle: true },
+    { key: 'organizationName', label: copy('institution'), mobileSubtitle: true },
     {
       key: 'status',
-      label: 'الحالة',
-      render: (row) => <StatusBadge variant="info">{trainingProgramStatusLabel(row.status)}</StatusBadge>,
+      label: copy('status'),
+      render: (row) => <StatusBadge variant="info">{courseLabel(row.status, locale)}</StatusBadge>,
     },
-    { key: 'startDate', label: 'البداية' },
-    { key: 'endDate', label: 'النهاية' },
-    { key: 'cohortCount', label: 'الدفعات' },
-    { key: 'trainerCount', label: 'المدربون' },
-    { key: 'traineeCount', label: 'المتدربون' },
-    { key: 'requiredHours', label: 'الساعات' },
+    { key: 'startDate', label: copy('start') },
+    { key: 'endDate', label: copy('end') },
+    { key: 'cohortCount', label: copy('cohorts') },
+    { key: 'trainerCount', label: copy('trainers') },
+    { key: 'traineeCount', label: copy('trainees') },
+    { key: 'requiredHours', label: copy('hoursShort') },
     {
       key: 'actions',
-      label: 'إجراءات',
+      label: copy('actions'),
       render: (row) => (
         <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
           <Link className="btn btn--outline btn--sm" to={`/admin/training-courses/${row.id}`}>
-            إدارة
+            {copy('manage')}
           </Link>
           <Link className="btn btn--primary btn--sm" to={`/admin/training-courses/${row.id}/edit`}>
-            تعديل
+            {copy('edit')}
           </Link>
         </div>
       ),
@@ -134,18 +139,18 @@ export function AdminTrainingCoursesPage() {
   ];
 
   return (
-    <div className="page page--dashboard page--admin crud-page ccm" dir="rtl">
+    <div className="page page--dashboard page--admin crud-page ccm" dir={locale === 'en' ? 'ltr' : 'rtl'}>
       <AdminPageHeader
-        title="مركز إدارة الدورات التدريبية"
-        description="إدارة دورات المؤسسات: الإنشاء، التشغيل، المتابعة، والإكمال من مكان واحد."
+        title={copy('listTitle')}
+        description={copy('listDescription')}
       />
 
       <AdminActionBar>
         <span className="text-muted" style={{ fontSize: '0.9rem' }}>
-          إجمالي الدورات: {items.length}
+          {copy('totalCourses')}: {items.length}
         </span>
         <Link className="btn btn--primary btn--sm" to="/admin/training-courses/create">
-          <Plus size={16} aria-hidden /> إنشاء دورة تدريبية
+          <Plus size={16} aria-hidden /> {copy('createCourse')}
         </Link>
       </AdminActionBar>
 
@@ -153,25 +158,25 @@ export function AdminTrainingCoursesPage() {
         <SearchInput
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="بحث باسم الدورة أو المؤسسة"
-          aria-label="بحث"
+          placeholder={copy('searchCourses')}
+          aria-label={copy('search')}
         />
-        <FormSelect id="course-status" label="الحالة" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">كل الحالات</option>
+        <FormSelect id="course-status" label={copy('status')} value={status} onChange={(e) => setStatus(e.target.value)}>
+          <option value="">{copy('allStatuses')}</option>
           {COURSE_LIST_STATUS_FILTERS.map((code) => (
               <option key={code} value={code}>
-                {TRAINING_PROGRAM_STATUS_LABEL_AR[code]}
+                {courseLabel(code, locale)}
               </option>
             ))}
         </FormSelect>
         {isSuperAdmin ? (
           <FormSelect
             id="course-org"
-            label="المؤسسة"
+            label={copy('institution')}
             value={organizationId}
             onChange={(e) => setOrganizationId(e.target.value)}
           >
-            <option value="">كل المؤسسات</option>
+            <option value="">{copy('allInstitutions')}</option>
             {institutions.map((org) => (
               <option key={org.id} value={org.id}>
                 {org.name}
@@ -181,7 +186,7 @@ export function AdminTrainingCoursesPage() {
         ) : null}
       </AdminFilterBar>
 
-      <SectionCard title="قائمة الدورات">
+      <SectionCard title={copy('courseList')}>
         {loading ? (
           <LoadingSpinner />
         ) : error ? (
@@ -191,11 +196,11 @@ export function AdminTrainingCoursesPage() {
         ) : rows.length === 0 && !q ? (
           <EmptyState
             icon={BookOpen}
-            title="لم تتم إضافة دورات تدريبية لهذه المؤسسة بعد."
-            description="أنشئ أول دورة تدريبية لبدء إدارة الدفعات والمدربين والمتدربين."
+            title={copy('emptyCourses')}
+            description={copy('emptyCoursesHelp')}
             action={
               <Link className="btn btn--primary btn--sm" to="/admin/training-courses/create">
-                إنشاء أول دورة تدريبية
+                {copy('createFirstCourse')}
               </Link>
             }
           />
@@ -203,8 +208,8 @@ export function AdminTrainingCoursesPage() {
           <DataTable
             columns={columns}
             rows={rows}
-            emptyTitle="لا توجد نتائج"
-            emptyDescription="جرّب تعديل عوامل التصفية أو كلمة البحث."
+            emptyTitle={copy('noResults')}
+            emptyDescription={copy('noResultsHelp')}
           />
         )}
       </SectionCard>

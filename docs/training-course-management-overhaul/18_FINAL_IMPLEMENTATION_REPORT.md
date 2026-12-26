@@ -35,7 +35,7 @@ Frontend:
 ## Not fully completed
 
 - 100% surface verification including trainer MFA journeys, lecture player, all mobile widths
-- Complete English localization of nested managers
+- Complete English localization of nested lecture, material, and task managers and of trainer/trainee portals
 - Full 30-step mutation E2E
 - Production merge and deploy
 

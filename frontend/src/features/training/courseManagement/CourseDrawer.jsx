@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-export function CourseDrawer({ open, title, onClose, children, footer }) {
+export function CourseDrawer({ open, title, onClose, children, footer, closeLabel = 'إغلاق' }) {
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (event) => {
@@ -17,8 +17,8 @@ export function CourseDrawer({ open, title, onClose, children, footer }) {
       <aside className="ccm-drawer" role="dialog" aria-modal="true" aria-label={title}>
         <div className="ccm-toolbar" style={{ justifyContent: 'space-between', marginBottom: '0.75rem' }}>
           <h2 style={{ margin: 0, fontSize: '1.05rem' }}>{title}</h2>
-          <button type="button" className="btn btn--outline btn--sm" onClick={onClose} aria-label="إغلاق">
-            إغلاق
+          <button type="button" className="btn btn--outline btn--sm" onClick={onClose} aria-label={closeLabel}>
+            {closeLabel}
           </button>
         </div>
         {children}

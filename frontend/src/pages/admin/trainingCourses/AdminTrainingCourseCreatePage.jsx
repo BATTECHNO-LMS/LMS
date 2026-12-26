@@ -12,6 +12,9 @@ import { listBranches, listOrganizations } from '../../../features/organizations
 import { getApiErrorMessage } from '../../../services/apiHelpers.js';
 import { useAuth } from '../../../features/auth/index.js';
 import { ROLES } from '../../../constants/roles.js';
+import { useTranslation } from 'react-i18next';
+import { courseLabel, normalizeCourseLocale } from '../../../features/training/courseManagement/courseManagementLabels.js';
+import { courseCopy } from '../../../features/training/courseManagement/courseCopy.js';
 import '../../../features/training/courseManagement/courseManagement.css';
 
 const INITIAL = {
@@ -41,6 +44,9 @@ const INITIAL = {
 
 export function AdminTrainingCourseCreatePage() {
   const { user } = useAuth();
+  const { i18n } = useTranslation();
+  const locale = normalizeCourseLocale(i18n.language);
+  const copy = (key) => courseCopy(key, locale);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isSuperAdmin = Boolean(user?.isGlobal || user?.role === ROLES.SUPER_ADMIN);
@@ -74,7 +80,7 @@ export function AdminTrainingCourseCreatePage() {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(getApiErrorMessage(err, 'تعذر تحميل المؤسسات.'));
+          setError(getApiErrorMessage(err, copy('createLoadFailed')));
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -106,7 +112,7 @@ export function AdminTrainingCourseCreatePage() {
   }, [organizationId]);
 
   const institutionName = useMemo(() => {
-    if (!isSuperAdmin) return user?.organization?.name || 'مؤسستك';
+    if (!isSuperAdmin) return user?.organization?.name || copy('yourInstitution');
     return institutions.find((o) => o.id === organizationId)?.name || '';
   }, [isSuperAdmin, institutions, organizationId, user]);
 
@@ -117,11 +123,11 @@ export function AdminTrainingCourseCreatePage() {
   async function onSubmit(e, publish = false) {
     e.preventDefault();
     if (!organizationId) {
-      setError('يجب تحديد المؤسسة.');
+      setError(copy('institutionRequired'));
       return;
     }
     if (!form.title.trim() || !form.description.trim() || !form.objectives.trim() || !form.outcomes.trim()) {
-      setError('أكمل الحقول الأساسية المطلوبة: الاسم، الوصف، الأهداف، والمخرجات.');
+      setError(copy('createRequired'));
       return;
     }
     setSaving(true);
@@ -158,7 +164,7 @@ export function AdminTrainingCourseCreatePage() {
         state: { branchIds },
       });
     } catch (err) {
-      setError(getApiErrorMessage(err, 'تعذر حفظ الدورة التدريبية.'));
+      setError(getApiErrorMessage(err, copy('createSaveFailed')));
     } finally {
       setSaving(false);
     }
@@ -166,7 +172,7 @@ export function AdminTrainingCourseCreatePage() {
 
   if (loading) {
     return (
-      <div className="page page--dashboard page--admin" dir="rtl">
+      <div className="page page--dashboard page--admin" dir={locale === 'en' ? 'ltr' : 'rtl'}>
         <LoadingSpinner />
       </div>
     );
@@ -174,25 +180,25 @@ export function AdminTrainingCourseCreatePage() {
 
   if (!isSuperAdmin && !scopedOrgId) {
     return (
-      <div className="page page--dashboard page--admin" dir="rtl">
-        <AdminPageHeader title="إنشاء دورة تدريبية" />
+      <div className="page page--dashboard page--admin" dir={locale === 'en' ? 'ltr' : 'rtl'}>
+        <AdminPageHeader title={copy('createCourse')} />
         <p className="form-field__error" role="alert">
-          لا يوجد ارتباط نشط بين حسابك وأي مؤسسة. يرجى التواصل مع إدارة النظام.
+          {copy('noInstitutionLink')}
         </p>
       </div>
     );
   }
 
   return (
-    <div className="page page--dashboard page--admin crud-page ccm" dir="rtl">
+    <div className="page page--dashboard page--admin crud-page ccm" dir={locale === 'en' ? 'ltr' : 'rtl'}>
       <AdminPageHeader
-        title="إنشاء دورة تدريبية"
-        description="أنشئ الدورة على مراحل واضحة، ثم أدِر الدفعات والمتدربين من مركز الإدارة."
+        title={copy('createCourse')}
+        description={copy('createHelp')}
       />
 
       <p style={{ marginBottom: '1rem' }}>
         <Link className="link" to="/admin/training-courses">
-          ← العودة إلى الدورات التدريبية
+          {copy('backToCourses')}
         </Link>
       </p>
 
@@ -203,11 +209,11 @@ export function AdminTrainingCourseCreatePage() {
           </p>
         ) : null}
 
-        <SectionCard title="1) المعلومات الأساسية">
+        <SectionCard title={`1) ${copy('basicInfo')}`}>
           <div className="auth-form__fields-grid">
             <FormInput
               id="title"
-              label="اسم الدورة"
+              label={copy('courseName')}
               required
               value={form.title}
               onChange={(e) => setField('title', e.target.value)}
@@ -215,14 +221,14 @@ export function AdminTrainingCourseCreatePage() {
             />
             <FormInput
               id="short_description"
-              label="الوصف المختصر"
+              label={copy('shortDescription')}
               value={form.short_description}
               onChange={(e) => setField('short_description', e.target.value)}
               className="auth-form__span-full"
             />
             <FormTextarea
               id="description"
-              label="الوصف الكامل"
+              label={copy('fullDescription')}
               required
               value={form.description}
               onChange={(e) => setField('description', e.target.value)}
@@ -231,37 +237,37 @@ export function AdminTrainingCourseCreatePage() {
             />
             <FormInput
               id="field"
-              label="مجال الدورة"
+              label={copy('courseField')}
               required
               value={form.field}
               onChange={(e) => setField('field', e.target.value)}
             />
             <FormSelect
               id="level"
-              label="مستوى الدورة"
+              label={copy('courseLevel')}
               required
               value={form.level}
               onChange={(e) => setField('level', e.target.value)}
             >
-              <option value="">اختر المستوى</option>
-              <option value="beginner">مبتدئ</option>
-              <option value="intermediate">متوسط</option>
-              <option value="advanced">متقدم</option>
+              <option value="">{copy('chooseLevel')}</option>
+              <option value="beginner">{courseLabel('beginner', locale)}</option>
+              <option value="intermediate">{courseLabel('intermediate', locale)}</option>
+              <option value="advanced">{courseLabel('advanced', locale)}</option>
             </FormSelect>
             <FormSelect
               id="language"
-              label="لغة التدريب"
+              label={copy('trainingLanguage')}
               required
               value={form.language}
               onChange={(e) => setField('language', e.target.value)}
             >
-              <option value="ar">العربية</option>
-              <option value="en">English</option>
-              <option value="bilingual">ثنائي اللغة</option>
+              <option value="ar">{courseLabel('ar', locale)}</option>
+              <option value="en">{courseLabel('en', locale)}</option>
+              <option value="bilingual">{courseLabel('bilingual', locale)}</option>
             </FormSelect>
             <FormTextarea
               id="objectives"
-              label="الأهداف"
+              label={copy('objectives')}
               required
               value={form.objectives}
               onChange={(e) => setField('objectives', e.target.value)}
@@ -270,7 +276,7 @@ export function AdminTrainingCourseCreatePage() {
             />
             <FormTextarea
               id="outcomes"
-              label="المخرجات التعليمية"
+              label={copy('outcomes')}
               required
               value={form.outcomes}
               onChange={(e) => setField('outcomes', e.target.value)}
@@ -280,11 +286,11 @@ export function AdminTrainingCourseCreatePage() {
           </div>
         </SectionCard>
 
-        <SectionCard title="2) نطاق المؤسسة">
+        <SectionCard title={`2) ${copy('institutionScope')}`}>
           {isSuperAdmin ? (
             <FormSelect
               id="organizationId"
-              label="المؤسسة"
+              label={copy('institution')}
               required
               value={organizationId}
               onChange={(e) => {
@@ -292,7 +298,7 @@ export function AdminTrainingCourseCreatePage() {
                 setBranchIds([]);
               }}
             >
-              <option value="">اختر مؤسسة نشطة</option>
+              <option value="">{copy('chooseInstitution')}</option>
               {institutions.map((org) => (
                 <option key={org.id} value={org.id}>
                   {org.name}
@@ -301,12 +307,12 @@ export function AdminTrainingCourseCreatePage() {
             </FormSelect>
           ) : (
             <p className="auth-register__helper">
-              المؤسسة: <strong>{institutionName}</strong> (مقفلة من نطاق حسابك — لا يمكن تغييرها من الواجهة)
+              {copy('institution')}: <strong>{institutionName}</strong> ({copy('institutionLocked')})
             </p>
           )}
           {branches.length ? (
             <div style={{ marginTop: '0.75rem' }}>
-              <p className="form-field__label">الفروع المرتبطة (اختياري للمرجع عند إنشاء الدفعات)</p>
+              <p className="form-field__label">{copy('relatedBranches')}</p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
                 {branches.map((b) => {
                   const checked = branchIds.includes(b.id);
@@ -330,37 +336,37 @@ export function AdminTrainingCourseCreatePage() {
           ) : null}
         </SectionCard>
 
-        <SectionCard title="3) معلومات التنفيذ">
+        <SectionCard title={`3) ${copy('deliveryInfo')}`}>
           <div className="auth-form__fields-grid">
             <FormSelect
               id="delivery_mode"
-              label="طريقة التدريب"
+              label={copy('deliveryMode')}
               required
               value={form.delivery_mode}
               onChange={(e) => setField('delivery_mode', e.target.value)}
             >
-              <option value="in_person">حضوري</option>
-              <option value="online">أونلاين</option>
-              <option value="hybrid">هجين</option>
-              <option value="self_paced">تعلم ذاتي</option>
+              <option value="in_person">{courseLabel('in_person', locale)}</option>
+              <option value="online">{courseLabel('online', locale)}</option>
+              <option value="hybrid">{courseLabel('hybrid', locale)}</option>
+              <option value="self_paced">{courseLabel('self_paced', locale)}</option>
             </FormSelect>
             <FormInput
               id="start_date"
-              label="تاريخ البداية"
+              label={copy('startDate')}
               type="date"
               value={form.start_date}
               onChange={(e) => setField('start_date', e.target.value)}
             />
             <FormInput
               id="end_date"
-              label="تاريخ النهاية"
+              label={copy('endDate')}
               type="date"
               value={form.end_date}
               onChange={(e) => setField('end_date', e.target.value)}
             />
             <FormInput
               id="required_hours"
-              label="إجمالي الساعات"
+              label={copy('totalHours')}
               type="number"
               min="0"
               value={form.required_hours}
@@ -368,7 +374,7 @@ export function AdminTrainingCourseCreatePage() {
             />
             <FormInput
               id="expected_sessions"
-              label="العدد المتوقع للجلسات"
+              label={copy('expectedSessions')}
               type="number"
               min="0"
               value={form.expected_sessions}
@@ -376,7 +382,7 @@ export function AdminTrainingCourseCreatePage() {
             />
             <FormInput
               id="max_participants"
-              label="السعة القصوى"
+              label={copy('maxCapacity')}
               type="number"
               min="1"
               value={form.max_participants}
@@ -385,7 +391,7 @@ export function AdminTrainingCourseCreatePage() {
           </div>
         </SectionCard>
 
-        <SectionCard title="4) متطلبات الدورة">
+        <SectionCard title={`4) ${copy('courseRequirements')}`}>
           <div className="auth-form__fields-grid">
             <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
               <input
@@ -393,7 +399,7 @@ export function AdminTrainingCourseCreatePage() {
                 checked={form.requires_pre_test}
                 onChange={(e) => setField('requires_pre_test', e.target.checked)}
               />
-              الاختبار القبلي مطلوب؟
+              {copy('preRequiredQ')}
             </label>
             <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
               <input
@@ -401,7 +407,7 @@ export function AdminTrainingCourseCreatePage() {
                 checked={form.requires_post_test}
                 onChange={(e) => setField('requires_post_test', e.target.checked)}
               />
-              الاختبار البعدي مطلوب؟
+              {copy('postRequiredQ')}
             </label>
             <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
               <input
@@ -409,7 +415,7 @@ export function AdminTrainingCourseCreatePage() {
                 checked={form.requires_tasks}
                 onChange={(e) => setField('requires_tasks', e.target.checked)}
               />
-              المهمات مطلوبة؟
+              {copy('tasksRequiredQ')}
             </label>
             <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
               <input
@@ -417,7 +423,7 @@ export function AdminTrainingCourseCreatePage() {
                 checked={form.requires_final_task}
                 onChange={(e) => setField('requires_final_task', e.target.checked)}
               />
-              المهمة النهائية مطلوبة؟
+              {copy('finalTaskRequiredQ')}
             </label>
             <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
               <input
@@ -425,11 +431,11 @@ export function AdminTrainingCourseCreatePage() {
                 checked={form.requires_evaluation}
                 onChange={(e) => setField('requires_evaluation', e.target.checked)}
               />
-              تقييم الدورة مطلوب؟
+              {copy('evaluationRequiredQ')}
             </label>
             <FormInput
               id="required_attendance_pct"
-              label="الحد الأدنى للحضور (%)"
+              label={copy('minAttendance')}
               type="number"
               min="0"
               max="100"
@@ -438,7 +444,7 @@ export function AdminTrainingCourseCreatePage() {
             />
             <FormInput
               id="pass_score"
-              label="درجة النجاح"
+              label={copy('passScore')}
               type="number"
               min="0"
               max="100"
@@ -448,16 +454,16 @@ export function AdminTrainingCourseCreatePage() {
           </div>
         </SectionCard>
 
-        <SectionCard title="5) النشر">
+        <SectionCard title={`5) ${copy('publication')}`}>
           <p className="auth-register__helper">
-            الحالة الابتدائية: مسودة. يمكنك الحفظ كمسودة أو النشر عند اكتمال البيانات المطلوبة.
+            {copy('draftHelp')}
           </p>
           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
             <Button type="submit" variant="outline" disabled={saving}>
-              {saving ? 'جاري الحفظ...' : 'حفظ كمسودة'}
+              {saving ? copy('saving') : copy('saveDraft')}
             </Button>
             <Button type="button" variant="primary" disabled={saving} onClick={(e) => onSubmit(e, true)}>
-              {saving ? 'جاري النشر...' : 'حفظ ونشر'}
+              {saving ? copy('publishing') : copy('saveAndPublish')}
             </Button>
           </div>
         </SectionCard>
