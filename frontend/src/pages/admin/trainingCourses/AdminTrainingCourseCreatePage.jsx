@@ -12,6 +12,7 @@ import { listBranches, listOrganizations } from '../../../features/organizations
 import { getApiErrorMessage } from '../../../services/apiHelpers.js';
 import { useAuth } from '../../../features/auth/index.js';
 import { ROLES } from '../../../constants/roles.js';
+import '../../../features/training/courseManagement/courseManagement.css';
 
 const INITIAL = {
   title: '',
@@ -183,10 +184,10 @@ export function AdminTrainingCourseCreatePage() {
   }
 
   return (
-    <div className="page page--dashboard page--admin crud-page" dir="rtl">
+    <div className="page page--dashboard page--admin crud-page ccm" dir="rtl">
       <AdminPageHeader
         title="إنشاء دورة تدريبية"
-        description="تُنشأ الدورة دائمًا بنوع TRAINING_COURSE داخل محرك التدريب المشترك."
+        description="أنشئ الدورة على مراحل واضحة، ثم أدِر الدفعات والمتدربين من مركز الإدارة."
       />
 
       <p style={{ marginBottom: '1rem' }}>

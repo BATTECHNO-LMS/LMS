@@ -1,0 +1,266 @@
+.ccm {
+  --ccm-navy: #132d4a;
+  --ccm-gold: #c9a227;
+  --ccm-ivory: #fcfaf5;
+  --ccm-line: rgba(19, 45, 74, 0.12);
+  --ccm-muted: #3e4c5a;
+  color: #243241;
+}
+
+.ccm-header {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  background: #fffefc;
+  border: 1px solid var(--ccm-line);
+  border-radius: 10px;
+  margin-bottom: 0.85rem;
+}
+
+.ccm-header__title {
+  margin: 0;
+  color: var(--ccm-navy);
+  font-size: 1.25rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ccm-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  color: var(--ccm-muted);
+  font-size: 0.86rem;
+}
+
+.ccm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #e7edf4;
+  color: var(--ccm-navy);
+  font-size: 0.78rem;
+}
+
+.ccm-actions,
+.ccm-toolbar,
+.ccm-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.ccm-nav {
+  display: grid;
+  gap: 0.55rem;
+  margin-bottom: 0.9rem;
+}
+
+.ccm-nav__desktop {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.ccm-nav__mobile {
+  display: none;
+  gap: 0.3rem;
+}
+
+.ccm-nav__mobile select {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--ccm-line);
+  border-radius: 8px;
+  padding: 0.4rem 0.55rem;
+  font: inherit;
+}
+
+.ccm-nav__group {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.ccm-nav__label {
+  margin: 0;
+  color: var(--ccm-navy);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.ccm-nav__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.ccm-nav__tab {
+  border: 1px solid var(--ccm-line);
+  background: #fff;
+  color: var(--ccm-navy);
+  border-radius: 8px;
+  padding: 0.35rem 0.65rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ccm-nav__tab[aria-current='page'] {
+  background: var(--ccm-navy);
+  color: #fff;
+  border-color: var(--ccm-navy);
+}
+
+.ccm-nav__tab:focus-visible,
+.ccm-nav__mobile select:focus-visible {
+  outline: 2px solid var(--ccm-gold);
+  outline-offset: 2px;
+}
+
+.ccm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.6rem;
+}
+
+.ccm-metric,
+.ccm-panel {
+  background: #fffefc;
+  border: 1px solid var(--ccm-line);
+  border-radius: 10px;
+  padding: 0.75rem 0.85rem;
+}
+
+.ccm-metric strong {
+  display: block;
+  color: var(--ccm-navy);
+  font-size: 1.15rem;
+}
+
+.ccm-metric span,
+.ccm-help {
+  color: var(--ccm-muted);
+  font-size: 0.8rem;
+}
+
+.ccm-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.65rem 1rem;
+}
+
+.ccm-table-wrap {
+  overflow: auto;
+  max-height: 70vh;
+}
+
+.ccm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.ccm-table th,
+.ccm-table td {
+  padding: 0.5rem 0.55rem;
+  border-bottom: 1px solid var(--ccm-line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.ccm-table th {
+  position: sticky;
+  top: 0;
+  background: #f8f4ea;
+  color: var(--ccm-navy);
+}
+
+.ccm-empty,
+.ccm-error,
+.ccm-success {
+  padding: 0.8rem;
+  border-radius: 8px;
+}
+
+.ccm-empty { background: #f8f4ea; }
+.ccm-error { background: #fdecec; color: #a81717; }
+.ccm-success { background: #e8f6ee; color: #1f6b3d; }
+
+.ccm-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 31, 53, 0.35);
+  z-index: 40;
+}
+
+.ccm-drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: min(440px, 100vw);
+  background: #fffefc;
+  z-index: 41;
+  padding: 1rem;
+  overflow: auto;
+  box-shadow: none;
+  border-inline-start: 1px solid var(--ccm-line);
+}
+
+.ccm-search-results {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.ccm-capacity {
+  height: 6px;
+  background: #e7edf4;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.ccm-capacity > span {
+  display: block;
+  height: 100%;
+  background: var(--ccm-gold);
+}
+
+@media (max-width: 768px) {
+  .ccm-nav__desktop {
+    display: none;
+  }
+
+  .ccm-nav__mobile {
+    display: grid;
+  }
+
+  .ccm-header,
+  .ccm-panel,
+  .ccm-metric {
+    padding: 0.7rem;
+  }
+
+  .ccm-table thead {
+    display: none;
+  }
+
+  .ccm-table,
+  .ccm-table tbody,
+  .ccm-table tr,
+  .ccm-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .ccm-table tr {
+    border: 1px solid var(--ccm-line);
+    border-radius: 8px;
+    margin-bottom: 0.55rem;
+    padding: 0.35rem;
+  }
+
+  .ccm-drawer {
+    width: 100vw;
+  }
+}

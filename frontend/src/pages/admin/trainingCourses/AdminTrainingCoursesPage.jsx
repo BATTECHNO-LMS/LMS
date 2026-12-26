@@ -17,6 +17,7 @@ import { getApiErrorMessage } from '../../../services/apiHelpers.js';
 import { useAuth } from '../../../features/auth/index.js';
 import { ROLES } from '../../../constants/roles.js';
 import { trainingProgramStatusLabel, TRAINING_PROGRAM_STATUS_LABEL_AR } from '../../../features/training/trainingProgramStatus.js';
+import '../../../features/training/courseManagement/courseManagement.css';
 
 const COURSE_LIST_STATUS_FILTERS = ['DRAFT', 'PUBLISHED', 'REGISTRATION_OPEN', 'IN_PROGRESS', 'COMPLETED', 'ARCHIVED'];
 
@@ -133,10 +134,10 @@ export function AdminTrainingCoursesPage() {
   ];
 
   return (
-    <div className="page page--dashboard page--admin crud-page" dir="rtl">
+    <div className="page page--dashboard page--admin crud-page ccm" dir="rtl">
       <AdminPageHeader
-        title="الدورات التدريبية"
-        description="إدارة دورات المؤسسات من نوع TRAINING_COURSE عبر محرك التدريب المشترك."
+        title="مركز إدارة الدورات التدريبية"
+        description="إدارة دورات المؤسسات: الإنشاء، التشغيل، المتابعة، والإكمال من مكان واحد."
       />
 
       <AdminActionBar>

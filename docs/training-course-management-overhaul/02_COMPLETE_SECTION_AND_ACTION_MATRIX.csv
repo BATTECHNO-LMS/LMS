@@ -1,0 +1,24 @@
+section,route,role,actions,backend,status,notes
+Course list,/admin/training-courses,admin,search filter open edit,GET /training/courses,VERIFIED_LOCAL,Redesigned list
+Course create,/admin/training-courses/create,admin,create draft publish,POST /organizations/:id/programs,VISITED,Form retained as dedicated page
+Course edit,/admin/training-courses/:id/edit,admin,update,PATCH /programs/:id,VISITED,Existing edit form retained
+Overview,/admin/training-courses/:id,admin,view metrics health activity,GET management-overview,VERIFIED_LOCAL,Dashboard added
+Cohorts,?tab=cohorts,admin,create edit archive restore,POST/PATCH cohorts,VERIFIED_LOCAL,Drawer create/edit
+Trainers,?tab=trainers,admin,assign revoke,trainer assignment APIs,VERIFIED_LOCAL,Directory table
+Trainees,?tab=trainees,admin,search bulk enroll transfer cancel profile,roster bulk transfer cancel profile,VERIFIED_LOCAL,Paginated roster
+Sessions,?tab=sessions,admin,create edit duplicate complete cancel list calendar,program sessions + session APIs,VERIFIED_LOCAL,Overlap validated server-side
+Attendance,?tab=attendance,admin,individual bulk correction,attendance APIs,VERIFIED_LOCAL,Correction requires reason
+Recorded lectures,?tab=lectures,admin,import publish link session,recorded lecture APIs,VERIFIED_LOCAL,Sessions now passed to manager
+Learning materials,?tab=materials,admin,add edit download,materials APIs,VERIFIED_LOCAL,Create form collapsed
+Tasks,?tab=tasks,admin,create edit grade,task APIs,VERIFIED_LOCAL,Create form collapsed
+PRE assessment,?tab=pretest,admin,edit publish compare,assessment APIs,VERIFIED_LOCAL,i18n namespace loaded
+POST assessment,?tab=posttest,admin,edit publish compare,assessment APIs,VERIFIED_LOCAL,i18n namespace loaded
+Final evaluation,?tab=evaluation,admin,view analytics,GET evaluation,VERIFIED_LOCAL,Empty state when none
+Progress hours,?tab=progress,admin,recompute approve certificate,progress APIs,VERIFIED_LOCAL,Uses canonical services
+Completion reports,?tab=finalization,admin,readiness finalize reports,completion/report APIs,VERIFIED_LOCAL,Existing engines reused
+Activity,?tab=activity,admin,search filter paginate,GET activity,VERIFIED_LOCAL,Trainee denied 403
+Settings,?tab=settings,admin,edit publish archive restore,PATCH program,VERIFIED_LOCAL,Expose only backed fields
+Trainer courses,/trainer/courses,trainer,list open,GET trainer/courses,NOT_FULLY_VERIFIED,Trainer MFA secret unavailable locally
+Trainee courses,/trainee/courses,trainee,list open,GET trainee/my-programs,VERIFIED_LOCAL,Synthetic trainee
+Trainee detail,/trainee/courses/:id/:tab,trainee,view tabs,trainee program detail,VERIFIED_LOCAL,Tab URL now synced
+Lecture player,/admin|trainer|trainee lectures/:id,all,play progress,recorded lecture playback,PARTIAL,Player route exists; not recaptured in this last pass

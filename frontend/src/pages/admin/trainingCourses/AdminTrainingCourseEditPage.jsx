@@ -5,6 +5,7 @@ import { LoadingSpinner } from '../../../components/common/LoadingSpinner.jsx';
 import { CourseEditForm } from '../../../features/training/components/CourseEditForm.jsx';
 import { getProgram } from '../../../features/training/training.service.js';
 import { getApiErrorMessage } from '../../../services/apiHelpers.js';
+import '../../../features/training/courseManagement/courseManagement.css';
 
 export function AdminTrainingCourseEditPage() {
   const { programId } = useParams();
@@ -33,15 +34,15 @@ export function AdminTrainingCourseEditPage() {
 
   if (loading) {
     return (
-      <div className="page page--dashboard page--admin" dir="rtl">
+      <div className="page page--dashboard page--admin ccm" dir="rtl">
         <LoadingSpinner />
       </div>
     );
   }
 
   return (
-    <div className="page page--dashboard page--admin crud-page course-content-fade" dir="rtl">
-      <AdminPageHeader title="تعديل معلومات الدورة" />
+    <div className="page page--dashboard page--admin crud-page course-content-fade ccm" dir="rtl">
+      <AdminPageHeader title="تعديل معلومات الدورة" description="حدّث البيانات التشغيلية مع الحفاظ على السجلات التاريخية." />
       <p style={{ marginBottom: '1rem' }}>
         <Link className="link" to={`/admin/training-courses/${programId}`}>
           ← العودة لإدارة الدورة

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, Suspense } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { NAVIGATION_MODULES, useNavigationActivity } from '../../features/activity/navigationActivity.js';
 import { AdminPageHeader } from '../../components/admin/AdminPageHeader.jsx';
 import { SectionCard } from '../../components/admin/SectionCard.jsx';
@@ -25,6 +25,7 @@ import { CompletionRequirementList } from '../../features/training/components/co
 import { getApiErrorMessage, isCanceledRequest } from '../../services/apiHelpers.js';
 import { RouteFallback } from '../../components/common/RouteFallback.jsx';
 import { formatAssessmentDateTime } from '../../features/training/assessmentPresentation/assessmentDate.js';
+import { courseLabel } from '../../features/training/courseManagement/courseManagementLabels.js';
 import { mergeTraineeProgramDetail } from '../../features/training/mergeCourseDetail.js';
 import { openProtectedUploadUrl } from '../../utils/protectedUploadUrl.js';
 const TABS = [
@@ -55,8 +56,13 @@ const TAB_SECTIONS = {
 
 export function TraineeCourseDetailPage() {
   const { programId, tab: tabParam } = useParams();
+  const navigate = useNavigate();
   useNavigationActivity(NAVIGATION_MODULES.COURSE, programId);
   const [tab, setTab] = useState(tabParam || 'overview');
+  const openTab = (next) => {
+    setTab(next);
+    navigate(next === 'overview' ? `/trainee/courses/${programId}` : `/trainee/courses/${programId}/${next}`);
+  };
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -192,7 +198,7 @@ export function TraineeCourseDetailPage() {
         }
         title={data.program?.title || 'الدورة التدريبية'}
         description={data.cohort?.name || 'بوابة المؤسسات'}
-        actions={<StatusBadge variant="info">{data.status || '—'}</StatusBadge>}
+        actions={<StatusBadge variant="info">{courseLabel(data.status)}</StatusBadge>}
       />
 
       <Suspense fallback={<RouteFallback />}>
@@ -217,7 +223,7 @@ export function TraineeCourseDetailPage() {
             key={t.id}
             type="button"
             className={`btn btn--sm ${tab === t.id ? 'btn--primary' : 'btn--outline'}`}
-            onClick={() => setTab(t.id)}
+            onClick={() => openTab(t.id)}
           >
             {t.label}
           </button>
@@ -256,7 +262,7 @@ export function TraineeCourseDetailPage() {
               {(data.sessions || []).map((s) => (
                 <li key={s.id}>
                   <strong>{s.title}</strong>{' '}
-                  <StatusBadge variant="info">{s.attendance?.status || s.status}</StatusBadge>
+                  <StatusBadge variant="info">{courseLabel(s.attendance?.status || s.status)}</StatusBadge>
                   <div>{s.startsAt ? formatAssessmentDateTime(s.startsAt) : '—'}</div>
                   {!s.attendance?.confirmedAt ? (
                     <form
@@ -550,7 +556,7 @@ export function TraineeCourseDetailPage() {
             </div>
             <div className="detail-list__row">
               <dt>الحالة</dt>
-              <dd>{data.progress?.status || data.status}</dd>
+              <dd>{courseLabel(data.progress?.status || data.status)}</dd>
             </div>
           </dl>
           {data.progress?.requirements ? (
