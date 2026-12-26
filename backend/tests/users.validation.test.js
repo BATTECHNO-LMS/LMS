@@ -13,8 +13,8 @@ describe('users validation create', () => {
       password: 'secret12',
       status: 'inactive',
       email_verified: true,
-      primary_university_id: '11111111-1111-1111-1111-111111111111',
-      university_specialty_id: '22222222-2222-2222-2222-222222222222',
+      primary_university_id: '11111111-1111-4111-8111-111111111111',
+      university_specialty_id: '22222222-2222-4222-8222-222222222222',
       role_codes: ['student'],
     });
     assert.equal(parsed.success, true);
@@ -28,7 +28,7 @@ describe('users validation create', () => {
       full_name: 'مدرس',
       email: 'teacher@mutah.edu.jo',
       password: 'secret12',
-      primary_university_id: '11111111-1111-1111-1111-111111111111',
+      primary_university_id: '11111111-1111-4111-8111-111111111111',
       role_codes: ['instructor'],
       status: 'active',
       email_verified: false,

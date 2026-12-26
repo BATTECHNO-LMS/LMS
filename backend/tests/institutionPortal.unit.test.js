@@ -61,8 +61,8 @@ describe('institution public registration schema', () => {
     phone: '0790000000',
     email: 'trainee@gmail.com',
     password: 'password123',
-    organization_id: '11111111-1111-1111-1111-111111111111',
-    branch_id: '22222222-2222-2222-2222-222222222222',
+    organization_id: '11111111-1111-4111-8111-111111111111',
+    branch_id: '22222222-2222-4222-8222-222222222222',
   };
 
   it('accepts gmail / outlook / custom emails without university domain rules', () => {
@@ -163,10 +163,33 @@ describe('portal access evaluation', () => {
     assert.equal(result.reason, 'super_admin');
   });
 
-  it('rejects login without portalType (BUG-013)', () => {
+  it('accepts omitted portalType and still requires an explicit portal when inference is ambiguous (BUG-013)', () => {
     const { loginSchema } = require('../src/modules/auth/auth.validation');
-    const result = loginSchema.safeParse({ email: 'a@example.com', password: 'x' });
-    assert.equal(result.success, false);
+    const { inferUnambiguousPortalType } = require('../src/modules/auth/portalAccess');
+    const omitted = loginSchema.safeParse({ email: 'a@example.com', password: 'x' });
+    assert.equal(omitted.success, true);
+    assert.equal(omitted.data.portalType, null);
+
+    const multiPortal = inferUnambiguousPortalType({
+      isGlobal: false,
+      primaryUniversityId: 'cccccccc-cccc-cccc-cccc-cccccccccccc',
+      assignments: [
+        {
+          organization_id: instOrg,
+          organizations: { type: 'INSTITUTION', status: 'active' },
+        },
+      ],
+    });
+    assert.equal(multiPortal.portalType, null);
+    assert.equal(multiPortal.reason, 'ambiguous_multi');
+
+    const globalAccount = inferUnambiguousPortalType({
+      isGlobal: true,
+      primaryUniversityId: null,
+      assignments: [],
+    });
+    assert.equal(globalAccount.portalType, null);
+    assert.equal(globalAccount.reason, 'ambiguous_global');
   });
 
   it('filters dual-role user to institution portal roles (BUG-013)', () => {
