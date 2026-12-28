@@ -356,6 +356,69 @@ const updateSessionBody = z.object({
   status: z.enum(['SCHEDULED', 'LIVE', 'COMPLETED', 'CANCELLED', 'RESCHEDULED']).optional(),
 });
 
+const courseSearchQuery = z.object({
+  q: z.string().trim().min(2).max(80),
+  limit: z.coerce.number().int().min(1).max(12).optional(),
+});
+
+const emptyToUndefined = (value) => (value === '' || value == null ? undefined : value);
+
+const courseActivityQuery = z.object({
+  page: z.coerce.number().int().min(1).optional(),
+  limit: z.coerce.number().int().min(1).max(50).optional(),
+  action: z.preprocess(emptyToUndefined, z.string().max(120).optional()),
+  entityType: z.preprocess(emptyToUndefined, z.string().max(120).optional()),
+  actorId: z.preprocess(emptyToUndefined, z.string().uuid().optional()),
+  from: z.preprocess(emptyToUndefined, z.string().max(40).optional()),
+  to: z.preprocess(emptyToUndefined, z.string().max(40).optional()),
+  search: z.preprocess(emptyToUndefined, z.string().max(120).optional()),
+});
+
+const courseRosterQuery = z.object({
+  page: z.coerce.number().int().min(1).optional(),
+  limit: z.coerce.number().int().min(1).max(50).optional(),
+  cohortId: z.preprocess(emptyToUndefined, z.string().uuid().optional()),
+  status: z.preprocess(emptyToUndefined, z.string().max(40).optional()),
+  q: z.preprocess(emptyToUndefined, z.string().max(80).optional()),
+});
+
+const courseSessionsQuery = z.object({
+  cohortId: z.preprocess(emptyToUndefined, z.string().uuid().optional()),
+  status: z.preprocess(emptyToUndefined, z.enum(['SCHEDULED', 'LIVE', 'COMPLETED', 'CANCELLED', 'RESCHEDULED']).optional()),
+});
+
+const updateCohortBody = z
+  .object({
+    name: z.string().trim().min(1).max(255).optional(),
+    branch_id: z.string().uuid().optional().nullable(),
+    start_date: z.string().optional().nullable(),
+    end_date: z.string().optional().nullable(),
+    capacity: z.coerce.number().int().positive().optional().nullable(),
+    status: z.enum(['DRAFT', 'OPEN', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'ARCHIVED']).optional(),
+    reason: z.string().max(500).optional().nullable(),
+  })
+  .strict();
+
+const bulkEnrollBody = z.object({
+  user_ids: z.array(z.string().uuid()).min(1).max(50),
+  status: z.enum(['INVITED', 'PENDING', 'APPROVED', 'ACTIVE']).optional(),
+  status_reason: z.string().max(500).optional().nullable(),
+});
+
+const transferEnrollmentBody = z.object({
+  target_cohort_id: z.string().uuid(),
+  reason: z.string().trim().min(3).max(500),
+});
+
+const cancelEnrollmentBody = z.object({
+  reason: z.string().trim().min(3).max(500),
+});
+
+const traineeProfileParam = z.object({
+  programId: z.string().uuid(),
+  enrollmentId: z.string().uuid(),
+});
+
 const setAttendanceStatusBody = z.object({
   enrollment_id: z.string().uuid(),
   status: z.enum(['present', 'absent', 'late', 'excused', 'PRESENT', 'ABSENT', 'LATE', 'EXCUSED']),
@@ -442,6 +505,15 @@ module.exports = {
   createCohortBody,
   enrollBody,
   importBody,
+  courseSearchQuery,
+  courseActivityQuery,
+  courseRosterQuery,
+  courseSessionsQuery,
+  updateCohortBody,
+  bulkEnrollBody,
+  transferEnrollmentBody,
+  cancelEnrollmentBody,
+  traineeProfileParam,
   sessionBody,
   updateSessionBody,
   setAttendanceStatusBody,

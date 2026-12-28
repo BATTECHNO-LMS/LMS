@@ -300,6 +300,14 @@ a('TRAINING_PROGRAM_CREATED', C.COURSE, 'إنشاء برنامج تدريبي', 
 a('TRAINING_PROGRAM_PUBLISHED', C.COURSE, 'نشر برنامج تدريبي', 'Training program published');
 a('TRAINING_PROGRAM_UPDATED', C.COURSE, 'تعديل برنامج تدريبي', 'Training program updated', { legacy: true });
 a('TRAINING_SESSION_UPDATED', C.COURSE, 'تعديل جلسة تدريبية', 'Training session updated');
+a('TRAINING_SESSION_CREATED', C.COURSE, 'إنشاء جلسة تدريبية', 'Training session created');
+a('TRAINING_SESSION_CANCELLED', C.COURSE, 'إلغاء جلسة تدريبية', 'Training session cancelled');
+a('TRAINING_COHORT_CREATED', C.COURSE, 'إنشاء دفعة تدريبية', 'Training cohort created');
+a('TRAINING_COHORT_UPDATED', C.COURSE, 'تعديل دفعة تدريبية', 'Training cohort updated');
+a('TRAINING_COHORT_ARCHIVED', C.COURSE, 'أرشفة دفعة تدريبية', 'Training cohort archived');
+a('TRAINING_COHORT_RESTORED', C.COURSE, 'استعادة دفعة تدريبية', 'Training cohort restored');
+a('COURSE_ENROLLMENT_TRANSFERRED', C.COURSE, 'نقل متدرب بين الدفعات', 'Enrollment transferred between cohorts');
+a('COURSE_ENROLLMENTS_BULK_CREATED', C.COURSE, 'تسجيل جماعي للمتدربين', 'Bulk trainee enrollment');
 a('MATERIAL_CREATED', C.COURSE, 'إضافة مادة تعليمية', 'Material created');
 a('MATERIAL_UPDATED', C.COURSE, 'تعديل مادة تعليمية', 'Material updated');
 a('MATERIAL_FILE_REPLACED', C.COURSE, 'استبدال ملف مادة', 'Material file replaced');
@@ -401,6 +409,7 @@ a(
   'Attendance marked present after recorded lecture completion'
 );
 a('TRAINING_ATTENDANCE_SET', C.ATTENDANCE, 'تسجيل حضور', 'Attendance set');
+a('TRAINING_ATTENDANCE_CORRECTED', C.ATTENDANCE, 'تصحيح سجل حضور', 'Attendance record corrected');
 a('TRAINING_MARK_ALL_PRESENT', C.ATTENDANCE, 'تحضير جماعي', 'Mark all present');
 
 // ── ASSESSMENT ─────────────────────────────────────────────────────────────

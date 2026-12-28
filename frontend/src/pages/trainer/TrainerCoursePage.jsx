@@ -41,6 +41,7 @@ import { AppModal } from '../../components/designSystem/AppModal.jsx';
 import { getApiErrorMessage } from '../../services/apiHelpers.js';
 import { RouteFallback } from '../../components/common/RouteFallback.jsx';
 import { mergeTrainerCourseDetail } from '../../features/training/mergeCourseDetail.js';
+import { courseLabel } from '../../features/training/courseManagement/courseManagementLabels.js';
 
 const TABS = [
   { id: 'overview', label: 'نظرة عامة', perm: null },
@@ -266,7 +267,7 @@ export function TrainerCoursePage() {
         description={data?.organization?.name || 'بوابة المؤسسات'}
         actions={
           <>
-            <StatusBadge variant="info">{program?.status || '—'}</StatusBadge>
+            <StatusBadge variant="info">{courseLabel(program?.status)}</StatusBadge>
             {data?.isLeadTrainer ? <StatusBadge variant="success">مدرب رئيسي</StatusBadge> : null}
           </>
         }
@@ -292,7 +293,7 @@ export function TrainerCoursePage() {
         <SectionCard title="نظرة عامة">
           <div className="auth-form__fields-grid" style={{ marginBottom: '1rem' }}>
             <p>
-              <strong>الحالة:</strong> {program?.status || '—'}
+              <strong>الحالة:</strong> {courseLabel(program?.status)}
             </p>
             <p>
               <strong>المجال:</strong> {program?.field || '—'}
@@ -459,7 +460,7 @@ export function TrainerCoursePage() {
               {data.sessions.map((session) => (
                 <li key={session.id}>
                   <strong>{session.title}</strong>{' '}
-                  <StatusBadge variant="info">{session.status}</StatusBadge>
+                  <StatusBadge variant="info">{courseLabel(session.status)}</StatusBadge>
                   <div dir="ltr">{formatDate(session.startsAt)}</div>
                   {session.location ? <div>المكان: {session.location}</div> : null}
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginTop: '0.35rem' }}>
@@ -598,7 +599,7 @@ export function TrainerCoursePage() {
                 return (
                   <li key={row.id || `${row.enrollmentId}-${row.status}`}>
                     <strong>{trainee?.fullName || row.enrollmentId}</strong>{' '}
-                    <StatusBadge variant="info">{row.status}</StatusBadge>
+                    <StatusBadge variant="info">{courseLabel(row.status)}</StatusBadge>
                     {canManageAttendance ? (
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', marginTop: '0.35rem' }}>
                         {['present', 'absent', 'late', 'excused'].map((status) => (
@@ -786,7 +787,7 @@ export function TrainerCoursePage() {
                     {row.progress?.hoursCompleted ?? 0}
                     {row.progress?.hoursRequired != null ? ` / ${row.progress.hoursRequired}` : ''}
                   </div>
-                  <div>الحالة: {row.progress?.status || row.status}</div>
+                  <div>الحالة: {courseLabel(row.progress?.status || row.status)}</div>
                 </li>
               ))}
             </ul>
