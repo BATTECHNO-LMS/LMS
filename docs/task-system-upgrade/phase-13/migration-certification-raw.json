@@ -1,0 +1,89 @@
+{
+  "fresh": {
+    "applied": 80,
+    "careerPortfolioTable": true
+  },
+  "preupgrade": {
+    "before": {
+      "task": {
+        "id": "55555555-5555-4555-8555-555555555555",
+        "title": "Legacy Required Task",
+        "is_required": true
+      },
+      "submission": {
+        "id": "66666666-6666-4666-8666-666666666666",
+        "manual_score": 86,
+        "max_score": 100,
+        "review_status": "graded",
+        "solution_notes": "legacy submission"
+      },
+      "letter": {
+        "id": "77777777-7777-4777-8777-777777777777",
+        "letter_no": "P13-LEGACY-LETTER",
+        "verification_code": "P13LEGACYVERIFY",
+        "status": "issued"
+      },
+      "hours": {
+        "completed_training_hours": 12
+      }
+    },
+    "after": {
+      "task": {
+        "id": "55555555-5555-4555-8555-555555555555",
+        "title": "Legacy Required Task",
+        "is_required": true
+      },
+      "submission": {
+        "id": "66666666-6666-4666-8666-666666666666",
+        "manual_score": 86,
+        "max_score": 100,
+        "review_status": "graded",
+        "solution_notes": "legacy submission"
+      },
+      "letter": {
+        "id": "77777777-7777-4777-8777-777777777777",
+        "letter_no": "P13-LEGACY-LETTER",
+        "verification_code": "P13LEGACYVERIFY",
+        "status": "issued"
+      },
+      "hours": {
+        "completed_training_hours": 12
+      }
+    },
+    "preserved": true,
+    "legacyAssignmentMode": {
+      "assignment_mode": "ALL_SPECIALIZATIONS",
+      "is_required": true
+    }
+  },
+  "upgraded": {
+    "legacy": {
+      "task": {
+        "id": "55555555-5555-4555-8555-555555555555",
+        "title": "Legacy Required Task",
+        "is_required": true
+      },
+      "submission": {
+        "id": "66666666-6666-4666-8666-666666666666",
+        "manual_score": 86,
+        "max_score": 100,
+        "review_status": "graded",
+        "solution_notes": "legacy submission"
+      },
+      "letter": {
+        "id": "77777777-7777-4777-8777-777777777777",
+        "letter_no": "P13-LEGACY-LETTER",
+        "verification_code": "P13LEGACYVERIFY",
+        "status": "issued"
+      },
+      "hours": {
+        "completed_training_hours": 12
+      }
+    },
+    "mixed": {
+      "assignment_mode": "SELECTED_SPECIALIZATIONS",
+      "task_type": "DOCUMENT_ASSIGNMENT",
+      "is_required": true
+    }
+  }
+}

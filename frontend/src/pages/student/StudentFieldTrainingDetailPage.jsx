@@ -375,6 +375,12 @@ export function StudentFieldTrainingDetailPage() {
             expelled={expelled}
           />
         );
+      case 'skills':
+        return (
+          <p>
+            <Link to="/student/field-training/skills">{t('skills.openMatrix')}</Link>
+          </p>
+        );
       case 'assessments':
         return (
           <StudentAssessmentsTab

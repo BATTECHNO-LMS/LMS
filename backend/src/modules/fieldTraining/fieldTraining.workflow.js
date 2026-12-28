@@ -176,13 +176,19 @@ async function calculateLegacyFieldTrainingEligibility(applicationId) {
   }
 
   if (opp.requires_final_task) {
-    const finalTaskCount = await prisma.field_training_tasks.count({
-      where: { opportunity_id: opp.id, is_final_task: true },
+    const assignment = require('./fieldTraining.taskAssignment.service');
+    const ctx = await assignment.loadOpportunityAssignmentContext(opp.id);
+    const student = ctx.studentById.get(app.student_id) || { id: app.student_id };
+    const mandatoryFinalTasks = ctx.tasks.filter((task) => {
+      const resolution = assignment.resolveForStudent(task, student, ctx.mappingIndex);
+      return task.is_final_task && resolution.mandatory;
     });
+    const finalTaskCount = mandatoryFinalTasks.length;
     details.final_task_status = app.final_task_status;
     if (finalTaskCount > 0) {
-      const finalSub = app.field_training_task_submissions.find(
-        (s) => s.field_training_tasks?.is_final_task
+      const mandatoryFinalIds = new Set(mandatoryFinalTasks.map((task) => task.id));
+      const finalSub = app.field_training_task_submissions.find((s) =>
+        mandatoryFinalIds.has(s.task_id)
       );
       if (!finalSub) {
         reasons.push('final_task_not_submitted');

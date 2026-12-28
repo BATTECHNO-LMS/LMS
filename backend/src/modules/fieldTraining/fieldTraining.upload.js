@@ -3,6 +3,7 @@ const fs = require('fs');
 const { randomUUID } = require('crypto');
 const multer = require('multer');
 const { env } = require('../../config/env');
+const { ApiError } = require('../../utils/apiError');
 const {
   MAX_FILE_BYTES,
   MAX_FILES_PER_SUBMISSION,
@@ -105,13 +106,13 @@ function handleTaskUpload(req, res, next) {
 function mapUploadError(err, next) {
   if (!err) return next();
   if (err.code === 'LIMIT_FILE_SIZE') {
-    return next(Object.assign(new Error('FILE_TOO_LARGE'), { statusCode: 400 }));
+    return next(new ApiError(400, 'حجم الملف يتجاوز الحد المسموح', null, 'FILE_TOO_LARGE'));
   }
   if (err.code === 'LIMIT_FILE_COUNT') {
-    return next(Object.assign(new Error('TOO_MANY_FILES'), { statusCode: 400 }));
+    return next(new ApiError(400, 'تم تجاوز الحد الأقصى لعدد الملفات', null, 'TOO_MANY_FILES'));
   }
   if (err.message === 'UNSUPPORTED_FILE_TYPE') {
-    return next(Object.assign(new Error('UNSUPPORTED_FILE_TYPE'), { statusCode: 400 }));
+    return next(new ApiError(400, 'نوع الملف غير مدعوم أو غير مسموح', null, 'UNSUPPORTED_FILE_TYPE'));
   }
   return next(err);
 }

@@ -84,6 +84,7 @@ export function AppRouter() {
       </Route>
 
       <Route path="/verify/certificate/:verificationCode" element={<Pages.CertificateVerifyPage />} />
+      <Route path="/portfolio/share/:token" element={<Pages.PublicCareerPortfolioPage />} />
       <Route path="/privacy-policy" element={<Pages.PrivacyPolicyPage />} />
       <Route path="/account-deletion" element={<Pages.AccountDeletionPage />} />
 
@@ -172,6 +173,54 @@ export function AppRouter() {
             <Route path="field-training/reports" element={<Pages.AdminFieldTrainingReportsHubPage />} />
             <Route path="field-training/reports/evaluations" element={<Pages.AdminFieldTrainingEvaluationReportsPage />} />
             <Route path="field-training/evaluation-templates" element={<Pages.AdminFieldTrainingEvaluationTemplatesPage />} />
+            <Route
+              path="field-training/task-library"
+              element={
+                <Pages.SuperAdminFieldTrainingRoute>
+                  <Pages.AdminFieldTrainingTaskLibraryPage />
+                </Pages.SuperAdminFieldTrainingRoute>
+              }
+            />
+            <Route
+              path="field-training/skills"
+              element={
+                <Pages.SuperAdminFieldTrainingRoute>
+                  <Pages.AdminFieldTrainingSkillsPage />
+                </Pages.SuperAdminFieldTrainingRoute>
+              }
+            />
+            <Route
+              path="field-training/team-projects"
+              element={
+                <Pages.SuperAdminFieldTrainingRoute>
+                  <Pages.AdminFieldTrainingTeamProjectsPage />
+                </Pages.SuperAdminFieldTrainingRoute>
+              }
+            />
+            <Route
+              path="field-training/integrity"
+              element={
+                <Pages.SuperAdminFieldTrainingRoute>
+                  <Pages.AdminFieldTrainingIntegrityPage />
+                </Pages.SuperAdminFieldTrainingRoute>
+              }
+            />
+            <Route
+              path="field-training/career-portfolio"
+              element={
+                <Pages.SuperAdminFieldTrainingRoute>
+                  <Pages.AdminFieldTrainingCareerPortfolioPage />
+                </Pages.SuperAdminFieldTrainingRoute>
+              }
+            />
+            <Route
+              path="field-training/task-analytics"
+              element={
+                <Pages.SuperAdminFieldTrainingRoute>
+                  <Pages.AdminFieldTrainingTaskAnalyticsPage />
+                </Pages.SuperAdminFieldTrainingRoute>
+              }
+            />
             <Route path="field-training/reports/global" element={<Pages.AdminFieldTrainingGlobalReportPage />} />
             <Route path="field-training/reports/university" element={<Pages.AdminFieldTrainingUniversityReportPage />} />
             <Route path="field-training/reports/students" element={<Pages.AdminFieldTrainingApplicationsReportPage />} />
@@ -319,6 +368,11 @@ export function AppRouter() {
               <Route path="grades/:gradeId/edit" element={<Pages.InstructorAcademicGradePage />} />
               <Route path="grades" element={<Pages.InstructorGradesPage />} />
               <Route path="field-training" element={<Pages.InstructorFieldTrainingPage />} />
+              <Route path="field-training/skills" element={<Pages.InstructorFieldTrainingSkillsPage />} />
+              <Route path="field-training/task-analytics" element={<Pages.InstructorFieldTrainingTaskAnalyticsPage />} />
+              <Route path="field-training/team-projects" element={<Pages.InstructorFieldTrainingTeamProjectsPage />} />
+              <Route path="field-training/integrity" element={<Pages.InstructorFieldTrainingIntegrityPage />} />
+              <Route path="field-training/career-portfolio" element={<Pages.InstructorFieldTrainingCareerPortfolioPage />} />
               <Route path="field-training/:id/manage" element={<Pages.InstructorFieldTrainingManagePage />} />
               <Route
                 path="field-training/:id/students/:applicationId/report"
@@ -360,6 +414,10 @@ export function AppRouter() {
                 }
               />
               <Route path="field-training" element={<Pages.StudentFieldTrainingPage />} />
+              <Route path="field-training/skills" element={<Pages.StudentFieldTrainingSkillsPage />} />
+              <Route path="field-training/team-projects" element={<Pages.StudentFieldTrainingTeamProjectsPage />} />
+              <Route path="field-training/integrity" element={<Pages.StudentFieldTrainingIntegrityPage />} />
+              <Route path="field-training/career-portfolio" element={<Pages.StudentFieldTrainingCareerPortfolioPage />} />
               <Route
                 path="field-training/attendance/qr"
                 element={<Pages.StudentQrAttendancePage />}
@@ -406,6 +464,11 @@ export function AppRouter() {
             <Route element={<RoleShellPermissionOutlet />}>
               <Route element={<FieldTrainingReportsNsOutlet />}>
               <Route path="field-training/reports" element={<Pages.AcademicFieldTrainingReportsHubPage />} />
+              <Route path="field-training/skills" element={<Pages.AcademicFieldTrainingSkillsPage />} />
+              <Route path="field-training/task-analytics" element={<Pages.AcademicFieldTrainingTaskAnalyticsPage />} />
+              <Route path="field-training/team-projects" element={<Pages.AcademicFieldTrainingTeamProjectsPage />} />
+              <Route path="field-training/integrity" element={<Pages.AcademicFieldTrainingIntegrityPage />} />
+              <Route path="field-training/career-portfolio" element={<Pages.AcademicFieldTrainingCareerPortfolioPage />} />
               <Route path="field-training/reports/evaluations" element={<Pages.AcademicFieldTrainingEvaluationReportsPage />} />
               <Route path="field-training/reports/university" element={<Pages.AcademicFieldTrainingUniversityReportPage />} />
               <Route path="field-training/students" element={<Pages.AcademicFieldTrainingStudentsPage />} />

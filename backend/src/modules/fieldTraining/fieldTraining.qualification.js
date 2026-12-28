@@ -114,7 +114,9 @@ function pointsFromPercent(percent, maxPoints) {
 function buildRequiredTaskRows({ tasks = [], submissions = [], studentId = null } = {}) {
   const assigned = (tasks || []).filter((task) => {
     if (!task) return false;
-    if (task.is_required === false) return false;
+    if (task.effective_requirement) {
+      if (task.effective_requirement !== 'MANDATORY') return false;
+    } else if (task.is_required === false) return false;
     const assignees = task.assignee_ids || task.assigned_student_ids || task.assigned_to;
     if (Array.isArray(assignees) && assignees.length && studentId) {
       return assignees.map(String).includes(String(studentId));
@@ -123,6 +125,7 @@ function buildRequiredTaskRows({ tasks = [], submissions = [], studentId = null 
   });
   const byTask = new Map();
   for (const sub of submissions || []) {
+    if (sub?.is_draft === true) continue;
     const key = String(sub.task_id);
     const prev = byTask.get(key);
     if (!prev) {
@@ -142,6 +145,7 @@ function buildRequiredTaskRows({ tasks = [], submissions = [], studentId = null 
       reviewStatus: sub?.review_status || null,
       manualScore: sub?.manual_score ?? null,
       maxScore: sub?.max_score ?? null,
+      gradeScale: task.grade_scale ?? task.gradeScale ?? null,
     };
   });
 }
@@ -152,8 +156,8 @@ function resolveTaskPercent(row = {}) {
     return { percent: 0, source: 'MISSING_OR_NOT_ACCEPTED', accepted: false };
   }
   const score = toNumber(row.manualScore);
-  const max = toNumber(row.maxScore);
-  if (score != null && max != null && max > 0) {
+  if (score != null) {
+    const max = toNumber(row.maxScore) || toNumber(row.gradeScale) || 100;
     return { percent: round2(clamp0to100((score / max) * 100)), source: 'NUMERIC_GRADE', accepted: true };
   }
   return {
@@ -174,8 +178,9 @@ function computeTasksComponent(input = {}, policy = {}) {
       taskId: row.taskId,
       title: row.title,
       rawScore: toNumber(row.manualScore),
-      maxScore: toNumber(row.maxScore),
+      maxScore: toNumber(row.maxScore) || toNumber(row.gradeScale) || (toNumber(row.manualScore) != null ? 100 : null),
       reviewStatus: row.reviewStatus,
+      submissionStatus: row.reviewStatus ? 'SUBMITTED' : null,
       normalizedPercent: resolved.percent,
       source: resolved.source,
       accepted: resolved.accepted,
@@ -185,11 +190,12 @@ function computeTasksComponent(input = {}, policy = {}) {
   if (policy.scoringRules?.tasksScoringMode === TASKS_SCORING_MODE.GRADE_AVERAGE) {
     if (!requiredCount) {
       return {
-        averagePercent: 100,
-        points: pointsFromPercent(100, policy.tasksWeight),
+        averagePercent: null,
+        points: null,
         requiredCount: 0,
         acceptedCount: 0,
-        completed: true,
+        completed: false,
+        zeroApplicableMandatory: true,
         details,
       };
     }
@@ -207,13 +213,14 @@ function computeTasksComponent(input = {}, policy = {}) {
 
   const acceptedCount = toNumber(input.acceptedTaskCount, details.filter((row) => row.accepted).length) || 0;
   const ratio =
-    requiredCount > 0 ? round2((acceptedCount / requiredCount) * 100) : round2(input.taskCompletionPercent);
+    requiredCount > 0 ? round2((acceptedCount / requiredCount) * 100) : null;
   return {
     averagePercent: ratio,
     points: ratio == null ? null : pointsFromPercent(ratio, policy.tasksWeight),
     requiredCount,
     acceptedCount,
-    completed: requiredCount <= 0 || acceptedCount >= requiredCount,
+    completed: requiredCount > 0 && acceptedCount >= requiredCount,
+    zeroApplicableMandatory: requiredCount <= 0,
     details,
   };
 }
@@ -317,7 +324,12 @@ function collectFixedGates({ input, policy, opportunity = {}, application = {}, 
   }
 
   const requireAllTasksExplicit = policy.scoringRules?.requireAllRequiredTasksSubmitted;
-  if (requireAllTasksExplicit === false) {
+  if (tasksComponent.zeroApplicableMandatory || tasksComponent.requiredCount <= 0) {
+    requirements.requiredTasksCompleted = false;
+    requirements.zeroApplicableMandatory = true;
+    reasons.push(GATE_REASONS.NO_APPLICABLE_MANDATORY_TASKS);
+    labelsAr.push(GATE_REASON_LABELS_AR.NO_APPLICABLE_MANDATORY_TASKS);
+  } else if (requireAllTasksExplicit === false) {
     // Missing required tasks score as zero on the 40-point component; not a hard eligibility gate.
     requirements.requiredTasksCompleted = true;
     requirements.partialTasksWaiverApplied = !tasksComponent.completed;
@@ -407,6 +419,7 @@ function resolveEligibilityStatus({
     GATE_REASONS.PRE_ASSESSMENT_NOT_COMPLETED,
     GATE_REASONS.POST_ASSESSMENT_NOT_COMPLETED,
     GATE_REASONS.REQUIRED_SUBMISSION_MISSING,
+    GATE_REASONS.NO_APPLICABLE_MANDATORY_TASKS,
     GATE_REASONS.FINAL_SCORE_BELOW_MINIMUM,
     GATE_REASONS.EXPELLED,
     GATE_REASONS.FAILED,

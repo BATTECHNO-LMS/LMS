@@ -1,9 +1,10 @@
 /**
  * Field-training task grading mode helpers.
  * grading_mode is independent from is_final_task.
+ * Official publication still requires the existing human review path.
  */
 
-const GRADING_MODES = Object.freeze(['AI', 'MANUAL', 'NONE']);
+const GRADING_MODES = Object.freeze(['AI', 'MANUAL', 'NONE', 'AUTOMATED', 'HYBRID', 'LIVE']);
 
 function normalizeGradingMode(value) {
   const raw = String(value || '').trim().toUpperCase();
@@ -25,6 +26,10 @@ function requiresAiSelfEvaluation(task) {
   return resolveGradingMode(task) === 'AI';
 }
 
+function usesAssistedEvaluation(task) {
+  return ['AI', 'HYBRID', 'AUTOMATED', 'LIVE'].includes(resolveGradingMode(task));
+}
+
 function isManualGrading(task) {
   return resolveGradingMode(task) === 'MANUAL';
 }
@@ -42,6 +47,7 @@ function syncRequiresAiFlag(gradingMode) {
 
 /**
  * Initial review_status after student submit, by grading mode.
+ * Assisted modes stay reviewable; they never auto-publish an official grade.
  */
 function initialReviewStatusForGradingMode(gradingMode) {
   const mode = normalizeGradingMode(gradingMode) || 'AI';
@@ -55,6 +61,7 @@ module.exports = {
   normalizeGradingMode,
   resolveGradingMode,
   requiresAiSelfEvaluation,
+  usesAssistedEvaluation,
   isManualGrading,
   isNoGrading,
   syncRequiresAiFlag,

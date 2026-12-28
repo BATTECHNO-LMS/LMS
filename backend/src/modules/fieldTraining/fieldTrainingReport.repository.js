@@ -866,9 +866,11 @@ async function buildStudentDetailedReport(applicationId, options = {}) {
     solution_file_name: row.file_name ?? null,
     has_solution_file: Boolean(row.file_path),
   }));
+  const assignment = require('./fieldTraining.taskAssignment.service');
+  const personalizedTasks = await assignment.personalizeMappedTasksForStudent(app.student_id, tasks);
   const requiredTaskProgress = taskProgress.countProgressFromLoadedRows({
     application: { ...app, opportunity_status: opp.status },
-    tasks,
+    tasks: personalizedTasks,
     submissions,
   });
 
@@ -904,8 +906,10 @@ async function buildStudentDetailedReport(applicationId, options = {}) {
 
   const progress = progressBuilder.buildParticipantProgress(app, opp, {
     sessionsCount: sessions.length,
-    tasksCount: tasks.length,
-    tasksSubmitted: submissions.length,
+    tasksCount: personalizedTasks.length,
+    tasksSubmitted: submissions.filter((sub) =>
+      personalizedTasks.some((task) => String(task.id) === String(sub.task_id))
+    ).length,
     hoursProgress,
   });
 
@@ -926,10 +930,11 @@ async function buildStudentDetailedReport(applicationId, options = {}) {
   const taskPending = submissions.some((s) =>
     ['pending', 'submitted', 'under_review', 'needs_revision'].includes(s.review_status)
   );
+  const mandatoryTaskCount = Number(requiredTaskProgress.total_required) || 0;
   const tasksState = metrics.requirementState({
-    required: Boolean(opp.requires_final_task) || tasks.length > 0,
-    complete: opp.requires_final_task ? app.final_task_status === 'approved' : tasks.length === 0 ? true : submissions.length >= tasks.length,
-    pending: taskPending,
+    required: true,
+    complete: mandatoryTaskCount > 0 && requiredTaskProgress.status === 'completed',
+    pending: taskPending || mandatoryTaskCount === 0,
   });
   const postScore = attemptByType.post?.score != null
     ? Number(attemptByType.post.score)
@@ -980,20 +985,24 @@ async function buildStudentDetailedReport(applicationId, options = {}) {
   const requirements = [
     { key: 'attendance', label: 'متطلب الحضور', state: attendanceState, label_ar: metrics.requirementLabel(attendanceState) },
     { key: 'hours', label: 'متطلب الساعات التدريبية', state: hoursState, label_ar: metrics.requirementLabel(hoursState) },
-    { key: 'tasks', label: 'المهام المطلوبة', state: tasks.length ? tasksState : 'not_required', label_ar: metrics.requirementLabel(tasks.length ? tasksState : 'not_required') },
+    { key: 'tasks', label: 'المهام المطلوبة', state: tasksState, label_ar: metrics.requirementLabel(tasksState) },
     { key: 'assessments', label: 'الاختبارات المطلوبة', state: assessmentState, label_ar: metrics.requirementLabel(assessmentState) },
     (() => {
       const eligibilityState =
-        official?.eligibility === 'ELIGIBLE' || app.completion_eligibility_status === 'eligible'
+        official?.eligibility === 'ELIGIBLE'
           ? 'complete'
-          : official?.eligibility === 'PENDING' ||
-            official?.eligibility === 'NEEDS_REVIEW' ||
-            app.completion_eligibility_status === 'pending' ||
-            app.completion_eligibility_status === 'needs_review'
+          : official?.eligibility === 'PENDING' || official?.eligibility === 'NEEDS_REVIEW'
             ? 'pending'
-            : opp.requires_post_assessment || opp.requires_final_task
+            : official?.eligibility === 'NOT_ELIGIBLE'
               ? 'incomplete'
-              : 'not_required';
+              : app.completion_eligibility_status === 'eligible'
+                ? 'complete'
+                : app.completion_eligibility_status === 'pending' ||
+                    app.completion_eligibility_status === 'needs_review'
+                  ? 'pending'
+                  : opp.requires_post_assessment || opp.requires_final_task
+                    ? 'incomplete'
+                    : 'not_required';
       return {
         key: 'eligibility',
         label: 'أهلية الإنهاء',
@@ -1148,7 +1157,7 @@ async function buildStudentDetailedReport(applicationId, options = {}) {
       attendance_eligibility:
         minAttendance == null || attendancePct == null ? null : attendancePct >= minAttendance,
     },
-    tasks,
+    tasks: personalizedTasks,
     submissions: submissions.map((sub) => ({
       ...sub,
       review_status_label: labels.labelOf(labels.TASK_REVIEW_AR, sub.review_status),
@@ -1159,7 +1168,7 @@ async function buildStudentDetailedReport(applicationId, options = {}) {
       }).evaluationLabelAr,
       required: Boolean(sub.is_final_task) || true,
     })),
-    task_items: taskSemantics.presentOpportunityTasks(tasks, submissions),
+    task_items: taskSemantics.presentOpportunityTasks(personalizedTasks, submissions),
     tasks_required: requiredTaskProgress.status !== 'no_required_tasks',
     completion_eligibility: {
       status: official?.eligibilityDb || app.completion_eligibility_status,

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Download, ExternalLink, ListChecks, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,12 @@ import {
   useOpportunityTasks,
 } from '../../../../../features/fieldTraining/index.js';
 import { TaskInstructionFileField } from '../TaskInstructionFileField.jsx';
+import {
+  TaskAssignmentScopeSection,
+  assignmentFromTask,
+  assignmentPayload,
+  emptyAssignment,
+} from '../TaskAssignmentScopeSection.jsx';
 import { getApiErrorMessage } from '../../../../../services/apiHelpers.js';
 import { ManageTabEmpty, ManageTabError, ManageTabSkeleton } from './ManageTabStates.jsx';
 import {
@@ -22,7 +28,18 @@ import {
   resolveTaskGradingMode,
   gradingModeLabelKey,
 } from '../../../../../features/fieldTraining/fieldTrainingGrading.js';
-
+import {
+  TaskTypeAndSubmissionFields,
+  emptySubmissionForm,
+  submissionFormFromTask,
+  submissionPayloadFromForm,
+} from '../TaskTypeAndSubmissionFields.jsx';
+import { apiClient } from '../../../../../services/apiClient.js';
+import { unwrapApiData } from '../../../../../services/apiHelpers.js';
+import { LearningPathBuilder } from '../LearningPathBuilder.jsx';
+import { TaskEvaluationPanel } from '../TaskEvaluationPanel.jsx';
+import { CodeAssessmentPanel } from '../CodeAssessmentPanel.jsx';
+import { SkillMappingPanel } from '../SkillMappingPanel.jsx';
 const emptyForm = {
   title: '',
   description: '',
@@ -30,8 +47,13 @@ const emptyForm = {
   isFinalTask: false,
   isRequired: true,
   gradingMode: 'AI',
+  maxAttempts: '',
+  unlimitedAttempts: false,
+  gradePolicy: 'LATEST',
   aiPrompt: '',
   instructionFileId: null,
+  assignment: emptyAssignment(),
+  submission: emptySubmissionForm(),
 };
 
 export function ManageTasksTab({ opportunityId, apiScope = 'admin', onOpenSubmissions }) {
@@ -56,6 +78,15 @@ export function ManageTasksTab({ opportunityId, apiScope = 'admin', onOpenSubmis
   const [removeInstructionFile, setRemoveInstructionFile] = useState(false);
   const [formError, setFormError] = useState('');
   const [downloadError, setDownloadError] = useState('');
+  const [assessments, setAssessments] = useState([]);
+
+  useEffect(() => {
+    if (!opportunityId) return;
+    apiClient
+      .get(`${listBase}/${opportunityId}/assessments`)
+      .then((res) => setAssessments(unwrapApiData(res)?.assessments || unwrapApiData(res) || []))
+      .catch(() => setAssessments([]));
+  }, [opportunityId, listBase]);
 
   const tasks = data?.tasks ?? [];
   const submissions = subsData?.submissions ?? [];
@@ -88,6 +119,8 @@ export function ManageTasksTab({ opportunityId, apiScope = 'admin', onOpenSubmis
       gradingMode: resolveTaskGradingMode(task),
       aiPrompt: task.ai_self_evaluation_prompt || '',
       instructionFileId: null,
+      assignment: assignmentFromTask(task),
+      submission: submissionFormFromTask(task),
     });
   }
 
@@ -102,15 +135,24 @@ export function ManageTasksTab({ opportunityId, apiScope = 'admin', onOpenSubmis
         due_date: form.dueDate || null,
         is_final_task: form.isFinalTask,
         is_required: form.isRequired,
+        ...assignmentPayload(form.assignment || emptyAssignment()),
         grading_mode: form.gradingMode,
+        max_attempts: form.maxAttempts ? Number(form.maxAttempts) : null,
+        unlimited_attempts: Boolean(form.unlimitedAttempts),
+        grade_selection_policy: form.gradePolicy || 'LATEST',
         requires_ai_self_evaluation: form.gradingMode === GRADING_MODES.AI,
         ai_self_evaluation_prompt:
           form.gradingMode === GRADING_MODES.AI ? form.aiPrompt.trim() || null : null,
+        ...submissionPayloadFromForm(form.submission || emptySubmissionForm()),
       };
       if (form.instructionFileId) body.instruction_file_id = form.instructionFileId;
       if (editingId && removeInstructionFile) body.remove_instruction_file = true;
 
       if (editingId) {
+        if (!body.confirm_published_assignment_change || !String(body.assignment_change_reason || '').trim()) {
+          setFormError(t('tasks.assignment.confirmPublishedChange'));
+          return;
+        }
         await mut.update.mutateAsync({ taskId: editingId, body });
       } else {
         await mut.create.mutateAsync(body);
@@ -189,6 +231,11 @@ export function ManageTasksTab({ opportunityId, apiScope = 'admin', onOpenSubmis
         </div>
       </header>
 
+      <LearningPathBuilder opportunityId={opportunityId} apiScope={apiScope} tasks={tasks} />
+      <TaskEvaluationPanel tasks={tasks} apiScope={apiScope} />
+      <CodeAssessmentPanel tasks={tasks} apiScope={apiScope} />
+      <SkillMappingPanel tasks={tasks} apiScope={apiScope} />
+
       {showForm ? (
         <form className="ft-manage-form" onSubmit={handleSubmit}>
           <FormInput
@@ -217,14 +264,15 @@ export function ManageTasksTab({ opportunityId, apiScope = 'admin', onOpenSubmis
             />
             {t('tasks.finalTask')}
           </label>
-          <label className="ft-manage-check">
-            <input
-              type="checkbox"
-              checked={form.isRequired}
-              onChange={(e) => setForm((f) => ({ ...f, isRequired: e.target.checked }))}
-            />
-            {t('tasks.requiredTask')}
-          </label>
+          <TaskAssignmentScopeSection
+            opportunityId={opportunityId}
+            apiScope={apiScope}
+            value={form.assignment || emptyAssignment()}
+            onChange={(assignment) => setForm((f) => ({ ...f, assignment, isRequired: assignment.is_required !== false }))}
+            isRequired={form.isRequired}
+            onRequiredChange={(checked) => setForm((f) => ({ ...f, isRequired: checked }))}
+            requireChangeConfirmation={Boolean(editingId)}
+          />
           <div className="form-field">
             <label className="form-field__label" htmlFor="ft-grading-mode">
               {t('tasks.gradingMode')}
@@ -237,15 +285,35 @@ export function ManageTasksTab({ opportunityId, apiScope = 'admin', onOpenSubmis
             >
               <option value={GRADING_MODES.AI}>{t('tasks.gradingModes.AI')}</option>
               <option value={GRADING_MODES.MANUAL}>{t('tasks.gradingModes.MANUAL')}</option>
+              <option value={GRADING_MODES.AUTOMATED}>{t('tasks.gradingModes.AUTOMATED')}</option>
+              <option value={GRADING_MODES.HYBRID}>{t('tasks.gradingModes.HYBRID')}</option>
+              <option value={GRADING_MODES.LIVE}>{t('tasks.gradingModes.LIVE')}</option>
               <option value={GRADING_MODES.NONE}>{t('tasks.gradingModes.NONE')}</option>
             </select>
             <p className="form-field__hint">{t('tasks.gradingModeHelp')}</p>
+          </div>
+          <div className="form-field">
+            <input className="form-field__control" type="number" min="1" value={form.maxAttempts || ''} onChange={(e) => setForm((f) => ({ ...f, maxAttempts: e.target.value }))} />
+            <label>
+              <input type="checkbox" checked={Boolean(form.unlimitedAttempts)} onChange={(e) => setForm((f) => ({ ...f, unlimitedAttempts: e.target.checked }))} />
+              {t('tasks.evaluation.resubmitAvailable')}
+            </label>
+            <select className="form-field__control" value={form.gradePolicy || 'LATEST'} onChange={(e) => setForm((f) => ({ ...f, gradePolicy: e.target.value }))}>
+              <option value="LATEST">LATEST</option>
+              <option value="HIGHEST">HIGHEST</option>
+              <option value="FIRST_PASSING">FIRST_PASSING</option>
+            </select>
           </div>
           {form.gradingMode === GRADING_MODES.NONE ? (
             <p className="ft-manage-panel__desc" role="note">
               {t('tasks.noGradingNotice')}
             </p>
           ) : null}
+          <TaskTypeAndSubmissionFields
+            value={form.submission || emptySubmissionForm()}
+            onChange={(submission) => setForm((f) => ({ ...f, submission }))}
+            assessments={Array.isArray(assessments) ? assessments : []}
+          />
           {form.gradingMode === GRADING_MODES.AI ? (
             <FormTextarea
               label={t('tasks.aiPrompt')}
@@ -313,6 +381,20 @@ export function ManageTasksTab({ opportunityId, apiScope = 'admin', onOpenSubmis
                     <StatusBadge variant={task.is_required === false ? 'muted' : 'warning'}>
                       {task.is_required === false ? t('tasks.optionalBadge') : t('tasks.requiredBadge')}
                     </StatusBadge>
+                    <StatusBadge variant="info">
+                      {t(`tasks.assignment.modes.${task.assignment_mode || 'ALL_SPECIALIZATIONS'}`)}
+                    </StatusBadge>
+                    {task.assignment_summary ? (
+                      <StatusBadge variant="muted">
+                        {t('tasks.assignment.summaryBadge', {
+                          mandatory: task.assignment_summary.mandatory_count,
+                          optional: task.assignment_summary.optional_count,
+                        })}
+                      </StatusBadge>
+                    ) : null}
+                    {task.task_type ? (
+                      <StatusBadge variant="info">{t(`tasks.submission.types.${task.task_type}`, task.task_type)}</StatusBadge>
+                    ) : null}
                     <StatusBadge variant="info">
                       {t(gradingModeLabelKey(resolveTaskGradingMode(task)))}
                     </StatusBadge>

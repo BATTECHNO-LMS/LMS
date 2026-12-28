@@ -837,6 +837,8 @@ async function runTaskAiSelfEvaluate(taskId, body, user) {
   if (!workflow.canAccessTrainingContent(app)) {
     throw new ApiError(403, 'التدريب غير نشط بعد');
   }
+  const learningPath = require('./fieldTraining.learningPath.service');
+  await learningPath.assertStudentCanSubmitTask(task, studentId);
 
   if (!uniqueFileIds.length && !projectUrl) {
     throw new ApiError(400, 'أرفق ملفًا أو أدخل رابطًا عامًا للعمل مع الوصف');
@@ -1029,7 +1031,10 @@ async function getApplicationProgress(applicationId, user) {
     prisma.field_training_tasks.findMany({
       where: { opportunity_id: opp.id },
       orderBy: { created_at: 'asc' },
-      select: { id: true, title: true, due_date: true, is_final_task: true, is_required: true, grading_mode: true },
+      include: {
+        field_training_task_specialization_rules: true,
+        field_training_task_student_assignments: true,
+      },
     }),
     prisma.field_training_task_submissions.findMany({
       where: { application_id: app.id },
@@ -1091,14 +1096,27 @@ async function getApplicationProgress(applicationId, user) {
   );
 
   const submissionByTask = Object.fromEntries(submissions.map((s) => [s.task_id, s]));
-  const taskRows = tasks.map((task) => {
+  const assignment = require('./fieldTraining.taskAssignment.service');
+  const mappingIndex = await assignment.loadMappingIndex();
+  const studentProfile = profiles[0] || { id: app.student_id };
+  const personalizedTasks = tasks
+    .map((task) => {
+      const resolution = assignment.resolveForStudent(task, studentProfile, mappingIndex);
+      return { task, resolution };
+    })
+    .filter((row) => row.resolution.applies || submissionByTask[row.task.id]);
+  const taskRows = personalizedTasks.map(({ task, resolution }) => {
     const sub = submissionByTask[task.id];
     const aiText = sub?.ai_response_inserted_text || sub?.ai_raw_response || null;
     return {
       task_id: task.id,
       task_title: task.title,
       is_final_task: Boolean(task.is_final_task),
-      is_required: task.is_required !== false,
+      is_required: Boolean(resolution.mandatory),
+      effective_requirement: resolution.requirement,
+      assignment_source: resolution.source,
+      mapping_unresolved: Boolean(resolution.mappingUnresolved),
+      category: task.category || null,
       grading_mode: task.grading_mode || null,
       due_date: task.due_date ? new Date(task.due_date).toISOString().slice(0, 10) : null,
       submission_id: sub?.id ?? null,
@@ -1144,12 +1162,16 @@ async function getApplicationProgress(applicationId, user) {
       requiredIds.has(r.session_id) && ['present', 'late', 'excused'].includes(r.status)
   ).length;
 
+  const taskProgressRowAdmin = await taskProgress.calculateTaskProgressForApplication(app, {
+    opportunity: opp,
+  });
+
   const progress = progressBuilder.buildParticipantProgress(app, opp, {
     sessionsCount: sessions.length,
     requiredSessionsCount: requiredSessions.length,
     sessionsAttended,
     attendanceRecordsCount: attendanceRows.length,
-    tasksCount: tasks.length,
+    tasksCount: personalizedTasks.filter((row) => row.resolution.mandatory).length,
     tasksSubmitted: submissions.length,
     preAssessmentPublished: assessments.some((a) => a.type === 'pre' && a.status === 'published'),
     postAssessmentPublished: assessments.some((a) => a.type === 'post' && a.status === 'published'),
@@ -1170,7 +1192,12 @@ async function getApplicationProgress(applicationId, user) {
     post_assessment_attempt_status: postAttempt?.attempt_status ?? standardizedPost.ATTEMPT_STATUS.not_started.key,
     post_assessment_attempt_status_label:
       postAttempt?.attempt_status_label ?? standardizedPost.ATTEMPT_STATUS.not_started.label_ar,
+    required_tasks_count: taskProgressRowAdmin?.total_required ?? 0,
+    submitted_required_tasks_count: taskProgressRowAdmin?.submitted_required ?? 0,
+    task_progress_status: taskProgressRowAdmin?.status ?? null,
+    task_progress_display: taskProgressRowAdmin?.display ?? null,
   };
+  progress.task_progress = taskProgressRowAdmin;
 
   const profile = profiles[0] || null;
 
@@ -1186,6 +1213,23 @@ async function getApplicationProgress(applicationId, user) {
       specialty_label: profile?.university_specialty
         ? repo.formatSpecialtyLabel(profile.university_specialty)
         : repo.formatSpecialtyLabel(profile?.specialty),
+      university_specialty_id: profile?.university_specialty_id || null,
+      specialty_id: profile?.specialty_id || null,
+    },
+    assignment: {
+      mandatory_count: taskRows.filter((row) => row.effective_requirement === 'MANDATORY').length,
+      optional_count: taskRows.filter((row) => row.effective_requirement === 'OPTIONAL').length,
+      completed_mandatory: taskRows.filter(
+        (row) => row.effective_requirement === 'MANDATORY' && row.submission_id
+      ).length,
+      remaining_mandatory: taskRows.filter(
+        (row) => row.effective_requirement === 'MANDATORY' && !row.submission_id
+      ).length,
+      awaiting_correction: taskRows.filter((row) =>
+        ['pending', 'under_review', 'submitted'].includes(String(row.review_status || ''))
+      ).length,
+      failed: taskRows.filter((row) => ['rejected', 'needs_revision'].includes(String(row.review_status || ''))).length,
+      mapping_unresolved: personalizedTasks.some((row) => row.resolution.mappingUnresolved),
     },
     attendance: {
       records: attendanceRecords,
@@ -1529,7 +1573,9 @@ async function getStudentOpportunityProgress(opportunityId, studentId) {
       where: { opportunity_id: opp.id, is_required: true },
       select: { id: true },
     }),
-    prisma.field_training_tasks.count({ where: { opportunity_id: opp.id } }),
+    require('./fieldTraining.taskAssignment.service')
+      .mandatoryTaskIdsForStudent(opp.id, studentId)
+      .then((ids) => ids.length),
     prisma.field_training_task_submissions.count({ where: { application_id: app.id } }),
     prisma.field_training_attendance.count({ where: { application_id: app.id } }),
     prisma.field_training_assessments.findMany({

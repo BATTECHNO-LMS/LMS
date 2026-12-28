@@ -56,6 +56,7 @@ const EMPTY_DATE_AR = 'لا يوجد';
 function hasRealSubmission(submission) {
   if (!submission || typeof submission !== 'object') return false;
   if (submission.deleted_at || submission.archived_at) return false;
+  if (submission.is_draft === true) return false;
   if (submission.id == null && submission.review_status == null && submission.submitted_at == null) {
     return false;
   }

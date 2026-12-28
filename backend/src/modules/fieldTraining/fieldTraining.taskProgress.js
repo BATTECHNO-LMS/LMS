@@ -53,7 +53,9 @@ const CANCELLED_STATUSES = new Set(['cancelled']);
 function isRequiredActiveTask(task) {
   if (!task) return false;
   if (task.archived_at || task.deleted_at) return false;
-  if (task.is_required === false || task.optional === true) return false;
+  if (task.effective_requirement) {
+    if (task.effective_requirement !== 'MANDATORY') return false;
+  } else if (task.is_required === false || task.optional === true) return false;
   if (task.is_published === false) return false;
   const status = String(task.status || '').toLowerCase();
   if (status && ['draft', 'archived', 'cancelled', 'deleted', 'inactive'].includes(status)) {
@@ -79,6 +81,7 @@ function submissionCountsTowardProgress(submission) {
   if (submission.deleted_at || submission.archived_at) return false;
   const status = String(submission.review_status || submission.status || '').toLowerCase();
   if (UNSUCCESSFUL_TASK_REVIEW_STATUSES.includes(status)) return false;
+  if (submission.is_draft === true) return false;
   if (status === 'draft' || status === 'cancelled') return false;
   return SUCCESSFUL_TASK_REVIEW_STATUSES.includes(status);
 }
@@ -240,52 +243,54 @@ async function calculateTaskProgressForApplications(applications, options = {}) 
   const applicationIds = [...new Set(apps.map((app) => app.id))];
   const opportunityIds = [...new Set(apps.map((app) => app.opportunity_id))];
   const opportunitiesById = options.opportunitiesById || new Map();
+  const assignment = require('./fieldTraining.taskAssignment.service');
 
-  const [requiredGroups, submittedGroups, evaluatedGroups] = await Promise.all([
-    prisma.field_training_tasks.groupBy({
-      by: ['opportunity_id'],
-      where: requiredTaskWhere(opportunityIds),
-      _count: { _all: true },
+  const [tasks, submissions, students] = await Promise.all([
+    prisma.field_training_tasks.findMany({
+      where: { opportunity_id: { in: opportunityIds } },
+      include: assignment.TASK_INCLUDE,
     }),
-    prisma.field_training_task_submissions.groupBy({
-      by: ['application_id'],
-      where: successfulSubmissionWhere(applicationIds, opportunityIds),
-      _count: { _all: true },
+    prisma.field_training_task_submissions.findMany({
+      where: { application_id: { in: applicationIds } },
     }),
-    prisma.field_training_task_submissions.groupBy({
-      by: ['application_id'],
-      where: {
-        application_id: { in: applicationIds },
-        review_status: { in: [...EVALUATION_COMPLETE_STATUSES] },
-        field_training_tasks: {
-          opportunity_id: { in: opportunityIds },
-          is_required: true,
-        },
+    prisma.users.findMany({
+      where: { id: { in: [...new Set(apps.map((app) => app.student_id).filter(Boolean))] } },
+      select: {
+        id: true,
+        university_specialty_id: true,
+        specialty_id: true,
+        specialties: { select: { id: true, name_ar: true, name_en: true } },
+        university_specialty: { select: { id: true, specialty_id: true, name_ar: true, name_en: true } },
       },
-      _count: { _all: true },
     }),
   ]);
-
-  const requiredByOpp = new Map(
-    requiredGroups.map((row) => [row.opportunity_id, row._count?._all ?? 0])
-  );
-  const submittedByApp = new Map(
-    submittedGroups.map((row) => [row.application_id, row._count?._all ?? 0])
-  );
-  const evaluatedByApp = new Map(
-    evaluatedGroups.map((row) => [row.application_id, row._count?._all ?? 0])
-  );
+  const mappingIndex = await assignment.loadMappingIndex();
+  const studentById = new Map(students.map((row) => [row.id, row]));
+  const tasksByOpp = new Map();
+  for (const task of tasks) {
+    const list = tasksByOpp.get(task.opportunity_id) || [];
+    list.push(task);
+    tasksByOpp.set(task.opportunity_id, list);
+  }
 
   for (const app of apps) {
     const opp = opportunitiesById.get?.(app.opportunity_id) || opportunitiesById[app.opportunity_id];
+    const student = studentById.get(app.student_id) || { id: app.student_id };
+    const decorated = (tasksByOpp.get(app.opportunity_id) || []).map((task) =>
+      require('./fieldTraining.taskAssignment.resolver').decorateTaskForStudent(
+        task,
+        assignment.resolveForStudent(task, student, mappingIndex)
+      )
+    );
     result.set(
       app.id,
-      deriveTaskProgress({
-        applicationStatus: app.status,
-        opportunityStatus: app.opportunity_status || opp?.status,
-        totalRequired: requiredByOpp.get(app.opportunity_id) || 0,
-        submittedRequired: submittedByApp.get(app.id) || 0,
-        evaluatedRequired: evaluatedByApp.get(app.id) || 0,
+      countProgressFromLoadedRows({
+        application: {
+          ...app,
+          opportunity_status: app.opportunity_status || opp?.status,
+        },
+        tasks: decorated,
+        submissions,
       })
     );
   }

@@ -163,10 +163,19 @@ describe('portal access evaluation', () => {
     assert.equal(result.reason, 'super_admin');
   });
 
-  it('rejects login without portalType (BUG-013)', () => {
+  it('accepts omitted portalType for legacy clients and still refuses ambiguous inference (BUG-013)', () => {
     const { loginSchema } = require('../src/modules/auth/auth.validation');
+    const { inferUnambiguousPortalType } = require('../src/modules/auth/portalAccess');
     const result = loginSchema.safeParse({ email: 'a@example.com', password: 'x' });
-    assert.equal(result.success, false);
+    assert.equal(result.success, true);
+    assert.equal(result.data.portalType, null);
+    const ambiguous = inferUnambiguousPortalType({
+      isGlobal: true,
+      primaryUniversityId: null,
+      assignments: [],
+    });
+    assert.equal(ambiguous.portalType, null);
+    assert.equal(ambiguous.reason, 'ambiguous_global');
   });
 
   it('filters dual-role user to institution portal roles (BUG-013)', () => {

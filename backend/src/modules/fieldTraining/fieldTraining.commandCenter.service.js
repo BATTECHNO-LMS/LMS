@@ -172,14 +172,13 @@ async function loadBatchActivity(applicationIds) {
 
 async function loadOverdueByApplication(opportunityId, applicationIds) {
   const now = startOfToday();
-  const tasks = await prisma.field_training_tasks.findMany({
-    where: { opportunity_id: opportunityId, is_required: true },
-    select: { id: true, title: true, due_date: true },
+  const assignment = require('./fieldTraining.taskAssignment.service');
+  const ctx = await assignment.loadOpportunityAssignmentContext(opportunityId);
+  const apps = await prisma.field_training_applications.findMany({
+    where: { id: { in: applicationIds } },
+    select: { id: true, student_id: true },
   });
-  const overdueTaskIds = tasks
-    .filter((t) => t.due_date && new Date(t.due_date) < now)
-    .map((t) => t.id);
-  const allRequired = tasks;
+  const studentByApp = new Map(apps.map((row) => [row.id, row.student_id]));
 
   const submissions = await prisma.field_training_task_submissions.findMany({
     where: { application_id: { in: applicationIds } },
@@ -195,12 +194,12 @@ async function loadOverdueByApplication(opportunityId, applicationIds) {
   const taskRowsByApp = new Map();
   for (const appId of applicationIds) {
     const submitted = submittedByApp.get(appId) || new Set();
-    const overdue = overdueTaskIds
-      .filter((id) => !submitted.has(id))
-      .map((id) => {
-        const t = tasks.find((x) => x.id === id);
-        return { id, title: t?.title, due_date: t?.due_date };
-      });
+    const studentId = studentByApp.get(appId);
+    const student = ctx.studentById.get(studentId) || { id: studentId };
+    const allRequired = ctx.tasks.filter((task) => assignment.resolveForStudent(task, student, ctx.mappingIndex).mandatory);
+    const overdue = allRequired
+      .filter((t) => t.due_date && new Date(t.due_date) < now && !submitted.has(t.id))
+      .map((t) => ({ id: t.id, title: t.title, due_date: t.due_date }));
     overdueByApp.set(appId, overdue);
     taskRowsByApp.set(
       appId,
@@ -214,7 +213,7 @@ async function loadOverdueByApplication(opportunityId, applicationIds) {
       }))
     );
   }
-  return { overdueByApp, taskRowsByApp, tasks };
+  return { overdueByApp, taskRowsByApp, tasks: ctx.tasks };
 }
 
 async function loadLecturesByApplication(opportunityId, applicationIds) {

@@ -134,29 +134,37 @@ function overlayComponentPoints(components, official) {
  */
 async function loadLmsTaskSubmissionCounts(opportunityId, applicationIds) {
   const ids = [...new Set((applicationIds || []).filter(Boolean))];
-  const requiredTasks = opportunityId
-    ? await prisma.field_training_tasks.findMany({
-        where: { opportunity_id: opportunityId, NOT: { is_required: false } },
-        select: { id: true },
+  const assignment = require('./fieldTraining.taskAssignment.service');
+  const apps = ids.length
+    ? await prisma.field_training_applications.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, student_id: true, opportunity_id: true },
       })
     : [];
-  const requiredCount = requiredTasks.length;
-  const requiredIds = requiredTasks.map((t) => t.id);
-  const counts = Object.fromEntries(
-    ids.map((id) => [id, { submitted: 0, graded: 0, required: requiredCount }])
-  );
-  if (!ids.length || !requiredIds.length) return counts;
-
+  const counts = Object.fromEntries(ids.map((id) => [id, { submitted: 0, graded: 0, required: 0 }]));
+  if (!opportunityId || !ids.length) return counts;
+  const ctx = await assignment.loadOpportunityAssignmentContext(opportunityId);
+  const requiredByApp = {};
+  for (const app of apps) {
+    const student = ctx.studentById.get(app.student_id) || { id: app.student_id };
+    const requiredIds = ctx.tasks
+      .filter((task) => assignment.resolveForStudent(task, student, ctx.mappingIndex).mandatory)
+      .map((task) => task.id);
+    requiredByApp[app.id] = new Set(requiredIds);
+    counts[app.id].required = requiredIds.length;
+  }
+  const allRequiredIds = [...new Set(Object.values(requiredByApp).flatMap((set) => [...set]))];
+  if (!allRequiredIds.length) return counts;
   const subs = await prisma.field_training_task_submissions.findMany({
     where: {
       application_id: { in: ids },
-      task_id: { in: requiredIds },
+      task_id: { in: allRequiredIds },
     },
-    select: { application_id: true, review_status: true },
+    select: { application_id: true, task_id: true, review_status: true },
   });
   for (const s of subs) {
     const row = counts[s.application_id];
-    if (!row) continue;
+    if (!row || !requiredByApp[s.application_id]?.has(s.task_id)) continue;
     row.submitted += 1;
     if (ACCEPTED_TASK_STATUSES.includes(String(s.review_status))) row.graded += 1;
   }

@@ -85,8 +85,11 @@ async function getStudentEvidencePortfolio(applicationId, user) {
         id: true,
         title: true,
         is_required: true,
+        assignment_mode: true,
         due_date: true,
         description: true,
+        field_training_task_specialization_rules: true,
+        field_training_task_student_assignments: true,
       },
     }),
     prisma.field_training_task_submissions.findMany({
@@ -193,14 +196,24 @@ async function getStudentEvidencePortfolio(applicationId, user) {
     filesBySubmission.get(f.submission_id).push(f);
   }
 
-  const taskItems = tasks.map((task) => {
+  const assignment = require('./fieldTraining.taskAssignment.service');
+  const mappingIndex = await assignment.loadMappingIndex();
+  const studentProfile = profileRows[0] || { id: studentId };
+  const taskItems = tasks
+    .map((task) => ({
+      task,
+      resolution: assignment.resolveForStudent(task, studentProfile, mappingIndex),
+    }))
+    .filter((row) => row.resolution.applies)
+    .map(({ task, resolution }) => {
     const sub = subByTask.get(task.id);
     const files = sub ? filesBySubmission.get(sub.id) || [] : [];
     return {
       source: PORTFOLIO_SOURCE.TASK,
       id: task.id,
       title: task.title,
-      required: task.is_required,
+      required: Boolean(resolution.mandatory),
+      requirement: resolution.requirement,
       submitted: Boolean(sub),
       review_status: sub?.review_status || null,
       submitted_at: sub?.submitted_at || null,

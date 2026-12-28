@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -39,9 +39,28 @@ import {
   fetchInstructorFieldTraining,
 } from '../../../features/fieldTraining/index.js';
 import { TaskInstructionFileField } from './components/TaskInstructionFileField.jsx';
+import {
+  TaskAssignmentScopeSection,
+  assignmentFromTask,
+  assignmentPayload,
+  emptyAssignment,
+} from './components/TaskAssignmentScopeSection.jsx';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fieldTrainingKeys } from '../../../features/fieldTraining/hooks/fieldTrainingQueryKeys.js';
-import { getApiErrorMessage } from '../../../services/apiHelpers.js';
+import { getApiErrorMessage, unwrapApiData } from '../../../services/apiHelpers.js';
+import { apiClient } from '../../../services/apiClient.js';
+import {
+  TaskTypeAndSubmissionFields,
+  emptySubmissionForm,
+  submissionFormFromTask,
+  submissionPayloadFromForm,
+} from './components/TaskTypeAndSubmissionFields.jsx';
+import { LearningPathBuilder } from './components/LearningPathBuilder.jsx';
+import { TaskEvaluationPanel } from './components/TaskEvaluationPanel.jsx';
+import { GradingWorkspace } from './components/GradingWorkspace.jsx';
+import { AssistedEvaluationPanel } from './components/AssistedEvaluationPanel.jsx';
+import { CodeAssessmentPanel } from './components/CodeAssessmentPanel.jsx';
+import { SkillMappingPanel } from './components/SkillMappingPanel.jsx';
 import {
   GRADING_MODES,
   resolveTaskGradingMode,
@@ -93,7 +112,11 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
   const [dueDate, setDueDate] = useState('');
   const [isFinalTask, setIsFinalTask] = useState(false);
   const [isRequired, setIsRequired] = useState(true);
+  const [assignment, setAssignment] = useState(emptyAssignment());
   const [gradingMode, setGradingMode] = useState(GRADING_MODES.AI);
+  const [maxAttempts, setMaxAttempts] = useState('');
+  const [unlimitedAttempts, setUnlimitedAttempts] = useState(false);
+  const [gradePolicy, setGradePolicy] = useState('LATEST');
   const [aiPrompt, setAiPrompt] = useState('');
   const [instructionFileId, setInstructionFileId] = useState(null);
   const [removeInstructionFile, setRemoveInstructionFile] = useState(false);
@@ -105,6 +128,7 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
   const [editDueDate, setEditDueDate] = useState('');
   const [editIsFinalTask, setEditIsFinalTask] = useState(false);
   const [editIsRequired, setEditIsRequired] = useState(true);
+  const [editAssignment, setEditAssignment] = useState(emptyAssignment());
   const [editGradingMode, setEditGradingMode] = useState(GRADING_MODES.AI);
   const [editAiPrompt, setEditAiPrompt] = useState('');
   const [editInstructionFileId, setEditInstructionFileId] = useState(null);
@@ -115,12 +139,40 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
   const [reviewFeedback, setReviewFeedback] = useState('');
   const [reviewStatus, setReviewStatus] = useState('approved');
   const [reviewScore, setReviewScore] = useState('');
+  const [taskSubmission, setTaskSubmission] = useState(emptySubmissionForm());
+  const [editTaskSubmission, setEditTaskSubmission] = useState(emptySubmissionForm());
+  const [assessments, setAssessments] = useState([]);
 
-  const tasks = tasksData?.tasks ?? [];
+  const [taskFilterMode, setTaskFilterMode] = useState('');
+  const [taskFilterCategory, setTaskFilterCategory] = useState('');
+  const [taskFilterRequirement, setTaskFilterRequirement] = useState('');
+  const [taskFilterSpecialty, setTaskFilterSpecialty] = useState('');
+  const tasks = (tasksData?.tasks ?? []).filter((task) => {
+    if (taskFilterMode && (task.assignment_mode || 'ALL_SPECIALIZATIONS') !== taskFilterMode) return false;
+    if (taskFilterCategory && String(task.category || '') !== taskFilterCategory) return false;
+    if (taskFilterRequirement === 'MANDATORY' && task.is_required === false) return false;
+    if (taskFilterRequirement === 'OPTIONAL' && task.is_required !== false) return false;
+    if (
+      taskFilterSpecialty &&
+      !(task.target_specialization_ids || []).map(String).includes(String(taskFilterSpecialty)) &&
+      (task.assignment_mode || 'ALL_SPECIALIZATIONS') !== 'ALL_SPECIALIZATIONS'
+    ) {
+      return false;
+    }
+    return true;
+  });
   const submissions = subsData?.submissions ?? [];
   const opp = isInstructor ? instructorOppData?.opportunity : oppData?.opportunity;
   const oppBusy = isInstructor ? instructorOppLoading : oppLoading;
   const listBase = isInstructor ? '/instructor/field-training' : '/admin/field-training';
+
+  useEffect(() => {
+    if (!id) return;
+    apiClient
+      .get(`${listBase}/${id}/assessments`)
+      .then((res) => setAssessments(unwrapApiData(res)?.assessments || unwrapApiData(res) || []))
+      .catch(() => setAssessments([]));
+  }, [id, listBase]);
 
   const submissionCountByTask = useMemo(() => {
     const map = {};
@@ -157,10 +209,15 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
         due_date: dueDate || null,
         is_final_task: isFinalTask,
         is_required: isRequired,
+        ...assignmentPayload(assignment),
         grading_mode: gradingMode,
+        max_attempts: maxAttempts ? Number(maxAttempts) : null,
+        unlimited_attempts: unlimitedAttempts,
+        grade_selection_policy: gradePolicy,
         requires_ai_self_evaluation: gradingMode === GRADING_MODES.AI,
         ai_self_evaluation_prompt:
           gradingMode === GRADING_MODES.AI ? aiPrompt.trim() || null : null,
+        ...submissionPayloadFromForm(taskSubmission),
       };
       if (instructionFileId) body.instruction_file_id = instructionFileId;
       await mut.create.mutateAsync(body);
@@ -169,7 +226,9 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
       setDueDate('');
       setIsFinalTask(false);
       setIsRequired(true);
+      setAssignment(emptyAssignment());
       setGradingMode(GRADING_MODES.AI);
+      setTaskSubmission(emptySubmissionForm());
       setAiPrompt('');
       setInstructionFileId(null);
       setRemoveInstructionFile(false);
@@ -186,7 +245,9 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
     setEditDueDate(task.due_date ? String(task.due_date).slice(0, 10) : '');
     setEditIsFinalTask(Boolean(task.is_final_task));
     setEditIsRequired(task.is_required !== false);
+    setEditAssignment(assignmentFromTask(task));
     setEditGradingMode(resolveTaskGradingMode(task));
+    setEditTaskSubmission(submissionFormFromTask(task));
     setEditAiPrompt(task.ai_self_evaluation_prompt || '');
     setEditInstructionFileId(null);
     setEditRemoveInstructionFile(false);
@@ -216,13 +277,19 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
         due_date: editDueDate || null,
         is_final_task: editIsFinalTask,
         is_required: editIsRequired,
+        ...assignmentPayload(editAssignment),
         grading_mode: editGradingMode,
         requires_ai_self_evaluation: editGradingMode === GRADING_MODES.AI,
         ai_self_evaluation_prompt:
           editGradingMode === GRADING_MODES.AI ? editAiPrompt.trim() || null : null,
+        ...submissionPayloadFromForm(editTaskSubmission),
       };
       if (editInstructionFileId) body.instruction_file_id = editInstructionFileId;
       if (editRemoveInstructionFile) body.remove_instruction_file = true;
+      if (!body.confirm_published_assignment_change || !String(body.assignment_change_reason || '').trim()) {
+        setFormError(t('tasks.assignment.confirmPublishedChange'));
+        return;
+      }
       await mut.update.mutateAsync({
         taskId: editingTaskId,
         body,
@@ -332,6 +399,11 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
         />
       </AdminStatsGrid>
 
+      {id ? <LearningPathBuilder opportunityId={id} apiScope={apiScope} tasks={tasks} /> : null}
+      {id ? <TaskEvaluationPanel tasks={tasks} apiScope={apiScope} /> : null}
+      {id ? <CodeAssessmentPanel tasks={tasks} apiScope={apiScope} /> : null}
+      {id ? <SkillMappingPanel tasks={tasks} apiScope={apiScope} /> : null}
+
       <div className="ft-tasks-layout">
         <section className="ft-tasks-form-card" ref={formRef} aria-labelledby="ft-add-task-title">
           <header className="ft-tasks-form-card__head">
@@ -382,10 +454,19 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
               <input type="checkbox" checked={isFinalTask} onChange={(e) => setIsFinalTask(e.target.checked)} />
               <span>{t('tasks.finalTask')}</span>
             </label>
-            <label className="form-field form-field--checkbox">
-              <input type="checkbox" checked={isRequired} onChange={(e) => setIsRequired(e.target.checked)} />
-              <span>{t('tasks.requiredTask')}</span>
-            </label>
+            <TaskAssignmentScopeSection
+              opportunityId={id}
+              apiScope={apiScope}
+              value={assignment}
+              onChange={setAssignment}
+              isRequired={isRequired}
+              onRequiredChange={setIsRequired}
+            />
+            {!isInstructor ? (
+              <p className="ft-manage-panel__desc">
+                <Link to="/admin/field-training/task-library">{t('tasks.assignment.openLibrary')}</Link>
+              </p>
+            ) : null}
             <div className="form-field">
               <label className="form-field__label" htmlFor="ft-task-grading-mode">
                 {t('tasks.gradingMode')}
@@ -398,15 +479,36 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
               >
                 <option value={GRADING_MODES.AI}>{t('tasks.gradingModes.AI')}</option>
                 <option value={GRADING_MODES.MANUAL}>{t('tasks.gradingModes.MANUAL')}</option>
+                <option value={GRADING_MODES.AUTOMATED}>{t('tasks.gradingModes.AUTOMATED')}</option>
+                <option value={GRADING_MODES.HYBRID}>{t('tasks.gradingModes.HYBRID')}</option>
+                <option value={GRADING_MODES.LIVE}>{t('tasks.gradingModes.LIVE')}</option>
                 <option value={GRADING_MODES.NONE}>{t('tasks.gradingModes.NONE')}</option>
               </select>
               <p className="form-field__hint">{t('tasks.gradingModeHelp')}</p>
+            </div>
+            <div className="form-field">
+              <label className="form-field__label">{t('tasks.evaluation.attemptsUsed')}</label>
+              <input className="form-field__control" type="number" min="1" value={maxAttempts} onChange={(e) => setMaxAttempts(e.target.value)} />
+              <label>
+                <input type="checkbox" checked={unlimitedAttempts} onChange={(e) => setUnlimitedAttempts(e.target.checked)} />
+                {t('tasks.evaluation.resubmitAvailable')}
+              </label>
+              <select className="form-field__control" value={gradePolicy} onChange={(e) => setGradePolicy(e.target.value)}>
+                <option value="LATEST">LATEST</option>
+                <option value="HIGHEST">HIGHEST</option>
+                <option value="FIRST_PASSING">FIRST_PASSING</option>
+              </select>
             </div>
             {gradingMode === GRADING_MODES.NONE ? (
               <p className="form-field__hint" role="note">
                 {t('tasks.noGradingNotice')}
               </p>
             ) : null}
+            <TaskTypeAndSubmissionFields
+              value={taskSubmission}
+              onChange={setTaskSubmission}
+              assessments={Array.isArray(assessments) ? assessments : []}
+            />
             {gradingMode === GRADING_MODES.AI ? (
               <>
                 <FormTextarea
@@ -458,6 +560,37 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
                 <span className="ft-tasks-list-section__count">({tasks.length})</span>
               </h2>
               <p className="ft-tasks-list-section__help">{t('tasks.listHelp')}</p>
+            </div>
+            <div className="ft-assign__meta">
+              <label>
+                {t('tasks.assignment.filterMode')}
+                <select value={taskFilterMode} onChange={(e) => setTaskFilterMode(e.target.value)}>
+                  <option value="">{t('tasks.assignment.filterMode')}</option>
+                  <option value="ALL_SPECIALIZATIONS">{t('tasks.assignment.modes.ALL_SPECIALIZATIONS')}</option>
+                  <option value="SELECTED_SPECIALIZATIONS">{t('tasks.assignment.modes.SELECTED_SPECIALIZATIONS')}</option>
+                  <option value="SELECTED_STUDENTS">{t('tasks.assignment.modes.SELECTED_STUDENTS')}</option>
+                </select>
+              </label>
+              <label>
+                {t('tasks.assignment.filterCategory')}
+                <input value={taskFilterCategory} onChange={(e) => setTaskFilterCategory(e.target.value)} />
+              </label>
+              <label>
+                {t('tasks.assignment.filterRequirement')}
+                <select value={taskFilterRequirement} onChange={(e) => setTaskFilterRequirement(e.target.value)}>
+                  <option value="">{t('tasks.assignment.filterRequirement')}</option>
+                  <option value="MANDATORY">{t('tasks.assignment.req.MANDATORY')}</option>
+                  <option value="OPTIONAL">{t('tasks.assignment.req.OPTIONAL')}</option>
+                </select>
+              </label>
+              <label>
+                {t('tasks.assignment.filterSpecialization')}
+                <input
+                  value={taskFilterSpecialty}
+                  onChange={(e) => setTaskFilterSpecialty(e.target.value)}
+                  placeholder={t('tasks.assignment.universitySpecialtyId')}
+                />
+              </label>
             </div>
           </header>
 
@@ -551,14 +684,15 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
                               />
                               <span>{t('tasks.finalTask')}</span>
                             </label>
-                            <label className="form-field form-field--checkbox">
-                              <input
-                                type="checkbox"
-                                checked={editIsRequired}
-                                onChange={(e) => setEditIsRequired(e.target.checked)}
-                              />
-                              <span>{t('tasks.requiredTask')}</span>
-                            </label>
+                            <TaskAssignmentScopeSection
+                              opportunityId={id}
+                              apiScope={apiScope}
+                              value={editAssignment}
+                              onChange={setEditAssignment}
+                              isRequired={editIsRequired}
+                              onRequiredChange={setEditIsRequired}
+                              requireChangeConfirmation
+                            />
                             <div className="form-field">
                               <label className="form-field__label">{t('tasks.gradingMode')}</label>
                               <select
@@ -568,12 +702,20 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
                               >
                                 <option value={GRADING_MODES.AI}>{t('tasks.gradingModes.AI')}</option>
                                 <option value={GRADING_MODES.MANUAL}>{t('tasks.gradingModes.MANUAL')}</option>
+                                <option value={GRADING_MODES.AUTOMATED}>{t('tasks.gradingModes.AUTOMATED')}</option>
+                                <option value={GRADING_MODES.HYBRID}>{t('tasks.gradingModes.HYBRID')}</option>
+                                <option value={GRADING_MODES.LIVE}>{t('tasks.gradingModes.LIVE')}</option>
                                 <option value={GRADING_MODES.NONE}>{t('tasks.gradingModes.NONE')}</option>
                               </select>
                             </div>
                             {editGradingMode === GRADING_MODES.NONE ? (
                               <p className="form-field__hint">{t('tasks.noGradingNotice')}</p>
                             ) : null}
+                            <TaskTypeAndSubmissionFields
+                              value={editTaskSubmission}
+                              onChange={setEditTaskSubmission}
+                              assessments={Array.isArray(assessments) ? assessments : []}
+                            />
                             {editGradingMode === GRADING_MODES.AI ? (
                               <FormTextarea
                                 label={t('tasks.aiPrompt')}
@@ -662,6 +804,30 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
                           >
                             {task.is_required === false ? t('tasks.optionalBadge') : t('tasks.requiredBadge')}
                           </span>
+                          <span className="ft-task-item__badge">
+                            {t(`tasks.assignment.modes.${task.assignment_mode || 'ALL_SPECIALIZATIONS'}`)}
+                          </span>
+                          {task.category ? <span className="ft-task-item__badge">{task.category}</span> : null}
+                          {task.assignment_summary ? (
+                            <span className="ft-task-item__badge">
+                              {t('tasks.assignment.summaryBadge', {
+                                mandatory: task.assignment_summary.mandatory_count,
+                                optional: task.assignment_summary.optional_count,
+                              })}
+                            </span>
+                          ) : null}
+                          {task.assignment_summary ? (
+                            <span className="ft-task-item__badge">
+                              {t('tasks.assignment.dashboardCounts', {
+                                submitted: task.assignment_summary.submitted_count ?? 0,
+                                pending: task.assignment_summary.pending_submission_count ?? 0,
+                                correction: task.assignment_summary.pending_correction_count ?? 0,
+                                passed: task.assignment_summary.passed_count ?? 0,
+                                failed: task.assignment_summary.failed_count ?? 0,
+                                completion: task.assignment_summary.completion_percentage ?? '—',
+                              })}
+                            </span>
+                          ) : null}
                           <span className="ft-task-item__badge ft-task-item__badge--ai">
                             {t(gradingModeLabelKey(resolveTaskGradingMode(task)))}
                           </span>
@@ -801,14 +967,66 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
                   <p>{reviewModal.student_self_evaluation_input}</p>
                 </div>
               ) : null}
+              {reviewModal.receipt_code ? (
+                <div className="ft-review-block">
+                  <strong>{t('tasks.submission.receipt')}</strong>
+                  <p>{reviewModal.receipt_code}</p>
+                </div>
+              ) : null}
+              {reviewModal.files?.length ? (
+                <div className="ft-review-block">
+                  <strong>{t('tasks.file')}</strong>
+                  <ul>
+                    {reviewModal.files.map((file) => (
+                      <li key={file.id || file.file_name}>{file.file_name}</li>
+                    ))}
+                  </ul>
+                  {reviewModal.id ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="btn--sm"
+                      onClick={() => handleDownloadSubmission(reviewModal.id)}
+                    >
+                      {t('tasks.download')}
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
               {reviewModal.project_url ? (
                 <div className="ft-review-block">
                   <strong>{t('selfEval.projectUrl')}</strong>
                   <p>
-                    <a href={reviewModal.project_url} target="_blank" rel="noreferrer">
+                    <a href={reviewModal.project_url} target="_blank" rel="noreferrer noopener">
                       {reviewModal.project_url}
                     </a>
                   </p>
+                </div>
+              ) : null}
+              {reviewModal.submission_payload ? (
+                <div className="ft-review-block">
+                  <strong>{t('tasks.submission.submittedAnswers')}</strong>
+                  {reviewModal.submission_payload.written_answer ? <p>{reviewModal.submission_payload.written_answer}</p> : null}
+                  {reviewModal.submission_payload.structured_response ? (
+                    <p>{typeof reviewModal.submission_payload.structured_response === 'string'
+                      ? reviewModal.submission_payload.structured_response
+                      : JSON.stringify(reviewModal.submission_payload.structured_response)}</p>
+                  ) : null}
+                  {['github_url', 'figma_url', 'video_url', 'website_url'].map((key) =>
+                    reviewModal.submission_payload[key] ? (
+                      <p key={key}>
+                        <a href={reviewModal.submission_payload[key]} target="_blank" rel="noreferrer noopener">
+                          {reviewModal.submission_payload[key]}
+                        </a>
+                      </p>
+                    ) : null
+                  )}
+                </div>
+              ) : null}
+              {reviewModal.submitted_file_history?.length ? (
+                <div className="ft-review-block">
+                  <strong>{t('tasks.submission.history')}</strong>
+                  <p>{t('tasks.submission.historyCount', { count: reviewModal.submitted_file_history.length })}</p>
                 </div>
               ) : null}
               {(reviewModal.file_extraction_status || reviewModal.url_extraction_status) ? (
@@ -881,6 +1099,20 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
                 onChange={(e) => setReviewFeedback(e.target.value)}
                 rows={4}
               />
+              {reviewModal?.id ? (
+                <>
+                  <AssistedEvaluationPanel submissionId={reviewModal.id} apiScope={apiScope} />
+                  <CodeAssessmentPanel tasks={tasks} apiScope={apiScope} submissionId={reviewModal.id} />
+                  <GradingWorkspace
+                    submissionId={reviewModal.id}
+                    apiScope={apiScope}
+                    onPublished={() => {
+                      setReviewModal(null);
+                      refetch?.();
+                    }}
+                  />
+                </>
+              ) : null}
             </div>
             <footer className="ft-modal__footer">
               <Button type="button" variant="outline" onClick={() => setReviewModal(null)}>

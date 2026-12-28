@@ -19,7 +19,9 @@ import {
 import { StudentTaskInstructionSection } from '../../../student/fieldTraining/components/StudentTaskInstructionSection.jsx';
 import { getApiErrorMessage } from '../../../../services/apiHelpers.js';
 import { formatFtDate } from '../../../../features/fieldTraining/fieldTrainingUi.js';
-import { formatScore, resolveTaskPresentation } from '../../../../features/fieldTraining/fieldTrainingTaskSemantics.js';
+import { formatScore, resolveTaskPresentation, hasRealSubmission } from '../../../../features/fieldTraining/fieldTrainingTaskSemantics.js';
+import { StudentFlexibleSubmissionForm } from './StudentFlexibleSubmissionForm.jsx';
+import { StudentLearningPathPanel } from '../../../student/fieldTraining/components/StudentLearningPathPanel.jsx';
 import {
   GRADING_MODES,
   resolveTaskGradingMode,
@@ -30,7 +32,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { fieldTrainingKeys } from '../../../../features/fieldTraining/hooks/fieldTrainingQueryKeys.js';
 
 export function StudentFieldTrainingTasksPanel({ opportunityId }) {
-  const { t } = useTranslation('fieldTraining');
+  const { t, i18n } = useTranslation('fieldTraining');
+  const english = String(i18n.language || '').toLowerCase().startsWith('en');
   const { t: tCommon } = useTranslation('common');
   const location = useLocation();
   const qc = useQueryClient();
@@ -54,6 +57,7 @@ export function StudentFieldTrainingTasksPanel({ opportunityId }) {
   }, [location.state?.taskSubmitted]);
 
   const tasks = data?.tasks ?? [];
+  const journey = data?.learning_path || null;
 
   async function handleSubmit(taskId, gradingMode) {
     const files = pendingFiles[taskId] || [];
@@ -151,6 +155,12 @@ export function StudentFieldTrainingTasksPanel({ opportunityId }) {
           {t('selfEval.submitSuccess')}
         </p>
       ) : null}
+      {tasks.some((task) => task.mapping_unresolved || task.review_state === 'ADMIN_REVIEW_REQUIRED') ? (
+        <p className="ft-assign__warn" role="status">
+          {t('tasks.assignment.reviewState', { count: 1 })}
+        </p>
+      ) : null}
+      <StudentLearningPathPanel journey={journey} />
       {error ? (
         <p className="ft-student-task-list__error" role="alert">
           {error}
@@ -161,10 +171,19 @@ export function StudentFieldTrainingTasksPanel({ opportunityId }) {
           {downloadError}
         </p>
       ) : null}
-      {tasks.map((task, index) => {
+      {[
+        { key: 'mandatory', title: t('tasks.assignment.mandatorySection'), rows: tasks.filter((task) => task.effective_requirement !== 'OPTIONAL' && !hasRealSubmission(task.submission)) },
+        { key: 'optional', title: t('tasks.assignment.optionalSection'), rows: tasks.filter((task) => task.effective_requirement === 'OPTIONAL' && !hasRealSubmission(task.submission)) },
+        { key: 'completed', title: t('tasks.assignment.completedSection'), rows: tasks.filter((task) => hasRealSubmission(task.submission)) },
+      ].map((section) =>
+        section.rows.length ? (
+          <section key={section.key} className="ft-student-task-section">
+            <h3 className="ft-student-task-section__title">{section.title}</h3>
+            {section.rows.map((task, index) => {
         const presented = resolveTaskPresentation({ task, submission: task.submission });
         const submitted = presented.submitted;
-        const showUpload = !submitted || replacingId === task.id;
+        const locked = Boolean(task.learning_path_locked) && !submitted;
+        const showUpload = (!submitted || replacingId === task.id) && !locked;
         const gradingMode = resolveTaskGradingMode(task);
         const files = pendingFiles[task.id] || [];
         const busy = submittingTaskId === task.id || submitMut.isPending;
@@ -181,21 +200,55 @@ export function StudentFieldTrainingTasksPanel({ opportunityId }) {
                   {task.is_final_task ? (
                     <StatusBadge variant="warning">{t('tasks.finalTaskBadge')}</StatusBadge>
                   ) : null}
-                  <StatusBadge variant={task.is_required === false ? 'muted' : 'warning'}>
-                    {task.is_required === false ? t('tasks.optionalBadge') : t('tasks.requiredBadge')}
+                  <StatusBadge variant={task.effective_requirement === 'OPTIONAL' || task.is_required === false ? 'muted' : 'warning'}>
+                    {task.effective_requirement === 'OPTIONAL' || task.is_required === false ? t('tasks.optionalBadge') : t('tasks.requiredBadge')}
                   </StatusBadge>
                   <StatusBadge variant="info">
                     {gradingMode === GRADING_MODES.AI ? <Sparkles size={12} aria-hidden /> : null}{' '}
                     {t(gradingModeLabelKey(gradingMode))}
                   </StatusBadge>
+                  {task.task_type ? (
+                    <StatusBadge variant="info">{t(`tasks.submission.types.${task.task_type}`, task.task_type)}</StatusBadge>
+                  ) : null}
                   {submitted ? (
                     <StatusBadge variant="success">{t('tasks.submitted')}</StatusBadge>
+                  ) : task.submission?.is_draft ? (
+                    <StatusBadge variant="muted">{t('tasks.submission.draft')}</StatusBadge>
                   ) : (
                     <StatusBadge variant="warning">{t('tasks.pending')}</StatusBadge>
                   )}
                 </div>
               </header>
               {task.description ? <p className="ft-task-item__desc">{task.description}</p> : null}
+              {locked ? (
+                <p className="ft-path__lock" role="status">
+                  {t('tasks.learningPath.lockedNotice')}{' '}
+                  {(task.learning_path_lock_reasons || []).map((reason) => reason.message).join(' · ')}
+                </p>
+              ) : null}
+              {task.evaluation_criteria?.length ? (
+                <div className="ft-eval ft-eval--student">
+                  <strong>{t('tasks.evaluation.studentTitle')}</strong>
+                  <ul>
+                    {task.evaluation_criteria.map((criterion) => (
+                      <li key={criterion.id || criterion.criterion_name}>
+                        <strong>{criterion.criterion_name}</strong>
+                        {criterion.weight != null ? ` (${criterion.weight}%)` : ''}
+                        {criterion.max_marks != null ? ` · ${criterion.max_marks}` : ''}
+                        {criterion.is_mandatory ? ` · ${t('tasks.evaluation.mandatory')}` : ''}
+                        {criterion.criterion_description ? <div>{criterion.criterion_description}</div> : null}
+                        {criterion.acceptance_conditions ? <div>{criterion.acceptance_conditions}</div> : null}
+                        {criterion.required_evidence ? <div>{criterion.required_evidence}</div> : null}
+                        {(criterion.performance_levels || []).length ? (
+                          <div>
+                            {(criterion.performance_levels || []).map((level) => `${level.label}: ${level.min}`).join(' · ')}
+                          </div>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
               {gradingMode === GRADING_MODES.NONE ? (
                 <p className="ft-task-item__desc" role="note">
                   {t('tasks.noGradingNotice')}
@@ -216,15 +269,67 @@ export function StudentFieldTrainingTasksPanel({ opportunityId }) {
                 ) : null}
               </div>
 
+              {task.student_evaluation ? (
+                <div className="ft-eval ft-eval--student">
+                  <strong>{t('tasks.evaluation.resubmissionTitle')}</strong>
+                  <p>
+                    {t(`tasks.evaluation.states.${task.student_evaluation.state}`, task.student_evaluation.state)}
+                    {task.student_evaluation.official_score != null
+                      ? ` · ${task.student_evaluation.official_score}`
+                      : ''}
+                  </p>
+                  {(task.student_evaluation.strengths || []).length ? (
+                    <p>{(task.student_evaluation.strengths || []).join(' · ')}</p>
+                  ) : null}
+                  {(task.student_evaluation.weaknesses || []).length ? (
+                    <p>{(task.student_evaluation.weaknesses || []).join(' · ')}</p>
+                  ) : null}
+                  <p>
+                    {task.student_evaluation.resubmission?.allowed
+                      ? t('tasks.evaluation.resubmitAvailable')
+                      : t('tasks.evaluation.resubmitBlocked')}
+                    {` · ${t('tasks.evaluation.attemptsUsed')}: ${task.student_evaluation.resubmission?.attempts_used || 0}`}
+                  </p>
+                </div>
+              ) : null}
+              {task.code_assessment?.revision || task.task_type === 'PROGRAMMING_ASSIGNMENT' ? (
+                <div className="ft-eval ft-eval--student">
+                  <strong>{t('tasks.codeAssessment.studentTitle')}</strong>
+                  {task.code_assessment?.revision ? (
+                    <p>
+                      {t('tasks.codeAssessment.frozenCommit')}: {task.code_assessment.revision.frozen_commit}
+                    </p>
+                  ) : null}
+                  <p>
+                    {t('tasks.codeAssessment.verification')}: {task.code_assessment?.revision?.verification_status || '—'}
+                  </p>
+                  <p>{task.code_assessment?.isolation?.blocker || t('tasks.codeAssessment.executionDisabled')}</p>
+                  <p>
+                    {t('tasks.codeAssessment.buildStatus')}:{' '}
+                    {task.code_assessment?.observed_results?.build_status || t('tasks.codeAssessment.notExecuted')}
+                  </p>
+                  <p>{t('tasks.codeAssessment.aiSeparated')}</p>
+                </div>
+              ) : null}
               {submitted && presented.evaluationLabelAr ? (
                 <p className="ft-task-item__review">
-                  {t('tasks.submissionState')}: {presented.submissionLabelAr}
+                  {t('tasks.submissionState')}:{' '}
+                  {english
+                    ? presented.submitted
+                      ? t('tasks.submitted')
+                      : t('tasks.reviewStatuses.not_submitted')
+                    : presented.submissionLabelAr}
                   {' · '}
-                  {t('tasks.evaluationState')}: {presented.evaluationLabelAr}
+                  {t('tasks.evaluationState')}:{' '}
+                  {english
+                    ? t(`tasks.reviewStatuses.${presented.reviewStatus || 'pending'}`, presented.evaluationLabelAr)
+                    : presented.evaluationLabelAr}
                   {presented.score != null
-                    ? ` · ${t('scoreBreakdown.grade')}: ${formatScore(presented.score, presented.maxScore || 100)}`
+                    ? ` · ${t('scoreBreakdown.grade')}: ${formatScore(presented.score, presented.maxScore || 100, english ? 'None' : undefined)}`
                     : ` · ${t('scoreBreakdown.noGrade')}`}
-                  {presented.timingLabelAr ? ` · ${presented.timingLabelAr}` : ''}
+                  {presented.timingLabelAr
+                    ? ` · ${english ? (presented.isLate ? 'Late' : 'On time') : presented.timingLabelAr}`
+                    : ''}
                 </p>
               ) : null}
               {submitted && task.submission?.instructor_feedback ? (
@@ -254,11 +359,17 @@ export function StudentFieldTrainingTasksPanel({ opportunityId }) {
 
               {submitted && replacingId !== task.id ? (
                 <div className="ft-task-card__submitted ft-student-task-item__submitted">
+                  {task.submission.receipt_code ? (
+                    <span>{t('tasks.submission.receipt')}: {task.submission.receipt_code}</span>
+                  ) : null}
                   <span>
                     {task.submission.files?.length
                       ? t('tasks.filesCount', { count: task.submission.files.length })
                       : `${t('tasks.file')}: ${task.submission.file_name || t('common.unavailable', 'غير متوفر')}`}
                   </span>
+                  {task.submission.submitted_file_history?.length ? (
+                    <span>{t('tasks.submission.historyCount', { count: task.submission.submitted_file_history.length })}</span>
+                  ) : null}
                   {task.submission?.id ? (
                     <Button
                       type="button"
@@ -276,7 +387,7 @@ export function StudentFieldTrainingTasksPanel({ opportunityId }) {
                     >
                       {t('selfEval.viewSubmission')}
                     </Link>
-                  ) : presented.evaluationState === 'returned' ? (
+                  ) : presented.evaluationState === 'returned' || task.student_evaluation?.resubmission?.allowed ? (
                     <Button
                       type="button"
                       variant="outline"
@@ -302,87 +413,26 @@ export function StudentFieldTrainingTasksPanel({ opportunityId }) {
               ) : null}
 
               {showUpload && gradingMode !== GRADING_MODES.AI ? (
-                <div className="ft-task-card__upload ft-student-task-item__upload">
-                  <FormTextarea
-                    label={t('tasks.solutionNotes')}
-                    value={solutionNotes[task.id] || ''}
-                    onChange={(e) =>
-                      setSolutionNotes((p) => ({ ...p, [task.id]: e.target.value }))
-                    }
-                    rows={3}
-                  />
-                  <FormInput
-                    label={t('selfEval.projectUrl')}
-                    value={projectUrls[task.id] || ''}
-                    onChange={(e) => setProjectUrls((p) => ({ ...p, [task.id]: e.target.value }))}
-                    placeholder="https://"
-                  />
-                  <FileDropzone
-                    disabled={busy}
-                    multiple
-                    hint={t('tasks.dropzoneHint')}
-                    meta={t('tasks.dropzoneMeta')}
-                    accept={SUBMISSION_ACCEPT_ALL}
-                    currentFileName={
-                      files.length
-                        ? files.map((f) => f.name).join(', ')
-                        : task.submission?.file_name
-                    }
-                    onFile={(file) => {
-                      if (!file) return;
-                      setPendingFiles((p) => ({
-                        ...p,
-                        [task.id]: [...(p[task.id] || []), file].slice(0, 10),
-                      }));
-                    }}
-                  />
-                  {files.length ? (
-                    <ul className="ft-student-task-item__file-list">
-                      {files.map((f, i) => (
-                        <li key={`${f.name}-${i}`}>
-                          {f.name} ({Math.round(f.size / 1024)} KB)
-                          <Button
-                            type="button"
-                            variant="outline"
-                            className="btn--sm"
-                            onClick={() =>
-                              setPendingFiles((p) => ({
-                                ...p,
-                                [task.id]: (p[task.id] || []).filter((_, idx) => idx !== i),
-                              }))
-                            }
-                          >
-                            {tCommon('actions.delete') || 'حذف'}
-                          </Button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                  {uploadProgress[task.id] != null ? (
-                    <p role="status">
-                      {t('tasks.uploadProgress', { percent: uploadProgress[task.id] })}
-                    </p>
-                  ) : null}
-                  <Button
-                    type="button"
-                    variant="primary"
-                    className="btn--sm"
-                    disabled={
-                      busy ||
-                      (!files.length &&
-                        !(solutionNotes[task.id] || '').trim() &&
-                        !(projectUrls[task.id] || '').trim())
-                    }
-                    onClick={() => handleSubmit(task.id, gradingMode)}
-                  >
-                    {busy ? t('tasks.uploading') : t('tasks.submit')}
-                  </Button>
-                </div>
+                <StudentFlexibleSubmissionForm
+                  task={task}
+                  opportunityId={opportunityId}
+                  busy={busy}
+                  onError={setError}
+                  onSubmitted={() => {
+                    setReplacingId(null);
+                    qc.invalidateQueries({ queryKey: fieldTrainingKeys.tasks(opportunityId, 'student') });
+                    refetch();
+                    setSubmitSuccess(true);
+                  }}
+                />
               ) : null}
             </div>
           </article>
         );
-      })}
+            })}
+          </section>
+        ) : null
+      )}
     </div>
   );
 }

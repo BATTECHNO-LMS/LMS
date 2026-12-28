@@ -34,6 +34,9 @@ router.post(
   internshipJourneyController.downloadPlanPdf
 );
 
+const careerPortfolioController = require('../fieldTraining/fieldTraining.careerPortfolio.controller');
+router.get('/career-portfolios/:token', careerPortfolioController.publicShare);
+
 router.get(
   '/reports/:verificationCode/verify',
   validateRequest({

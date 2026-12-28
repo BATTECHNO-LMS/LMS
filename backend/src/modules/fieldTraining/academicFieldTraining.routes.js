@@ -158,4 +158,29 @@ evaluationRoutes.mountReadRoutes(router, academicRoles);
 const recordedLectureRoutes = require('./fieldTraining.recordedLectures.routes');
 recordedLectureRoutes.mountReadRoutes(router, academicRoles, { opportunityParam: 'opportunityId' });
 
+const competencyController = require('./fieldTraining.competency.controller');
+router.get('/skills', authenticate, academicRoles, competencyController.listSkills);
+router.get('/competencies/report', authenticate, academicRoles, competencyController.report);
+router.get('/competencies/students/:studentId', authenticate, academicRoles, competencyController.studentProfile);
+router.get('/competencies/students/:studentId/skills/:skillId/evidence', authenticate, academicRoles, competencyController.studentEvidence);
+router.get('/competencies/students/:studentId/skills/:skillId/history', authenticate, academicRoles, competencyController.studentHistory);
+
+const analyticsController = require('./fieldTraining.analytics.controller');
+router.get('/task-analytics', authenticate, academicRoles, analyticsController.getAnalytics);
+router.get('/task-analytics/warnings', authenticate, academicRoles, analyticsController.listWarnings);
+router.get('/task-analytics/rules', authenticate, academicRoles, analyticsController.getRules);
+
+const teamProjectController = require('./fieldTraining.teamProject.controller');
+router.get('/team-projects', authenticate, academicRoles, teamProjectController.academicReport);
+router.get('/team-projects/:projectId/workspace', authenticate, academicRoles, teamProjectController.academicWorkspace);
+
+const integrityController = require('./fieldTraining.integrity.controller');
+router.get('/integrity/cases', authenticate, academicRoles, integrityController.academicList);
+router.get('/integrity/cases/:caseId', authenticate, academicRoles, integrityController.academicCase);
+
+const careerPortfolioController = require('./fieldTraining.careerPortfolio.controller');
+router.get('/career-portfolio', authenticate, academicRoles, careerPortfolioController.academicList);
+router.get('/career-portfolio/rules', authenticate, academicRoles, careerPortfolioController.listRules);
+router.get('/career-portfolio/students/:studentId', authenticate, academicRoles, careerPortfolioController.academicDetail);
+
 module.exports = router;

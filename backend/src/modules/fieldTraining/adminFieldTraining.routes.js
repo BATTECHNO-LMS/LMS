@@ -4,6 +4,15 @@ const { authorizeRoles, requireOrganizationType } = require('../../middlewares/a
 const { validateRequest } = require('../../middlewares/validate.middleware');
 const { env } = require('../../config/env');
 const adminFieldTrainingController = require('./adminFieldTraining.controller');
+const assignmentController = require('./fieldTraining.taskAssignment.controller');
+const learningPathController = require('./fieldTraining.learningPath.controller');
+const rubricController = require('./fieldTraining.rubric.controller');
+const assistedEvaluationController = require('./fieldTraining.aiEvaluation.controller');
+const codeAssessmentController = require('./fieldTraining.codeAssessment.controller');
+const competencyController = require('./fieldTraining.competency.controller');
+const analyticsController = require('./fieldTraining.analytics.controller');
+const teamProjectController = require('./fieldTraining.teamProject.controller');
+const integrityController = require('./fieldTraining.integrity.controller');
 const workflowController = require('./fieldTraining.workflow.controller');
 const lettersController = require('./fieldTraining.lettersAndSupervisors.controller');
 const {
@@ -89,6 +98,184 @@ router.get(
   authenticate,
   fieldTrainingStaff,
   workflowController.listInstructors
+);
+
+router.get('/task-templates', authenticate, fieldTrainingStaff, assignmentController.listTemplates);
+router.post('/task-templates', authenticate, fieldTrainingStaff, assignmentController.createTemplate);
+router.get('/task-templates/:templateId', authenticate, fieldTrainingStaff, assignmentController.getTemplate);
+router.patch('/task-templates/:templateId', authenticate, fieldTrainingStaff, assignmentController.updateTemplate);
+router.post('/task-templates/:templateId/duplicate', authenticate, fieldTrainingStaff, assignmentController.duplicateTemplate);
+router.get('/task-library/categories', authenticate, fieldTrainingStaff, assignmentController.listCategories);
+router.post('/task-library/categories', authenticate, fieldTrainingStaff, assignmentController.saveCategory);
+router.get('/pathways', authenticate, fieldTrainingStaff, assignmentController.listPathways);
+router.post('/pathways', authenticate, fieldTrainingStaff, assignmentController.createPathway);
+router.patch('/pathways/:pathwayId', authenticate, fieldTrainingStaff, assignmentController.updatePathway);
+router.get('/specialization-groups', authenticate, fieldTrainingStaff, assignmentController.listGroups);
+router.post('/specialization-groups', authenticate, fieldTrainingStaff, assignmentController.saveGroup);
+router.post('/specialization-groups/members', authenticate, fieldTrainingStaff, assignmentController.mapMember);
+
+router.get('/:id/learning-path', authenticate, fieldTrainingStaff, validateRequest({ params: uuidParamSchema }), learningPathController.getPath);
+router.put('/:id/learning-path', authenticate, fieldTrainingStaff, validateRequest({ params: uuidParamSchema }), learningPathController.savePath);
+router.post('/:id/learning-path/validate', authenticate, fieldTrainingStaff, validateRequest({ params: uuidParamSchema }), learningPathController.validatePath);
+router.post('/:id/learning-path/publish', authenticate, fieldTrainingStaff, validateRequest({ params: uuidParamSchema }), learningPathController.publishPath);
+router.post('/:id/learning-path/unpublish', authenticate, fieldTrainingStaff, validateRequest({ params: uuidParamSchema }), learningPathController.unpublishPath);
+router.post('/:id/learning-path/release', authenticate, fieldTrainingStaff, validateRequest({ params: uuidParamSchema }), learningPathController.releaseItem);
+router.post('/:id/learning-path/overrides', authenticate, fieldTrainingStaff, validateRequest({ params: uuidParamSchema }), learningPathController.createOverride);
+router.get('/:id/learning-path/report', authenticate, fieldTrainingStaff, validateRequest({ params: uuidParamSchema }), learningPathController.report);
+
+router.get('/rubrics', authenticate, fieldTrainingStaff, rubricController.listRubrics);
+router.post('/rubrics', authenticate, fieldTrainingStaff, rubricController.saveRubric);
+router.get('/tasks/:taskId/evaluation', authenticate, fieldTrainingStaff, validateRequest({ params: taskIdParamSchema }), rubricController.getTaskEvaluation);
+router.put('/tasks/:taskId/evaluation/rubric', authenticate, fieldTrainingStaff, validateRequest({ params: taskIdParamSchema }), rubricController.attachRubric);
+router.post('/tasks/:taskId/reference-materials', authenticate, fieldTrainingStaff, validateRequest({ params: taskIdParamSchema }), rubricController.saveReference);
+router.delete('/tasks/:taskId/reference-materials/:materialId', authenticate, fieldTrainingStaff, validateRequest({ params: taskIdParamSchema }), rubricController.deleteReference);
+router.get('/submissions/:submissionId/grading-workspace', authenticate, fieldTrainingStaff, validateRequest({ params: submissionIdParamSchema }), rubricController.gradingWorkspace);
+router.put('/submissions/:submissionId/grading-draft', authenticate, fieldTrainingStaff, validateRequest({ params: submissionIdParamSchema }), rubricController.saveDraft);
+router.post('/submissions/:submissionId/grading-publish', authenticate, fieldTrainingStaff, validateRequest({ params: submissionIdParamSchema }), rubricController.publishGrade);
+router.get('/submissions/:submissionId/assisted-evaluation', authenticate, fieldTrainingStaff, validateRequest({ params: submissionIdParamSchema }), assistedEvaluationController.getAdminEvaluation);
+router.post('/submissions/:submissionId/assisted-evaluation', authenticate, fieldTrainingStaff, validateRequest({ params: submissionIdParamSchema }), assistedEvaluationController.requestEvaluation);
+router.post('/submissions/:submissionId/automated-results', authenticate, fieldTrainingStaff, validateRequest({ params: submissionIdParamSchema }), assistedEvaluationController.saveAutomatedResults);
+router.post('/evaluation-jobs/:jobId/retry', authenticate, fieldTrainingStaff, assistedEvaluationController.retryJob);
+router.post('/evaluation-jobs/:jobId/cancel', authenticate, fieldTrainingStaff, assistedEvaluationController.cancelJob);
+router.get('/code-execution/status', authenticate, fieldTrainingStaff, codeAssessmentController.executionStatus);
+router.get('/tasks/:taskId/code-assessment', authenticate, fieldTrainingStaff, validateRequest({ params: taskIdParamSchema }), codeAssessmentController.getTaskConfig);
+router.put('/tasks/:taskId/code-assessment', authenticate, fieldTrainingStaff, validateRequest({ params: taskIdParamSchema }), codeAssessmentController.saveTaskConfig);
+router.get('/submissions/:submissionId/code-assessment', authenticate, fieldTrainingStaff, validateRequest({ params: submissionIdParamSchema }), codeAssessmentController.getSubmissionAssessment);
+router.post('/submissions/:submissionId/code-assessment/verify', authenticate, fieldTrainingStaff, validateRequest({ params: submissionIdParamSchema }), codeAssessmentController.verifyRevision);
+router.post('/submissions/:submissionId/code-assessment/execute', authenticate, fieldTrainingStaff, validateRequest({ params: submissionIdParamSchema }), codeAssessmentController.requestExecution);
+
+router.get('/skills', authenticate, fieldTrainingStaff, competencyController.listSkills);
+router.get('/skills/options', authenticate, fieldTrainingStaff, competencyController.catalogOptions);
+router.post('/skills', authenticate, fieldTrainingStaff, competencyController.createSkill);
+router.get('/skills/rules', authenticate, fieldTrainingStaff, competencyController.getRules);
+router.put('/skills/rules', authenticate, fieldTrainingStaff, competencyController.saveRules);
+router.patch('/skills/:skillId', authenticate, fieldTrainingStaff, competencyController.updateSkill);
+router.post('/skills/:skillId/archive', authenticate, fieldTrainingStaff, competencyController.archiveSkill);
+router.get('/tasks/:taskId/skill-mappings', authenticate, fieldTrainingStaff, validateRequest({ params: taskIdParamSchema }), competencyController.getTaskMappings);
+router.put('/tasks/:taskId/skill-mappings', authenticate, fieldTrainingStaff, validateRequest({ params: taskIdParamSchema }), competencyController.saveTaskMapping);
+router.post('/tasks/:taskId/skill-mappings/:mappingId/revoke', authenticate, fieldTrainingStaff, validateRequest({ params: taskIdParamSchema }), competencyController.revokeTaskMapping);
+router.get('/competencies/report', authenticate, fieldTrainingStaff, competencyController.report);
+router.get('/competencies/students/:studentId', authenticate, fieldTrainingStaff, competencyController.studentProfile);
+router.get('/competencies/students/:studentId/skills/:skillId/evidence', authenticate, fieldTrainingStaff, competencyController.studentEvidence);
+router.get('/competencies/students/:studentId/skills/:skillId/history', authenticate, fieldTrainingStaff, competencyController.studentHistory);
+
+router.get('/task-analytics', authenticate, fieldTrainingStaff, analyticsController.getAnalytics);
+router.get('/task-analytics/rules', authenticate, fieldTrainingStaff, analyticsController.getRules);
+router.put('/task-analytics/rules', authenticate, fieldTrainingStaff, analyticsController.saveWarningRules);
+router.put('/task-analytics/notification-rules', authenticate, fieldTrainingStaff, analyticsController.saveNotificationRules);
+router.post('/task-analytics/warnings/evaluate', authenticate, fieldTrainingStaff, analyticsController.evaluateWarnings);
+router.get('/task-analytics/warnings', authenticate, fieldTrainingStaff, analyticsController.listWarnings);
+router.post('/task-analytics/warnings/notify', authenticate, fieldTrainingStaff, analyticsController.notifyWarnings);
+router.post('/task-analytics/warnings/:warningId/acknowledge', authenticate, fieldTrainingStaff, analyticsController.acknowledge);
+router.post('/task-analytics/warnings/:warningId/notes', authenticate, fieldTrainingStaff, analyticsController.addNote);
+router.post('/task-analytics/warnings/:warningId/follow-up', authenticate, fieldTrainingStaff, analyticsController.assignFollowUp);
+router.post('/task-analytics/warnings/:warningId/contact', authenticate, fieldTrainingStaff, analyticsController.contactStudent);
+router.post('/task-analytics/warnings/:warningId/resolve', authenticate, fieldTrainingStaff, analyticsController.resolveWarning);
+router.post('/task-analytics/warnings/:warningId/reopen', authenticate, fieldTrainingStaff, analyticsController.reopenWarning);
+
+router.get('/team-projects/roles', authenticate, fieldTrainingStaff, teamProjectController.listRoles);
+router.post('/team-projects/roles', authenticate, fieldTrainingStaff, teamProjectController.saveRole);
+router.get('/team-projects', authenticate, fieldTrainingStaff, teamProjectController.listProjects);
+router.post('/team-projects', authenticate, fieldTrainingStaff, teamProjectController.createProject);
+router.post('/team-projects/:projectId/publish', authenticate, fieldTrainingStaff, teamProjectController.publishProject);
+router.get('/team-projects/:projectId/workspace', authenticate, fieldTrainingStaff, teamProjectController.workspace);
+router.post('/team-projects/:projectId/teams', authenticate, fieldTrainingStaff, teamProjectController.createTeam);
+router.post('/team-projects/teams/:teamId/members', authenticate, fieldTrainingStaff, teamProjectController.addMember);
+router.post('/team-projects/:projectId/membership', authenticate, fieldTrainingStaff, teamProjectController.moveMember);
+router.post('/team-projects/:projectId/milestones', authenticate, fieldTrainingStaff, teamProjectController.addMilestone);
+router.post('/team-projects/:projectId/tasks', authenticate, fieldTrainingStaff, teamProjectController.addTask);
+router.patch('/team-projects/tasks/:taskId/kanban', authenticate, fieldTrainingStaff, teamProjectController.updateKanban);
+router.post('/team-projects/:projectId/evaluations', authenticate, fieldTrainingStaff, teamProjectController.saveEvaluation);
+router.post('/team-projects/evaluations/:evaluationId/publish', authenticate, fieldTrainingStaff, teamProjectController.publishEvaluation);
+
+router.put('/integrity/tasks/:taskId/policy', authenticate, fieldTrainingStaff, integrityController.savePolicy);
+router.get('/integrity/tasks/:taskId/policy', authenticate, fieldTrainingStaff, integrityController.getPolicy);
+router.post('/integrity/submissions/:submissionId/analyze', authenticate, fieldTrainingStaff, integrityController.analyze);
+router.get('/integrity/submissions/:submissionId', authenticate, fieldTrainingStaff, integrityController.staffBundle);
+router.get('/integrity/cases', authenticate, fieldTrainingStaff, integrityController.listCases);
+router.post('/integrity/cases', authenticate, fieldTrainingStaff, integrityController.openCase);
+router.get('/integrity/cases/:caseId', authenticate, fieldTrainingStaff, integrityController.caseDetail);
+const careerPortfolioController = require('./fieldTraining.careerPortfolio.controller');
+router.get('/career-portfolio', authenticate, fieldTrainingStaff, careerPortfolioController.staffList);
+router.get('/career-portfolio/rules', authenticate, fieldTrainingStaff, careerPortfolioController.listRules);
+router.put('/career-portfolio/rules', authenticate, fieldTrainingStaff, careerPortfolioController.saveRule);
+router.get('/career-portfolio/students/:studentId', authenticate, fieldTrainingStaff, careerPortfolioController.staffDetail);
+router.post('/integrity/cases/:caseId/transition', authenticate, fieldTrainingStaff, integrityController.transition);
+router.post('/integrity/cases/:caseId/clarification', authenticate, fieldTrainingStaff, integrityController.clarify);
+router.post('/integrity/cases/:caseId/questions', authenticate, fieldTrainingStaff, integrityController.addQuestion);
+router.post('/integrity/cases/:caseId/questions/generate', authenticate, fieldTrainingStaff, integrityController.generateQuestions);
+router.post('/integrity/questions/:questionId/review', authenticate, fieldTrainingStaff, integrityController.reviewQuestion);
+router.post('/integrity/cases/:caseId/oral', authenticate, fieldTrainingStaff, integrityController.recordOral);
+
+router.get(
+  '/:id/assignment-directory',
+  authenticate,
+  fieldTrainingStaff,
+  validateRequest({ params: uuidParamSchema }),
+  assignmentController.directory
+);
+router.post(
+  '/:id/tasks/preview',
+  authenticate,
+  fieldTrainingStaff,
+  validateRequest({ params: uuidParamSchema }),
+  assignmentController.preview
+);
+router.post(
+  '/:id/task-templates/:templateId/apply',
+  authenticate,
+  fieldTrainingStaff,
+  validateRequest({ params: uuidParamSchema }),
+  assignmentController.applyTemplate
+);
+router.get(
+  '/:id/pathways/:pathwayId/preview',
+  authenticate,
+  fieldTrainingStaff,
+  validateRequest({ params: uuidParamSchema }),
+  assignmentController.previewPathway
+);
+router.post(
+  '/:id/pathways/:pathwayId/apply',
+  authenticate,
+  fieldTrainingStaff,
+  validateRequest({ params: uuidParamSchema }),
+  assignmentController.applyPathway
+);
+router.post(
+  '/:id/task-templates/bulk-preview',
+  authenticate,
+  fieldTrainingStaff,
+  validateRequest({ params: uuidParamSchema }),
+  assignmentController.previewBulk
+);
+router.post(
+  '/:id/task-templates/bulk-apply',
+  authenticate,
+  fieldTrainingStaff,
+  validateRequest({ params: uuidParamSchema }),
+  assignmentController.applyBulk
+);
+router.post(
+  '/:id/tasks/publish-drafts',
+  authenticate,
+  fieldTrainingStaff,
+  validateRequest({ params: uuidParamSchema }),
+  assignmentController.publishDrafts
+);
+router.get(
+  '/:id/tasks/:taskId/template-version',
+  authenticate,
+  fieldTrainingStaff,
+  validateRequest({ params: uuidParamSchema }),
+  assignmentController.previewAdopt
+);
+router.post(
+  '/:id/tasks/:taskId/adopt-template-version',
+  authenticate,
+  fieldTrainingStaff,
+  validateRequest({ params: uuidParamSchema }),
+  assignmentController.adoptVersion
 );
 
 router.get(

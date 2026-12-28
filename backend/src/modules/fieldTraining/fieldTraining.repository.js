@@ -560,6 +560,7 @@ async function opportunityHasApprovedStudentFromUniversity(opportunityId, univer
 }
 
 function mapTaskRow(row, { exposeStudentSubmissionAudit = false } = {}) {
+  const { resolveTaskSubmissionConfig } = require('./fieldTraining.submissionConfig');
   const hasInstruction = Boolean(row.instruction_file_path);
   const gradingMode = row.grading_mode
     ? String(row.grading_mode).toUpperCase()
@@ -578,6 +579,26 @@ function mapTaskRow(row, { exposeStudentSubmissionAudit = false } = {}) {
     grading_mode: gradingMode,
     is_final_task: Boolean(row.is_final_task),
     is_required: row.is_required !== false,
+    assignment_mode: row.assignment_mode || 'ALL_SPECIALIZATIONS',
+    category: row.category ?? null,
+    estimated_hours: row.estimated_hours != null ? Number(row.estimated_hours) : null,
+    library_template_id: row.library_template_id ?? null,
+    library_template_version: row.library_template_version ?? null,
+    is_published: row.is_published !== false,
+    task_type: row.task_type || null,
+    submission_config: row.submission_config || null,
+    linked_assessment_id: row.linked_assessment_id || null,
+    rubric_id: row.rubric_id || null,
+    rubric_version_id: row.rubric_version_id || null,
+    criteria_published: Boolean(row.criteria_published),
+    grade_scale: row.grade_scale != null ? Number(row.grade_scale) : 100,
+    max_attempts: row.max_attempts ?? null,
+    unlimited_attempts: Boolean(row.unlimited_attempts),
+    resubmission_deadline: row.resubmission_deadline || null,
+    passing_threshold: row.passing_threshold != null ? Number(row.passing_threshold) : null,
+    grade_selection_policy: row.grade_selection_policy || 'LATEST',
+    submission_requirements: resolveTaskSubmissionConfig(row),
+    unconfigured_specialization_policy: row.unconfigured_specialization_policy || 'NOT_APPLICABLE',
     has_instruction_file: hasInstruction,
     instruction_file_name: hasInstruction ? row.instruction_file_name : null,
     instruction_file_mime_type: hasInstruction ? row.instruction_file_mime_type : null,
@@ -633,6 +654,14 @@ function mapSubmissionRow(row, { exposePublicUrl = false, exposeAiAudit = false,
     reviewed_by_id: row.reviewed_by_id ?? null,
     reviewed_at: row.reviewed_at ?? null,
     final_student_notes: row.final_student_notes ?? null,
+    submission_payload: row.submission_payload
+      ? require('./fieldTraining.codeAssessment.engine').stripStudentSecrets(row.submission_payload)
+      : null,
+    receipt_code: row.receipt_code ?? null,
+    idempotency_key: row.idempotency_key ?? null,
+    is_draft: Boolean(row.is_draft),
+    draft_saved_at: row.draft_saved_at ?? null,
+    submitted_file_history: row.submitted_file_history ?? null,
     created_at: row.created_at,
     updated_at: row.updated_at,
   };
@@ -726,11 +755,20 @@ async function findSubmissionsByOpportunity(opportunityId) {
   const rows = await prisma.field_training_task_submissions.findMany({
     where: {
       field_training_tasks: { opportunity_id: opportunityId },
+      is_draft: false,
     },
     orderBy: { submitted_at: 'desc' },
     include: {
       field_training_tasks: {
-        select: { id: true, title: true, grading_mode: true, requires_ai_self_evaluation: true, is_final_task: true },
+        select: {
+          id: true,
+          title: true,
+          grading_mode: true,
+          requires_ai_self_evaluation: true,
+          is_final_task: true,
+          task_type: true,
+          submission_config: true,
+        },
       },
       field_training_applications: { select: { id: true, student_id: true } },
       field_training_task_submission_files: { orderBy: { sort_order: 'asc' } },
@@ -745,6 +783,7 @@ async function findSubmissionsByOpportunity(opportunityId) {
         ? 'AI'
         : 'MANUAL',
     is_final_task: Boolean(r.field_training_tasks?.is_final_task),
+    task_type: r.field_training_tasks?.task_type ?? null,
     application_id: r.application_id,
   }));
 }
@@ -753,6 +792,9 @@ async function findSubmissionByTaskAndApplication(taskId, applicationId) {
   return prisma.field_training_task_submissions.findUnique({
     where: {
       task_id_application_id: { task_id: taskId, application_id: applicationId },
+    },
+    include: {
+      field_training_task_submission_files: { orderBy: { sort_order: 'asc' } },
     },
   });
 }
@@ -988,6 +1030,9 @@ async function findSubmissionById(submissionId) {
           is_final_task: true,
           grading_mode: true,
           requires_ai_self_evaluation: true,
+          task_type: true,
+          submission_config: true,
+          linked_assessment_id: true,
           field_training_opportunities: {
             select: {
               id: true,
@@ -1463,7 +1508,7 @@ async function upsertSubmissionExtended({
       },
       update: {
         ...primary,
-        submitted_at: new Date(),
+        submitted_at: extra.is_draft ? undefined : new Date(),
         ...extra,
       },
     });

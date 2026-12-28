@@ -27,11 +27,15 @@ function startOfToday() {
 
 async function loadOverdueTasksForApplication(applicationId, opportunityId, studentId) {
   const now = startOfToday();
-  const allRequired = await prisma.field_training_tasks.findMany({
-    where: { opportunity_id: opportunityId, is_required: true },
-    select: { id: true, title: true, due_date: true, is_required: true, sort_order: true },
-    orderBy: { sort_order: 'asc' },
-  });
+  const assignment = require('./fieldTraining.taskAssignment.service');
+  const mandatoryIds = new Set(await assignment.mandatoryTaskIdsForStudent(opportunityId, studentId));
+  const allRequired = (
+    await prisma.field_training_tasks.findMany({
+      where: { opportunity_id: opportunityId },
+      select: { id: true, title: true, due_date: true, is_required: true, sort_order: true },
+      orderBy: { sort_order: 'asc' },
+    })
+  ).filter((task) => mandatoryIds.has(task.id));
 
   const submissions = await prisma.field_training_task_submissions.findMany({
     where: { application_id: applicationId },

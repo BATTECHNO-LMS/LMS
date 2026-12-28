@@ -114,6 +114,15 @@ export function StudentFieldTrainingPage() {
         <div className="ug-page-tools">
           <StudentPageHeader title={t('student.title')} description={t('student.heroDescription')} />
           <ContextualHelpButton contextualKey="opportunities" route="/student/field-training" />
+          <Link className="btn btn--outline btn--sm" to="/student/field-training/team-projects">
+            {t('teamProjects.studentTitle')}
+          </Link>
+          <Link className="btn btn--outline btn--sm" to="/student/field-training/integrity">
+            {t('integrity.studentTitle')}
+          </Link>
+          <Link className="btn btn--outline btn--sm" to="/student/field-training/career-portfolio">
+            {t('careerPortfolio.studentTitle')}
+          </Link>
         </div>
         {!profileIncomplete ? (
           <p className="ft-hero__scope-info" role="status">

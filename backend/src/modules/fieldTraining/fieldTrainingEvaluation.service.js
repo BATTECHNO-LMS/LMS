@@ -277,12 +277,9 @@ async function loadBatchContext(applicationIds) {
     ftRepo.findStudentProfilesByIds(studentIds),
     prisma.field_training_tasks.findMany({
       where: { opportunity_id: { in: opportunityIds } },
-      select: {
-        id: true,
-        opportunity_id: true,
-        title: true,
-        grading_mode: true,
-        is_required: true,
+      include: {
+        field_training_task_specialization_rules: true,
+        field_training_task_student_assignments: true,
       },
     }),
     prisma.field_training_task_submissions.findMany({
@@ -331,6 +328,9 @@ async function loadBatchContext(applicationIds) {
       : Promise.resolve([]),
   ]);
   const importSupervisorIndex = academicSupervisorResolve.buildImportSupervisorIndex(importBatches);
+  const assignmentMod = require('./fieldTraining.taskAssignment.service');
+  const resolverMod = require('./fieldTraining.taskAssignment.resolver');
+  const assignmentMappingIndex = await assignmentMod.loadMappingIndex();
 
   const studentById = new Map(students.map((s) => [s.id, s]));
   const tasksByOpp = new Map();
@@ -364,8 +364,14 @@ async function loadBatchContext(applicationIds) {
   for (const app of applications) {
     const opp = app.field_training_opportunities;
     const student = studentById.get(app.student_id);
-    const oppTasks = tasksByOpp.get(app.opportunity_id) || [];
+    const rawOppTasks = tasksByOpp.get(app.opportunity_id) || [];
     const appSubs = subsByApp.get(app.id) || [];
+    const oppTasks = rawOppTasks.map((task) =>
+      resolverMod.decorateTaskForStudent(
+        task,
+        assignmentMod.resolveForStudent(task, student || { id: app.student_id }, assignmentMappingIndex)
+      )
+    );
     const progress = taskProgress.countProgressFromLoadedRows({
       application: app,
       tasks: oppTasks,

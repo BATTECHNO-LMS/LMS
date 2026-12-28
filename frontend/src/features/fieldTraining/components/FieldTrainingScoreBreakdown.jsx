@@ -88,16 +88,20 @@ export function FieldTrainingScoreBreakdown({ qualification, t, StatusBadge, tas
           <ul>
             {taskDetails.map((row) => {
               const meta = byId.get(String(row.taskId)) || {};
-              const submitted = row.submissionStatus === 'SUBMITTED' || Boolean(meta.submission);
+              const submitted =
+                row.submissionStatus === 'SUBMITTED' ||
+                Boolean(row.reviewStatus) ||
+                Boolean(meta.submission);
               const score = row.approvedTaskScore ?? row.rawScore;
+              const maxScore = row.maxScore ?? (score != null ? 100 : null);
               return (
                 <li key={row.taskId || row.title}>
                   <strong>{row.title || meta.task_title || t('scoreBreakdown.untitledTask')}</strong>
                   <span>
                     {t('scoreBreakdown.grade')}:{' '}
                     <span dir="ltr">
-                      {submitted && score != null && row.maxScore != null
-                        ? formatScore(score, row.maxScore)
+                      {submitted && score != null
+                        ? formatScore(score, maxScore)
                         : t('scoreBreakdown.noGrade')}
                     </span>
                   </span>

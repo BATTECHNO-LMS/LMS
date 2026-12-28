@@ -20,6 +20,7 @@ const {
   submitAssessmentBodySchema,
   aiSelfEvalBodySchema,
   taskSubmitFieldsSchema,
+  taskDraftFieldsSchema,
   confirmAttendanceWindowBodySchema,
   confirmQrAttendanceBodySchema,
   logbookEntryBodySchema,
@@ -43,6 +44,30 @@ const studentOnly = authorizeRoles(env.STUDENT_ROLE_CODE);
 evaluationRoutes.mountStudentRoutes(router, studentOnly);
 const recordedLectureRoutes = require('./fieldTraining.recordedLectures.routes');
 recordedLectureRoutes.mountStudentRoutes(router, studentOnly);
+const competencyController = require('./fieldTraining.competency.controller');
+router.get('/competencies', authenticate, studentOnly, competencyController.ownProfile);
+const teamProjectController = require('./fieldTraining.teamProject.controller');
+router.get('/team-projects', authenticate, studentOnly, teamProjectController.studentList);
+router.get('/team-projects/:projectId/workspace', authenticate, studentOnly, teamProjectController.studentWorkspace);
+router.post('/team-projects/:projectId/submissions', authenticate, studentOnly, teamProjectController.studentSubmit);
+router.patch('/team-projects/tasks/:taskId/kanban', authenticate, studentOnly, teamProjectController.studentKanban);
+const integrityController = require('./fieldTraining.integrity.controller');
+router.get('/integrity', authenticate, studentOnly, integrityController.studentWorkspace);
+router.get('/integrity/tasks/:taskId/policy', authenticate, studentOnly, integrityController.studentPolicy);
+router.post('/integrity/submissions/:submissionId/declaration', authenticate, studentOnly, integrityController.studentDeclaration);
+router.post('/integrity/submissions/:submissionId/evidence', authenticate, studentOnly, integrityController.studentEvidence);
+router.get('/integrity/cases/:caseId', authenticate, studentOnly, integrityController.studentCase);
+router.post('/integrity/cases/:caseId/clarification', authenticate, studentOnly, integrityController.studentClarification);
+const careerPortfolioController = require('./fieldTraining.careerPortfolio.controller');
+router.get('/career-portfolio', authenticate, studentOnly, careerPortfolioController.own);
+router.put('/career-portfolio', authenticate, studentOnly, careerPortfolioController.saveOwn);
+router.post('/career-portfolio/projects', authenticate, studentOnly, careerPortfolioController.saveProject);
+router.put('/career-portfolio/projects/:projectId', authenticate, studentOnly, careerPortfolioController.saveProject);
+router.delete('/career-portfolio/projects/:projectId', authenticate, studentOnly, careerPortfolioController.deleteProject);
+router.put('/career-portfolio/share', authenticate, studentOnly, careerPortfolioController.configureShare);
+router.post('/career-portfolio/share/revoke', authenticate, studentOnly, careerPortfolioController.revokeShare);
+router.get('/career-portfolio/share/preview', authenticate, studentOnly, careerPortfolioController.previewShare);
+router.get('/career-portfolio/pdf', authenticate, studentOnly, careerPortfolioController.downloadPdf);
 
 router.get(
   '/my-applications',
@@ -350,6 +375,16 @@ router.get(
   studentOnly,
   validateRequest({ params: uuidParamSchema }),
   studentFieldTrainingController.listTasks
+);
+
+router.put(
+  '/tasks/:taskId/draft',
+  authenticate,
+  studentOnly,
+  validateRequest({ params: taskIdParamSchema }),
+  handleTaskUpload,
+  validateRequest({ body: taskDraftFieldsSchema }),
+  studentFieldTrainingController.saveTaskDraft
 );
 
 router.post(
