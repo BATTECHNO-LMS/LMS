@@ -199,4 +199,24 @@ describe('institution course management', () => {
     });
     assert.equal(requirement.is_required, false);
   });
+
+  it('lists only the signed-in trainee issued certificates', async () => {
+    await prisma.training_certificates.create({
+      data: {
+        enrollment_id: enrollmentId,
+        organization_id: org.id,
+        certificate_number: `TRN-${suffix}`,
+        verification_code: `verify-${suffix}`,
+        status: 'ISSUED',
+        issued_at: new Date(),
+        hours: 1,
+      },
+    });
+    const mine = await call('get', '/trainee/certificates', tokens.trainee1);
+    assert.equal(mine.length, 1);
+    assert.equal(mine[0].programId, programId);
+    assert.equal(mine[0].certificateNumber, `TRN-${suffix}`);
+    assert.deepEqual(await call('get', '/trainee/certificates', tokens.trainee2), []);
+    await call('get', '/trainee/certificates', tokens.trainer, null, [403]);
+  });
 });

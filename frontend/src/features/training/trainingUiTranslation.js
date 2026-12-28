@@ -1,10 +1,11 @@
 import { translateText } from '../../utils/i18n.js';
 import { TRAINING_UI_EN, TRAINING_UI_EN_PATTERNS } from './trainingUiEn.js';
 import { TRAINING_MESSAGES_EN, TRAINING_MESSAGES_EN_PATTERNS } from './trainingMessagesEn.js';
+import { TRAINING_SECURITY_EN, TRAINING_SECURITY_EN_PATTERNS } from './trainingSecurityEn.js';
 
 const ARABIC = /[\u0600-\u06FF]/;
-const DICTIONARY = { ...TRAINING_MESSAGES_EN, ...TRAINING_UI_EN };
-const PATTERNS = [...TRAINING_MESSAGES_EN_PATTERNS, ...TRAINING_UI_EN_PATTERNS];
+const DICTIONARY = { ...TRAINING_SECURITY_EN, ...TRAINING_MESSAGES_EN, ...TRAINING_UI_EN };
+const PATTERNS = [...TRAINING_MESSAGES_EN_PATTERNS, ...TRAINING_UI_EN_PATTERNS, ...TRAINING_SECURITY_EN_PATTERNS];
 
 function lookup(text, depth = 0) {
   if (Object.prototype.hasOwnProperty.call(DICTIONARY, text)) return DICTIONARY[text];

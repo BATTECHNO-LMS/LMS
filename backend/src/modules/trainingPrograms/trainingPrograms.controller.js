@@ -388,6 +388,13 @@ async function listStudentPrograms(req, res, next) {
     return next(e);
   }
 }
+async function listMyCertificates(req, res, next) {
+  try {
+    return success(res, await service.listMyCertificates(R(req)));
+  } catch (e) {
+    return next(e);
+  }
+}
 async function getTraineeProgramDetail(req, res, next) {
   try {
     return success(
@@ -1027,6 +1034,7 @@ module.exports = {
   getEnrollmentCertificate,
   verifyCertificate,
   listStudentPrograms,
+  listMyCertificates,
   getTraineeProgramDetail,
   listProgramMaterials,
   createProgramMaterial,

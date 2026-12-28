@@ -1801,7 +1801,38 @@ async function listStudentPrograms(requester) {
   }));
 }
 
+/** Issued institutional certificates that belong to the signed-in learner. */
+async function listMyCertificates(requester) {
+  const rows = await prisma.training_certificates.findMany({
+    where: { status: 'ISSUED', training_enrollments: { user_id: requester.userId } },
+    include: {
+      training_enrollments: {
+        select: {
+          training_cohorts: {
+            select: { name: true, training_programs: { select: { id: true, title: true } } },
+          },
+        },
+      },
+    },
+    orderBy: { issued_at: 'desc' },
+  });
+  return rows.map((row) => {
+    const cohort = row.training_enrollments.training_cohorts;
+    return {
+      id: row.id,
+      certificateNumber: row.certificate_number,
+      verificationCode: row.verification_code,
+      issuedAt: row.issued_at,
+      hours: row.hours != null ? Number(row.hours) : null,
+      programId: cohort.training_programs.id,
+      programTitle: cohort.training_programs.title,
+      cohortName: cohort.name,
+    };
+  });
+}
+
 module.exports = {
+  listMyCertificates,
   listPrograms,
   listTrainingCourses,
   getProgram,

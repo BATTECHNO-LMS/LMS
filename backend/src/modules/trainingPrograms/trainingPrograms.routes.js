@@ -46,6 +46,7 @@ const learner = authorizeRoles('super_admin', 'admin', 'trainee', 'student');
 
 router.get('/student/my-programs', authenticate, learner, c.listStudentPrograms);
 router.get('/trainee/my-programs', authenticate, learner, c.listStudentPrograms);
+router.get('/trainee/certificates', authenticate, learner, c.listMyCertificates);
 router.get(
   '/trainee/programs/:programId',
   authenticate,

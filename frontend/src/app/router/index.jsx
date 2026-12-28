@@ -330,7 +330,7 @@ export function AppRouter() {
             />
             <Route path="courses/:programId" element={<Pages.TraineeCourseDetailPage />} />
             <Route path="courses/:programId/:tab" element={<Pages.TraineeCourseDetailPage />} />
-            <Route path="certificates" element={<Pages.CertificatePage />} />
+            <Route path="certificates" element={<Pages.TraineeCertificatesPage />} />
             <Route path="notifications" element={<Pages.NotificationsPage />} />
             <Route path="notification-settings" element={<Pages.NotificationPreferencesPage />} />
             <Route path="user-guide" element={<Pages.StudentUserGuidePage />} />
