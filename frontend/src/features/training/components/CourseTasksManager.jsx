@@ -35,6 +35,7 @@ export function CourseTasksManager({ programId, canManage = true, canGrade = fal
   const [form, setForm] = useState(EMPTY);
   const [attachment, setAttachment] = useState(null);
   const [editingId, setEditingId] = useState(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -52,6 +53,7 @@ export function CourseTasksManager({ programId, canManage = true, canGrade = fal
     setForm(EMPTY);
     setAttachment(null);
     setEditingId(null);
+    setFormOpen(false);
   }
 
   async function save(body, { acknowledge = false } = {}) {
@@ -128,7 +130,15 @@ export function CourseTasksManager({ programId, canManage = true, canGrade = fal
         </p>
       ) : null}
 
-      {canManage ? (
+      {canManage && !formOpen && !editingId ? (
+        <div style={{ display: 'flex', justifyContent: 'flex-start', marginBottom: '0.75rem' }}>
+          <Button type="button" variant="primary" onClick={() => setFormOpen(true)}>
+            إنشاء مهمة
+          </Button>
+        </div>
+      ) : null}
+
+      {canManage && (formOpen || editingId) ? (
         <form className="crud-form" onSubmit={onSubmit}>
           <div className="auth-form__fields-grid">
             <FormInput
@@ -205,11 +215,9 @@ export function CourseTasksManager({ programId, canManage = true, canGrade = fal
             <Button type="submit" variant="primary" disabled={busy}>
               {editingId ? 'حفظ التعديل' : 'إنشاء مهمة'}
             </Button>
-            {editingId ? (
-              <Button type="button" variant="outline" onClick={resetForm}>
-                إلغاء
-              </Button>
-            ) : null}
+            <Button type="button" variant="outline" onClick={resetForm}>
+              إلغاء
+            </Button>
           </div>
         </form>
       ) : null}
@@ -245,6 +253,7 @@ export function CourseTasksManager({ programId, canManage = true, canGrade = fal
                       type="button"
                       variant="outline"
                       onClick={() => {
+                        setFormOpen(true);
                         setEditingId(task.id);
                         setForm({
                           title: task.title || '',

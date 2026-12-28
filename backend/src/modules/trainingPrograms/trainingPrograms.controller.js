@@ -1,6 +1,7 @@
 'use strict';
 
 const service = require('./trainingPrograms.service');
+const management = require('./trainingCourseManagement.service');
 const { success, created } = require('../../utils/apiResponse');
 
 const R = (req) => req.user;
@@ -866,6 +867,86 @@ async function generateCourseReport(req, res, next) {
   }
 }
 
+async function getCourseOverview(req, res, next) {
+  try {
+    return success(res, await management.getCourseOverview(R(req), req.validated.params.programId));
+  } catch (e) {
+    return next(e);
+  }
+}
+async function searchCourse(req, res, next) {
+  try {
+    return success(res, await management.searchCourse(R(req), req.validated.params.programId, req.validated.query || {}));
+  } catch (e) {
+    return next(e);
+  }
+}
+async function listCourseActivity(req, res, next) {
+  try {
+    return success(res, await management.listCourseActivity(R(req), req.validated.params.programId, req.validated.query || {}));
+  } catch (e) {
+    return next(e);
+  }
+}
+async function listProgramRoster(req, res, next) {
+  try {
+    return success(res, await management.listProgramRoster(R(req), req.validated.params.programId, req.validated.query || {}));
+  } catch (e) {
+    return next(e);
+  }
+}
+async function getTraineeProfile(req, res, next) {
+  try {
+    return success(
+      res,
+      await management.getTraineeProfile(R(req), req.validated.params.programId, req.validated.params.enrollmentId)
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
+async function updateCohort(req, res, next) {
+  try {
+    return success(res, await management.updateCohort(R(req), req.validated.params.cohortId, req.validated.body || {}));
+  } catch (e) {
+    return next(e);
+  }
+}
+async function bulkEnroll(req, res, next) {
+  try {
+    return created(res, await management.bulkEnroll(R(req), req.validated.params.cohortId, req.validated.body || {}));
+  } catch (e) {
+    return next(e);
+  }
+}
+async function transferEnrollment(req, res, next) {
+  try {
+    return success(
+      res,
+      await management.transferEnrollment(R(req), req.validated.params.enrollmentId, req.validated.body || {})
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
+async function cancelEnrollment(req, res, next) {
+  try {
+    return success(
+      res,
+      await management.cancelEnrollment(R(req), req.validated.params.enrollmentId, req.validated.body || {})
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
+async function listProgramSessions(req, res, next) {
+  try {
+    return success(res, await management.listProgramSessions(R(req), req.validated.params.programId, req.validated.query || {}));
+  } catch (e) {
+    return next(e);
+  }
+}
+
 module.exports = {
   listPrograms,
   listTrainingCourses,
@@ -958,4 +1039,14 @@ module.exports = {
   generateIndividualReport,
   getCourseReport,
   generateCourseReport,
+  getCourseOverview,
+  searchCourse,
+  listCourseActivity,
+  listProgramRoster,
+  getTraineeProfile,
+  updateCohort,
+  bulkEnroll,
+  transferEnrollment,
+  cancelEnrollment,
+  listProgramSessions,
 };

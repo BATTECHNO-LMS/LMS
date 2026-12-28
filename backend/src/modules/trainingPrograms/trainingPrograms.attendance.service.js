@@ -35,6 +35,23 @@ async function createSession(requester, cohortId, body) {
   requireOrgWrite(requester);
   assertOrganizationAccess(requester, cohort.organization_id);
   await assertTrainerCohortAccess(requester, cohortId, 'can_manage_sessions');
+  const startsAt = new Date(body.starts_at);
+  const endsAt = new Date(body.ends_at);
+  if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime()) || endsAt <= startsAt) {
+    throw new ApiError(400, 'وقت نهاية الجلسة يجب أن يكون بعد وقت البداية.');
+  }
+  const overlap = await prisma.training_sessions.findFirst({
+    where: {
+      cohort_id: cohortId,
+      status: { not: 'CANCELLED' },
+      starts_at: { lt: endsAt },
+      ends_at: { gt: startsAt },
+    },
+    select: { id: true, title: true },
+  });
+  if (overlap) {
+    throw new ApiError(409, `يوجد تعارض مع الجلسة: ${overlap.title}`, null, 'SESSION_OVERLAP');
+  }
   const row = await prisma.training_sessions.create({
     data: {
       cohort_id: cohortId,
@@ -58,6 +75,14 @@ async function createSession(requester, cohortId, body) {
     entityId: row.id,
     templateVars: { session_title: row.title },
   }).catch(() => null);
+  await recordAudit({
+    userId: requester.userId,
+    organizationId: cohort.organization_id,
+    actionType: 'TRAINING_SESSION_CREATED',
+    entityType: 'training_session',
+    entityId: row.id,
+    newValues: { title: row.title, cohort_id: cohortId, program_id: cohort.program_id, startsAt: row.starts_at, endsAt: row.ends_at },
+  });
   return { id: row.id, title: row.title, startsAt: row.starts_at, endsAt: row.ends_at };
 }
 
@@ -72,13 +97,31 @@ async function updateSession(requester, sessionId, body = {}) {
   await assertTrainerCohortAccess(requester, session.cohort_id, 'can_manage_sessions');
 
   const payload = body && typeof body === 'object' ? body : {};
+  const nextStarts = payload.starts_at !== undefined ? new Date(payload.starts_at) : session.starts_at;
+  const nextEnds = payload.ends_at !== undefined ? new Date(payload.ends_at) : session.ends_at;
+  if (nextEnds <= nextStarts) {
+    throw new ApiError(400, 'وقت نهاية الجلسة يجب أن يكون بعد وقت البداية.');
+  }
+  if (payload.starts_at !== undefined || payload.ends_at !== undefined) {
+    const overlap = await prisma.training_sessions.findFirst({
+      where: {
+        cohort_id: session.cohort_id,
+        id: { not: sessionId },
+        status: { not: 'CANCELLED' },
+        starts_at: { lt: nextEnds },
+        ends_at: { gt: nextStarts },
+      },
+      select: { id: true, title: true },
+    });
+    if (overlap) throw new ApiError(409, `يوجد تعارض مع الجلسة: ${overlap.title}`, null, 'SESSION_OVERLAP');
+  }
   const row = await prisma.training_sessions.update({
     where: { id: sessionId },
     data: {
       ...(payload.title !== undefined ? { title: payload.title } : {}),
       ...(payload.description !== undefined ? { description: payload.description } : {}),
-      ...(payload.starts_at !== undefined ? { starts_at: new Date(payload.starts_at) } : {}),
-      ...(payload.ends_at !== undefined ? { ends_at: new Date(payload.ends_at) } : {}),
+      ...(payload.starts_at !== undefined ? { starts_at: nextStarts } : {}),
+      ...(payload.ends_at !== undefined ? { ends_at: nextEnds } : {}),
       ...(payload.hours !== undefined ? { hours: payload.hours } : {}),
       ...(payload.session_type !== undefined ? { session_type: payload.session_type } : {}),
       ...(payload.meeting_url !== undefined ? { meeting_url: payload.meeting_url } : {}),
@@ -94,14 +137,16 @@ async function updateSession(requester, sessionId, body = {}) {
   await recordAudit({
     userId: requester.userId,
     organizationId: session.training_cohorts.organization_id,
-    actionType: 'TRAINING_SESSION_UPDATED',
+    actionType: row.status === 'CANCELLED' && session.status !== 'CANCELLED' ? 'TRAINING_SESSION_CANCELLED' : 'TRAINING_SESSION_UPDATED',
     entityType: 'training_session',
     entityId: row.id,
+    oldValues: { title: session.title, status: session.status, startsAt: session.starts_at, endsAt: session.ends_at },
     newValues: {
       title: row.title,
       status: row.status,
       startsAt: row.starts_at,
       endsAt: row.ends_at,
+      program_id: session.training_cohorts.program_id,
     },
   });
 
@@ -139,6 +184,14 @@ async function setAttendanceStatus(requester, sessionId, body = {}) {
   });
   if (!enrollment) throw new ApiError(404, 'التسجيل غير موجود في دفعة هذه الجلسة.');
 
+  const previous = await prisma.training_attendance_records.findUnique({
+    where: { session_id_enrollment_id: { session_id: sessionId, enrollment_id: enrollmentId } },
+  });
+  const reason = String(body.reason || body.note || '').trim();
+  if (previous && previous.status !== status && reason.length < 3) {
+    throw new ApiError(400, 'سبب تصحيح الحضور مطلوب عند تغيير سجل قائم.');
+  }
+
   const now = new Date();
   const record = await prisma.training_attendance_records.upsert({
     where: {
@@ -167,10 +220,11 @@ async function setAttendanceStatus(requester, sessionId, body = {}) {
   await recordAudit({
     userId: requester.userId,
     organizationId: session.training_cohorts.organization_id,
-    actionType: 'TRAINING_ATTENDANCE_SET',
+    actionType: previous && previous.status !== status ? 'TRAINING_ATTENDANCE_CORRECTED' : 'TRAINING_ATTENDANCE_SET',
     entityType: 'training_attendance_record',
     entityId: record.id,
-    newValues: { sessionId, enrollmentId, status },
+    oldValues: previous ? { status: previous.status, sessionId, enrollmentId } : undefined,
+    newValues: { sessionId, enrollmentId, status, reason: reason || null, program_id: session.training_cohorts.program_id },
   });
 
   return {

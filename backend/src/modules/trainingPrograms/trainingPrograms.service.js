@@ -621,6 +621,14 @@ async function createCohort(requester, programId, body) {
       created_by: requester.userId,
     },
   });
+  await recordAudit({
+    userId: requester.userId,
+    organizationId: program.organization_id,
+    actionType: 'TRAINING_COHORT_CREATED',
+    entityType: 'training_cohort',
+    entityId: cohort.id,
+    newValues: { name: cohort.name, status: cohort.status, program_id: programId, capacity: cohort.capacity },
+  });
   if (Array.isArray(body.instructor_ids)) {
     for (const instructorId of body.instructor_ids) {
       await prisma.training_cohort_instructors.create({
@@ -701,13 +709,34 @@ async function listCohorts(requester, programId) {
     orderBy: { created_at: 'desc' },
     include: { training_cohort_instructors: true },
   });
-  return rows.map((r) => ({
-    id: r.id,
-    name: r.name,
-    status: r.status,
-    capacity: r.capacity,
-    instructorIds: r.training_cohort_instructors.map((i) => i.instructor_id),
-  }));
+  const cohortIds = rows.map((r) => r.id);
+  const enrollmentCounts = cohortIds.length
+    ? await prisma.training_enrollments.groupBy({
+        by: ['cohort_id'],
+        where: {
+          cohort_id: { in: cohortIds },
+          status: { in: ['APPROVED', 'ACTIVE', 'REQUIREMENTS_COMPLETED', 'COMPLETED', 'NOT_COMPLETED'] },
+        },
+        _count: { _all: true },
+      })
+    : [];
+  const countMap = new Map(enrollmentCounts.map((row) => [row.cohort_id, row._count._all]));
+  return rows.map((r) => {
+    const enrolledCount = countMap.get(r.id) || 0;
+    const capacity = r.capacity == null ? null : Number(r.capacity);
+    return {
+      id: r.id,
+      name: r.name,
+      code: r.code || null,
+      status: r.status,
+      capacity,
+      enrolledCount,
+      availableSeats: capacity == null ? null : Math.max(capacity - enrolledCount, 0),
+      startDate: r.start_date,
+      endDate: r.end_date,
+      instructorIds: r.training_cohort_instructors.map((i) => i.instructor_id),
+    };
+  });
 }
 
 async function createTask(requester, programId, body) {
