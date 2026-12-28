@@ -7,26 +7,22 @@ export const GRADING_MODES = Object.freeze({
   AI: 'AI',
   MANUAL: 'MANUAL',
   NONE: 'NONE',
+  AUTOMATED: 'AUTOMATED',
+  HYBRID: 'HYBRID',
+  LIVE: 'LIVE',
 });
 
 export function resolveTaskGradingMode(task) {
   const raw = String(task?.grading_mode || '').toUpperCase();
-  if (raw === 'AI' || raw === 'MANUAL' || raw === 'NONE') return raw;
+  if (Object.values(GRADING_MODES).includes(raw)) return raw;
   if (task?.requires_ai_self_evaluation) return 'AI';
   return 'MANUAL';
 }
 
 export function gradingModeLabelKey(mode) {
-  switch (String(mode || '').toUpperCase()) {
-    case 'AI':
-      return 'tasks.gradingModes.AI';
-    case 'MANUAL':
-      return 'tasks.gradingModes.MANUAL';
-    case 'NONE':
-      return 'tasks.gradingModes.NONE';
-    default:
-      return 'tasks.gradingModes.MANUAL';
-  }
+  const raw = String(mode || '').toUpperCase();
+  if (Object.values(GRADING_MODES).includes(raw)) return `tasks.gradingModes.${raw}`;
+  return 'tasks.gradingModes.MANUAL';
 }
 
 /** Broad accept for project delivery uploads (backend still validates). */

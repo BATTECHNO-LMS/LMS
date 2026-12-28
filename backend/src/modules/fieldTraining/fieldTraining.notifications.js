@@ -51,7 +51,7 @@ async function notifyStudentFieldTrainingApplicationRejected(params) {
 }
 
 async function notifyApprovedStudentsNewTask(params) {
-  const { opportunityId, opportunityTitle, taskTitle } = params;
+  const { opportunityId, opportunityTitle, taskTitle, studentIds, requirement } = params;
   const apps = await prisma.field_training_applications.findMany({
     where: {
       opportunity_id: opportunityId,
@@ -60,11 +60,17 @@ async function notifyApprovedStudentsNewTask(params) {
     },
     select: { student_id: true },
   });
-  const userIds = [...new Set(apps.map((a) => a.student_id))];
+  const allowed = Array.isArray(studentIds) ? new Set(studentIds.map(String)) : null;
+  const userIds = [...new Set(apps.map((a) => a.student_id))].filter((id) => !allowed || allowed.has(String(id)));
   return createNotificationsForUsers({
     userIds,
-    title: 'مهمة تدريب ميداني جديدة',
-    body: `تمت إضافة مهمة "${taskTitle || ''}" لفرصة "${opportunityTitle || ''}".`,
+    title: requirement === 'UPDATED' ? 'تحديث متطلبات مهمة التدريب' : 'مهمة تدريب ميداني جديدة',
+    body:
+      requirement === 'UPDATED'
+        ? `تم تحديث متطلبات المهمة "${taskTitle || ''}" في فرصة "${opportunityTitle || ''}".`
+        : requirement === 'OPTIONAL'
+          ? `تمت إضافة مهمة اختيارية "${taskTitle || ''}" لفرصة "${opportunityTitle || ''}".`
+          : `تمت إضافة مهمة "${taskTitle || ''}" لفرصة "${opportunityTitle || ''}".`,
     type: 'info',
     actionUrl: `/student/field-training/${opportunityId}?tab=tasks`,
   });

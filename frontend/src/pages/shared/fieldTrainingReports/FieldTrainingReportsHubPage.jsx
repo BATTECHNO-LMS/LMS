@@ -142,6 +142,38 @@ export function FieldTrainingReportsHubPage({ basePath, mode = 'admin' }) {
                 {t('hub.evaluationTemplatesLink', { defaultValue: 'Evaluation templates' })}
               </Link>
             ) : null}
+            {mode === 'admin' || mode === 'academic' ? (
+              <Link
+                className="btn btn--outline btn--sm"
+                to={mode === 'academic' ? '/academic/field-training/task-analytics' : '/admin/field-training/task-analytics'}
+              >
+                {t('hub.taskAnalyticsLink', { defaultValue: 'Task analytics' })}
+              </Link>
+            ) : null}
+            {mode === 'admin' || mode === 'academic' ? (
+              <Link
+                className="btn btn--outline btn--sm"
+                to={mode === 'academic' ? '/academic/field-training/team-projects' : '/admin/field-training/team-projects'}
+              >
+                {t('hub.teamProjectsLink', { defaultValue: 'Team projects' })}
+              </Link>
+            ) : null}
+            {mode === 'admin' || mode === 'academic' ? (
+              <Link
+                className="btn btn--outline btn--sm"
+                to={mode === 'academic' ? '/academic/field-training/integrity' : '/admin/field-training/integrity'}
+              >
+                {t('hub.integrityLink', { defaultValue: 'Academic integrity' })}
+              </Link>
+            ) : null}
+            {mode === 'admin' || mode === 'academic' ? (
+              <Link
+                className="btn btn--outline btn--sm"
+                to={mode === 'academic' ? '/academic/field-training/career-portfolio' : '/admin/field-training/career-portfolio'}
+              >
+                {t('hub.careerPortfolioLink', { defaultValue: 'Career portfolios' })}
+              </Link>
+            ) : null}
           </div>
         }
       />

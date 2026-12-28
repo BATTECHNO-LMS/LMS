@@ -194,10 +194,14 @@ async function evaluateApplicationSmartNotifications(applicationId, options = {}
   startOfToday.setHours(0, 0, 0, 0);
   const in24h = new Date(now.getTime() + 24 * 3600 * 1000);
 
-  const tasks = await prisma.field_training_tasks.findMany({
-    where: { opportunity_id: opp.id, is_required: true },
-    select: { id: true, title: true, due_date: true },
-  });
+  const assignment = require('./fieldTraining.taskAssignment.service');
+  const mandatoryIds = new Set(await assignment.mandatoryTaskIdsForStudent(opp.id, app.student_id));
+  const tasks = (
+    await prisma.field_training_tasks.findMany({
+      where: { opportunity_id: opp.id },
+      select: { id: true, title: true, due_date: true },
+    })
+  ).filter((task) => mandatoryIds.has(task.id));
   const submissions = await prisma.field_training_task_submissions.findMany({
     where: { application_id: app.id },
     select: { task_id: true },

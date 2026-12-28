@@ -590,6 +590,14 @@ model rubric_criteria {
   criterion_name        String   @db.VarChar(255)
   criterion_description String?
   weight                Decimal  @db.Decimal(5, 2)
+  max_marks             Decimal? @db.Decimal(8, 2)
+  performance_levels    Json?
+  acceptance_conditions String?
+  required_evidence     String?
+  is_mandatory          Boolean  @default(false)
+  grader_instructions   String?
+  student_visible       Boolean  @default(false)
+  sort_order            Int      @default(0)
   created_at            DateTime @default(now()) @db.Timestamptz(6)
   updated_at            DateTime @default(now()) @db.Timestamptz(6)
   rubrics               rubrics  @relation(fields: [rubric_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
@@ -604,6 +612,8 @@ model rubrics {
   updated_at  DateTime      @default(now()) @db.Timestamptz(6)
   assessments     assessments[]
   rubric_criteria rubric_criteria[]
+  field_training_tasks field_training_tasks[]
+  field_training_rubric_versions field_training_rubric_versions[]
 }
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
@@ -795,6 +805,7 @@ model users {
   assigned_organization_members  user_organization_assignments[] @relation("OrganizationAssignmentActor")
   field_training_supervisor_ratings field_training_supervisor_ratings[] @relation("FtSupervisorRatingStudent")
   field_training_final_evaluations field_training_final_evaluations[] @relation("FtFinalEvaluationStudent")
+  field_training_task_student_assignments field_training_task_student_assignments[]
   auth_sessions                  auth_sessions[]                  @relation("UserAuthSessions")
   mfa_methods                    user_mfa_methods[]               @relation("UserMfaMethods")
   mfa_recovery_codes             user_mfa_recovery_codes[]        @relation("UserMfaRecoveryCodes")
@@ -865,6 +876,8 @@ model specialties {
   university_specialties       university_specialties[]
   field_training_opportunities field_training_opportunities[]
   field_training_opportunity_eligibility field_training_opportunity_eligibility[]
+  field_training_task_specialization_rules field_training_task_specialization_rules[]
+  field_training_specialization_group_members field_training_specialization_group_members[]
 
   @@index([status], map: "idx_specialties_status")
 }
@@ -887,6 +900,8 @@ model university_specialties {
   specialties  specialties? @relation(fields: [specialty_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
   users        users[]
   field_training_opportunity_eligibility field_training_opportunity_eligibility[]
+  field_training_task_specialization_rules field_training_task_specialization_rules[]
+  field_training_specialization_group_members field_training_specialization_group_members[]
 
   @@unique([university_id, code], map: "uq_university_specialties_university_code")
   @@index([university_id], map: "idx_university_specialties_university_id")
@@ -1456,6 +1471,8 @@ model field_training_opportunities {
   field_training_portfolio_uploads field_training_portfolio_uploads[]
   field_training_intervention_cases field_training_intervention_cases[]
   field_training_external_supervisor_assignments field_training_external_supervisor_assignments[]
+  field_training_pathway_applications field_training_pathway_applications[]
+  field_training_learning_paths field_training_learning_paths?
 
   @@index([status], map: "idx_field_training_opportunities_status")
   @@index([training_mode], map: "idx_field_training_opportunities_mode")
@@ -1685,6 +1702,26 @@ enum field_training_task_grading_mode {
   AI
   MANUAL
   NONE
+  AUTOMATED
+  HYBRID
+  LIVE
+}
+
+enum field_training_task_assignment_mode {
+  ALL_SPECIALIZATIONS
+  SELECTED_SPECIALIZATIONS
+  SELECTED_STUDENTS
+}
+
+enum field_training_task_requirement {
+  MANDATORY
+  OPTIONAL
+  NOT_APPLICABLE
+}
+
+enum field_training_task_student_assignment_kind {
+  MODE_ASSIGNMENT
+  ADMIN_OVERRIDE
 }
 
 enum field_training_completion_letter_status {
@@ -1730,6 +1767,27 @@ model field_training_tasks {
   grading_mode   field_training_task_grading_mode @default(AI)
   is_final_task  Boolean  @default(false)
   is_required    Boolean  @default(true)
+  /// ALL_SPECIALIZATIONS keeps legacy is_required semantics. Other modes use specialization/student rules.
+  assignment_mode field_training_task_assignment_mode @default(ALL_SPECIALIZATIONS)
+  category       String?  @db.VarChar(80)
+  estimated_hours Decimal? @db.Decimal(6, 2)
+  library_template_id String? @db.Uuid
+  library_template_version Int?
+  library_snapshot_json Json?
+  is_published   Boolean  @default(true)
+  task_type      String?  @db.VarChar(40)
+  submission_config Json?
+  linked_assessment_id String? @db.Uuid
+  rubric_id      String?  @db.Uuid
+  rubric_version_id String? @db.Uuid
+  criteria_published Boolean @default(false)
+  grade_scale    Decimal  @default(100) @db.Decimal(8, 2)
+  max_attempts   Int?
+  unlimited_attempts Boolean @default(false)
+  resubmission_deadline DateTime? @db.Timestamptz(6)
+  passing_threshold Decimal? @db.Decimal(8, 2)
+  grade_selection_policy String @default("LATEST") @db.VarChar(30)
+  unconfigured_specialization_policy field_training_task_requirement @default(NOT_APPLICABLE)
   instruction_file_path String? @db.VarChar(500)
   instruction_file_name String? @db.VarChar(255)
   instruction_file_mime_type String? @db.VarChar(120)
@@ -1741,8 +1799,25 @@ model field_training_tasks {
 
   field_training_opportunities    field_training_opportunities    @relation(fields: [opportunity_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   field_training_task_submissions field_training_task_submissions[]
+  field_training_task_specialization_rules field_training_task_specialization_rules[]
+  field_training_task_student_assignments field_training_task_student_assignments[]
+  field_training_task_assignment_history field_training_task_assignment_history[]
+  library_template field_training_task_templates? @relation(fields: [library_template_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  field_training_learning_path_stage_tasks field_training_learning_path_stage_tasks[]
+  field_training_task_prerequisites field_training_task_prerequisites[] @relation("TaskPrerequisiteDependent")
+  field_training_task_prerequisite_of field_training_task_prerequisites[] @relation("TaskPrerequisiteSource")
+  rubric rubrics? @relation(fields: [rubric_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  rubric_version field_training_rubric_versions? @relation(fields: [rubric_version_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  field_training_task_reference_materials field_training_task_reference_materials[]
+  field_training_code_assessment_config field_training_code_assessment_configs?
+  field_training_task_skill_mappings field_training_task_skill_mappings[]
 
   @@index([opportunity_id], map: "idx_field_training_tasks_opportunity")
+  @@index([library_template_id], map: "idx_field_training_tasks_library_template")
+  @@index([assignment_mode], map: "idx_field_training_tasks_assignment_mode")
+  @@index([is_published], map: "idx_field_training_tasks_published")
+  @@index([task_type], map: "idx_ft_tasks_task_type")
+  @@index([linked_assessment_id], map: "idx_ft_tasks_linked_assessment")
 }
 
 model field_training_task_submissions {
@@ -1777,17 +1852,602 @@ model field_training_task_submissions {
   max_score      Float?
   reviewed_by_id String?  @db.Uuid
   reviewed_at    DateTime? @db.Timestamptz(6)
+  submission_payload Json?
+  receipt_code   String?  @db.VarChar(40)
+  idempotency_key String? @db.VarChar(80)
+  is_draft       Boolean  @default(false)
+  draft_saved_at DateTime? @db.Timestamptz(6)
+  submitted_file_history Json?
   created_at     DateTime @default(now()) @db.Timestamptz(6)
   updated_at     DateTime @default(now()) @db.Timestamptz(6)
 
   field_training_tasks        field_training_tasks        @relation(fields: [task_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   field_training_applications field_training_applications @relation(fields: [application_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   field_training_task_submission_files field_training_task_submission_files[]
+  field_training_submission_rubric_grades field_training_submission_rubric_grades?
+  field_training_submission_attempts field_training_submission_attempts[]
+  field_training_evaluation_jobs field_training_evaluation_jobs[]
+  field_training_proposed_evaluations field_training_proposed_evaluations[]
+  field_training_github_revisions field_training_github_revisions[]
+  field_training_code_execution_jobs field_training_code_execution_jobs[]
 
   @@unique([task_id, application_id], map: "uq_field_training_task_submissions")
   @@index([student_id], map: "idx_field_training_task_submissions_student")
   @@index([review_status], map: "idx_field_training_task_submissions_review_status")
   @@index([application_id], map: "idx_field_training_task_submissions_application")
+}
+
+model field_training_code_assessment_configs {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  task_id            String   @unique @db.Uuid
+  language           String   @db.VarChar(80)
+  runtime            String   @db.VarChar(80)
+  required_files     Json     @default("[]")
+  require_readme     Boolean  @default(true)
+  build_requirements Json     @default("{}")
+  public_tests       Json     @default("[]")
+  private_tests      Json     @default("[]")
+  execution_limits   Json     @default("{}")
+  rubric_mapping     Json     @default("[]")
+  created_at         DateTime @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime @default(now()) @db.Timestamptz(6)
+
+  field_training_tasks field_training_tasks @relation(fields: [task_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model field_training_github_revisions {
+  id                         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  submission_id              String    @db.Uuid
+  attempt_number             Int       @default(1)
+  repository_url             String    @db.VarChar(2000)
+  owner                      String    @db.VarChar(120)
+  repo                       String    @db.VarChar(120)
+  branch                     String?   @db.VarChar(200)
+  submitted_commit           String    @db.VarChar(64)
+  frozen_commit              String    @db.VarChar(64)
+  project_description        String?
+  setup_instructions         String?
+  supporting_documentation   String?
+  verification_status        String    @default("unverified") @db.VarChar(40)
+  verification_json          Json?
+  verified_at                DateTime? @db.Timestamptz(6)
+  created_at                 DateTime  @default(now()) @db.Timestamptz(6)
+
+  field_training_task_submissions field_training_task_submissions @relation(fields: [submission_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  field_training_code_execution_jobs field_training_code_execution_jobs[]
+
+  @@unique([submission_id, attempt_number], map: "uq_ft_github_revisions_attempt")
+  @@index([submission_id], map: "idx_ft_github_revisions_submission")
+  @@index([frozen_commit], map: "idx_ft_github_revisions_frozen")
+}
+
+model field_training_code_execution_jobs {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  submission_id String   @db.Uuid
+  revision_id   String?  @db.Uuid
+  frozen_commit String?  @db.VarChar(64)
+  status        String   @default("blocked") @db.VarChar(40)
+  executed      Boolean  @default(false)
+  isolation_json Json?
+  result_json   Json?
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  field_training_task_submissions field_training_task_submissions @relation(fields: [submission_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  field_training_github_revisions field_training_github_revisions? @relation(fields: [revision_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([submission_id], map: "idx_ft_code_execution_jobs_submission")
+}
+
+model field_training_skills {
+  id                          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                        String   @unique @db.VarChar(80)
+  name                        String   @db.VarChar(255)
+  name_ar                     String   @db.VarChar(255)
+  name_en                     String   @db.VarChar(255)
+  category                    String   @db.VarChar(80)
+  description                 String?
+  description_ar              String?
+  description_en              String?
+  related_specialization_ids  Json     @default("[]")
+  competency_levels           Json     @default("[\"NOT_ASSESSED\",\"DEVELOPING\",\"DEMONSTRATED\",\"PROFICIENT\",\"ADVANCED\"]")
+  related_skill_ids           Json     @default("[]")
+  status                      String   @default("active") @db.VarChar(20)
+  university_id               String?  @db.Uuid
+  created_by_id               String?  @db.Uuid
+  created_at                  DateTime @default(now()) @db.Timestamptz(6)
+  updated_at                  DateTime @default(now()) @db.Timestamptz(6)
+
+  field_training_competency_rules       field_training_competency_rules[]
+  field_training_task_skill_mappings    field_training_task_skill_mappings[]
+  field_training_competency_snapshots   field_training_competency_snapshots[]
+
+  @@index([status], map: "idx_ft_skills_status")
+  @@index([category], map: "idx_ft_skills_category")
+  @@index([university_id], map: "idx_ft_skills_university")
+}
+
+model field_training_competency_rules {
+  id                       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  skill_id                 String?  @db.Uuid
+  calculation_version      String   @default("FT_COMPETENCY_V1") @db.VarChar(40)
+  formula_documented       String
+  demonstrated_min         Decimal  @default(60) @db.Decimal(6, 2)
+  proficient_min           Decimal  @default(75) @db.Decimal(6, 2)
+  advanced_min             Decimal  @default(90) @db.Decimal(6, 2)
+  demonstrated_independent Int      @default(1)
+  proficient_independent   Int      @default(2)
+  advanced_independent     Int      @default(3)
+  is_active                Boolean  @default(true)
+  created_at               DateTime @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime @default(now()) @db.Timestamptz(6)
+
+  field_training_skills field_training_skills? @relation(fields: [skill_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([skill_id], map: "idx_ft_competency_rules_skill")
+}
+
+model field_training_task_skill_mappings {
+  id                               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  task_id                          String    @db.Uuid
+  skill_id                         String    @db.Uuid
+  rubric_criterion_id              String?   @db.Uuid
+  relationship                     String    @default("PRIMARY") @db.VarChar(30)
+  evidence_weight                  Decimal   @default(1) @db.Decimal(8, 2)
+  expected_level                   String    @default("DEMONSTRATED") @db.VarChar(30)
+  minimum_result                   Decimal   @default(60) @db.Decimal(6, 2)
+  evidence_type                    String    @default("TASK_SCORE") @db.VarChar(30)
+  required_independent_assessments Int       @default(1)
+  status                           String    @default("approved") @db.VarChar(20)
+  mapping_version                  Int       @default(1)
+  approved_by_id                   String?   @db.Uuid
+  approved_at                      DateTime? @db.Timestamptz(6)
+  created_at                       DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at                       DateTime  @default(now()) @db.Timestamptz(6)
+
+  field_training_tasks  field_training_tasks  @relation(fields: [task_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  field_training_skills field_training_skills @relation(fields: [skill_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([task_id], map: "idx_ft_skill_mappings_task")
+  @@index([skill_id], map: "idx_ft_skill_mappings_skill")
+  @@index([status], map: "idx_ft_skill_mappings_status")
+}
+
+model field_training_competency_snapshots {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  student_id       String   @db.Uuid
+  skill_id         String   @db.Uuid
+  opportunity_id   String?  @db.Uuid
+  evidence_scope   String   @default("MANDATORY") @db.VarChar(20)
+  level            String   @db.VarChar(30)
+  percentage       Decimal? @db.Decimal(6, 2)
+  calculation_json Json     @default("{}")
+  is_current       Boolean  @default(true)
+  trigger_reason   String?  @db.VarChar(80)
+  created_at       DateTime @default(now()) @db.Timestamptz(6)
+
+  field_training_skills field_training_skills @relation(fields: [skill_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([student_id, is_current], map: "idx_ft_competency_snapshots_student")
+  @@index([skill_id], map: "idx_ft_competency_snapshots_skill")
+  @@index([opportunity_id], map: "idx_ft_competency_snapshots_opportunity")
+}
+
+model field_training_analytics_warning_rules {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  indicator_code String   @unique @db.VarChar(60)
+  enabled        Boolean  @default(true)
+  threshold_json Json     @default("{}")
+  definition     String
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime @default(now()) @db.Timestamptz(6)
+}
+
+model field_training_analytics_notification_rules {
+  id                       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reminder_frequency_hours Int      @default(72)
+  escalate_after_hours     Int      @default(168)
+  recipient_roles          Json     @default("[\"instructor\",\"admin\"]")
+  enabled                  Boolean  @default(true)
+  created_at               DateTime @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime @default(now()) @db.Timestamptz(6)
+}
+
+model field_training_task_warnings {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  opportunity_id     String    @db.Uuid
+  application_id     String    @db.Uuid
+  student_id         String    @db.Uuid
+  indicator_code     String    @db.VarChar(60)
+  status             String    @default("OPEN") @db.VarChar(30)
+  severity           String    @default("MEDIUM") @db.VarChar(20)
+  title              String    @db.VarChar(255)
+  trigger_json       Json      @default("{}")
+  acknowledged_at    DateTime? @db.Timestamptz(6)
+  acknowledged_by_id String?   @db.Uuid
+  assigned_to_id     String?   @db.Uuid
+  resolved_at        DateTime? @db.Timestamptz(6)
+  resolved_by_id     String?   @db.Uuid
+  created_at         DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime  @default(now()) @db.Timestamptz(6)
+
+  field_training_task_warning_events field_training_task_warning_events[]
+
+  @@index([opportunity_id, status], map: "idx_ft_task_warnings_opp_status")
+  @@index([student_id, status], map: "idx_ft_task_warnings_student")
+  @@index([indicator_code], map: "idx_ft_task_warnings_indicator")
+}
+
+model field_training_task_warning_events {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  warning_id    String   @db.Uuid
+  action        String   @db.VarChar(40)
+  actor_user_id String   @db.Uuid
+  note          String?
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  field_training_task_warnings field_training_task_warnings @relation(fields: [warning_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([warning_id, created_at], map: "idx_ft_task_warning_events_warning")
+}
+
+model field_training_analytics_notification_log {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dedupe_key         String   @unique @db.VarChar(180)
+  warning_id         String?  @db.Uuid
+  recipient_user_id  String   @db.Uuid
+  channel            String   @default("in_app") @db.VarChar(40)
+  payload_json       Json     @default("{}")
+  created_at         DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([warning_id], map: "idx_ft_analytics_notification_warning")
+}
+
+model field_training_project_roles {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code       String   @unique @db.VarChar(60)
+  name_en    String   @db.VarChar(160)
+  name_ar    String   @db.VarChar(160)
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+}
+
+model field_training_team_projects {
+  id                       String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  opportunity_id           String    @db.Uuid
+  linked_task_id           String?   @db.Uuid
+  title                    String    @db.VarChar(255)
+  description              String?
+  requirements             String?
+  min_team_size            Int       @default(2)
+  max_team_size            Int       @default(6)
+  team_score_weight        Decimal   @default(0.4000) @db.Decimal(5, 4)
+  individual_score_weight  Decimal   @default(0.6000) @db.Decimal(5, 4)
+  required_for_completion  Boolean   @default(false)
+  status                   String    @default("draft") @db.VarChar(20)
+  supervisor_id            String?   @db.Uuid
+  created_by_id            String?   @db.Uuid
+  published_at             DateTime? @db.Timestamptz(6)
+  created_at               DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime  @default(now()) @db.Timestamptz(6)
+
+  field_training_project_teams field_training_project_teams[]
+  field_training_project_milestones field_training_project_milestones[]
+  field_training_project_tasks field_training_project_tasks[]
+
+  @@index([opportunity_id, status], map: "idx_ft_team_projects_opportunity")
+}
+
+model field_training_project_teams {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  project_id    String   @db.Uuid
+  name          String   @db.VarChar(160)
+  supervisor_id String?  @db.Uuid
+  status        String   @default("active") @db.VarChar(20)
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  project field_training_team_projects @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  field_training_project_team_members field_training_project_team_members[]
+
+  @@index([project_id], map: "idx_ft_project_teams_project")
+}
+
+model field_training_project_team_members {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  project_id       String    @db.Uuid
+  team_id          String    @db.Uuid
+  student_id       String    @db.Uuid
+  application_id   String    @db.Uuid
+  role_code        String    @db.VarChar(60)
+  responsibilities String?
+  status           String    @default("ACTIVE") @db.VarChar(20)
+  joined_at        DateTime  @default(now()) @db.Timestamptz(6)
+  left_at          DateTime? @db.Timestamptz(6)
+
+  team field_training_project_teams @relation(fields: [team_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([team_id, status], map: "idx_ft_project_members_team")
+}
+
+model field_training_project_membership_history {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  project_id    String   @db.Uuid
+  student_id    String   @db.Uuid
+  from_team_id  String?  @db.Uuid
+  to_team_id    String?  @db.Uuid
+  action        String   @db.VarChar(40)
+  role_code     String?  @db.VarChar(60)
+  actor_user_id String   @db.Uuid
+  note          String?
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([project_id, student_id, created_at], map: "idx_ft_project_membership_history")
+}
+
+model field_training_project_milestones {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  project_id  String    @db.Uuid
+  title       String    @db.VarChar(255)
+  description String?
+  due_date    DateTime? @db.Date
+  sort_order  Int       @default(0)
+  status      String    @default("LOCKED") @db.VarChar(20)
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime  @default(now()) @db.Timestamptz(6)
+
+  project field_training_team_projects @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([project_id, sort_order], map: "idx_ft_project_milestones_project")
+}
+
+model field_training_project_tasks {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  project_id          String    @db.Uuid
+  team_id             String?   @db.Uuid
+  milestone_id        String?   @db.Uuid
+  assigned_student_id String?   @db.Uuid
+  scope               String    @db.VarChar(20)
+  title               String    @db.VarChar(255)
+  description         String?
+  due_date            DateTime? @db.Date
+  kanban_status       String    @default("TODO") @db.VarChar(20)
+  created_at          DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime  @default(now()) @db.Timestamptz(6)
+
+  project field_training_team_projects @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([project_id, scope], map: "idx_ft_project_tasks_project")
+}
+
+model field_training_project_submissions {
+  id                       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  project_id               String   @db.Uuid
+  team_id                  String   @db.Uuid
+  project_task_id          String   @db.Uuid
+  submitted_by_id          String   @db.Uuid
+  membership_snapshot_json Json     @default("[]")
+  payload_json             Json     @default("{}")
+  notes                    String?
+  repository_url           String?  @db.VarChar(2000)
+  attachment_name          String?  @db.VarChar(255)
+  version                  Int      @default(1)
+  is_current               Boolean  @default(true)
+  status                   String   @default("submitted") @db.VarChar(20)
+  idempotency_key          String?  @db.VarChar(80)
+  instructor_feedback      String?
+  created_at               DateTime @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([team_id, project_task_id, version], map: "idx_ft_project_submissions_team")
+}
+
+model field_training_project_evaluations {
+  id                              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  project_id                      String    @db.Uuid
+  team_id                         String    @db.Uuid
+  student_id                      String?   @db.Uuid
+  team_score                      Decimal?  @db.Decimal(6, 2)
+  individual_score                Decimal?  @db.Decimal(6, 2)
+  combined_score                  Decimal?  @db.Decimal(6, 2)
+  responsibilities_score          Decimal?  @db.Decimal(6, 2)
+  deliverables_score              Decimal?  @db.Decimal(6, 2)
+  technical_understanding_score   Decimal?  @db.Decimal(6, 2)
+  instructor_evaluation_score     Decimal?  @db.Decimal(6, 2)
+  contribution_evidence           String?
+  rubric_json                     Json      @default("{}")
+  commit_count_recorded           Int?
+  commit_count_used_as_quality    Boolean   @default(false)
+  published                       Boolean   @default(false)
+  published_at                    DateTime? @db.Timestamptz(6)
+  instructor_feedback             String?
+  created_at                      DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at                      DateTime  @default(now()) @db.Timestamptz(6)
+}
+
+model field_training_integrity_policies {
+  id                                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  task_id                                 String   @unique @db.Uuid
+  opportunity_id                          String   @db.Uuid
+  require_ai_declaration                  Boolean  @default(false)
+  ai_use_policy                           String   @default("ALLOWED_WITH_DECLARATION") @db.VarChar(40)
+  explicit_penalty_requires_human_review  Boolean  @default(true)
+  starter_code                            String?
+  approved_template                       String?
+  assignment_instructions                 String?
+  reference_material                      String?
+  common_patterns_json                    Json     @default("[]")
+  similarity_review_threshold             Decimal  @default(0.7500) @db.Decimal(5, 4)
+  allow_generated_questions               Boolean  @default(true)
+  created_by_id                           String?  @db.Uuid
+  created_at                              DateTime @default(now()) @db.Timestamptz(6)
+  updated_at                              DateTime @default(now()) @db.Timestamptz(6)
+}
+
+model field_training_ai_declarations {
+  id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  submission_id           String   @unique @db.Uuid
+  task_id                 String   @db.Uuid
+  student_id              String   @db.Uuid
+  tools_used              String?
+  purpose                 String?
+  sections_assisted       String?
+  verification_performed  String?
+  own_contribution        String?
+  created_at              DateTime @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime @default(now()) @db.Timestamptz(6)
+}
+
+model field_training_integrity_evidence {
+  id                           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  submission_id                String   @unique @db.Uuid
+  student_id                   String   @db.Uuid
+  development_history          String?
+  source_references            String?
+  implementation_explanation   String?
+  design_decisions             String?
+  screenshot_names             String?
+  repository_revision          String?
+  created_at                   DateTime @default(now()) @db.Timestamptz(6)
+  updated_at                   DateTime @default(now()) @db.Timestamptz(6)
+}
+
+model field_training_similarity_reports {
+  id                       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  submission_id            String   @db.Uuid
+  task_id                  String   @db.Uuid
+  compared_submission_id   String?  @db.Uuid
+  raw_score                Decimal  @db.Decimal(6, 4)
+  adjusted_score           Decimal  @db.Decimal(6, 4)
+  indicator_level          String   @db.VarChar(20)
+  exclusions_json          Json     @default("{}")
+  limitations_json         Json     @default("[]")
+  team_context             Boolean  @default(false)
+  external_service_used    Boolean  @default(false)
+  indicator_only           Boolean  @default(true)
+  created_at               DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([submission_id, created_at], map: "idx_ft_similarity_reports_submission")
+}
+
+model field_training_integrity_cases {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  opportunity_id   String    @db.Uuid
+  task_id          String    @db.Uuid
+  submission_id    String    @db.Uuid
+  student_id       String    @db.Uuid
+  status           String    @default("FLAGGED") @db.VarChar(40)
+  flag_reason      String?
+  reviewer_id      String?   @db.Uuid
+  student_response String?
+  decision_reason  String?
+  grade_unchanged  Boolean   @default(true)
+  opened_at        DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime  @default(now()) @db.Timestamptz(6)
+  closed_at        DateTime? @db.Timestamptz(6)
+
+  field_training_integrity_case_events field_training_integrity_case_events[]
+  field_training_integrity_questions   field_training_integrity_questions[]
+  field_training_integrity_oral_results field_training_integrity_oral_results[]
+
+  @@index([opportunity_id, status], map: "idx_ft_integrity_cases_status")
+  @@index([student_id, status], map: "idx_ft_integrity_cases_student")
+}
+
+model field_training_integrity_case_events {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  case_id       String   @db.Uuid
+  actor_user_id String   @db.Uuid
+  action        String   @db.VarChar(60)
+  from_status   String?  @db.VarChar(40)
+  to_status     String?  @db.VarChar(40)
+  reason        String?
+  payload_json  Json     @default("{}")
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  integrity_case field_training_integrity_cases @relation(fields: [case_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([case_id, created_at], map: "idx_ft_integrity_case_events")
+}
+
+model field_training_integrity_questions {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  case_id               String    @db.Uuid
+  question_text         String
+  generated             Boolean   @default(false)
+  reviewed              Boolean   @default(false)
+  reviewed_by_id        String?   @db.Uuid
+  reviewed_at           DateTime? @db.Timestamptz(6)
+  confidential_stripped Boolean   @default(true)
+  created_by_id         String?   @db.Uuid
+  created_at            DateTime  @default(now()) @db.Timestamptz(6)
+
+  integrity_case field_training_integrity_cases @relation(fields: [case_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([case_id], map: "idx_ft_integrity_questions_case")
+}
+
+model field_training_integrity_oral_results {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  case_id        String   @db.Uuid
+  method         String   @db.VarChar(20)
+  result_notes   String
+  recorded_by_id String   @db.Uuid
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+
+  integrity_case field_training_integrity_cases @relation(fields: [case_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model field_training_career_portfolios {
+  id                         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  student_id                 String   @unique @db.Uuid
+  professional_introduction  String?
+  academic_background        String?
+  career_interests           String?
+  github_url                 String?  @db.VarChar(2000)
+  portfolio_url              String?  @db.VarChar(2000)
+  cv_url                     String?  @db.VarChar(2000)
+  linkedin_url               String?  @db.VarChar(2000)
+  selected_achievement_ids   Json     @default("[]")
+  include_personal_json      Json     @default("{}")
+  share_enabled              Boolean  @default(false)
+  share_token                String?  @unique @db.VarChar(80)
+  share_sections_json        Json     @default("[]")
+  allow_indexing             Boolean  @default(false)
+  created_at                 DateTime @default(now()) @db.Timestamptz(6)
+  updated_at                 DateTime @default(now()) @db.Timestamptz(6)
+}
+
+model field_training_career_projects {
+  id                         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  student_id                 String   @db.Uuid
+  name                       String   @db.VarChar(255)
+  description                String?
+  technologies               String?
+  individual_contribution    String?
+  screenshot_names           String?
+  demonstration_url          String?  @db.VarChar(2000)
+  repository_url             String?  @db.VarChar(2000)
+  verified_evidence_json     Json     @default("[]")
+  team_project_id            String?  @db.Uuid
+  include_team_member_names  Boolean  @default(false)
+  created_at                 DateTime @default(now()) @db.Timestamptz(6)
+  updated_at                 DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([student_id], map: "idx_ft_career_projects_student")
+}
+
+model field_training_career_readiness_rules {
+  id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  activity_code           String   @unique @db.VarChar(60)
+  name_en                 String   @db.VarChar(160)
+  name_ar                 String   @db.VarChar(160)
+  evidence_keywords_json  Json     @default("[]")
+  mapped_task_ids         Json     @default("[]")
+  is_active               Boolean  @default(true)
+  created_at              DateTime @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime @default(now()) @db.Timestamptz(6)
 }
 
 model field_training_task_submission_files {
@@ -4825,4 +5485,428 @@ model admission_reference_counters {
   year       Int      @id
   last_value Int      @default(0)
   updated_at DateTime @default(now()) @db.Timestamptz(6)
+}
+
+/// Reusable academic specialization groups. Original university major names are never renamed.
+model field_training_specialization_groups {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code       String   @unique @db.VarChar(80)
+  name_ar    String   @db.VarChar(255)
+  name_en    String?  @db.VarChar(255)
+  status     specialty_status @default(active)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+
+  members field_training_specialization_group_members[]
+  rules   field_training_task_specialization_rules[]
+
+  @@index([status], map: "idx_ft_spec_groups_status")
+}
+
+/// Explicit approved mapping from a canonical specialty or university program to a group.
+model field_training_specialization_group_members {
+  id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  group_id                String   @db.Uuid
+  specialty_id            String?  @db.Uuid
+  university_specialty_id String?  @db.Uuid
+  approved_by_id          String?  @db.Uuid
+  approved_at             DateTime @default(now()) @db.Timestamptz(6)
+  created_at              DateTime @default(now()) @db.Timestamptz(6)
+
+  group field_training_specialization_groups @relation(fields: [group_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  specialties specialties? @relation(fields: [specialty_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  university_specialties university_specialties? @relation(fields: [university_specialty_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([university_specialty_id], map: "uq_ft_spec_group_members_uni_specialty")
+  @@unique([specialty_id], map: "uq_ft_spec_group_members_specialty")
+  @@index([group_id], map: "idx_ft_spec_group_members_group")
+}
+
+model field_training_task_specialization_rules {
+  id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  task_id                 String   @db.Uuid
+  specialty_id            String?  @db.Uuid
+  university_specialty_id String?  @db.Uuid
+  group_id                String?  @db.Uuid
+  requirement             field_training_task_requirement
+  created_at              DateTime @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime @default(now()) @db.Timestamptz(6)
+
+  field_training_tasks field_training_tasks @relation(fields: [task_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  specialties specialties? @relation(fields: [specialty_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  university_specialties university_specialties? @relation(fields: [university_specialty_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  group field_training_specialization_groups? @relation(fields: [group_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([task_id, specialty_id], map: "uq_ft_task_spec_rules_specialty")
+  @@unique([task_id, university_specialty_id], map: "uq_ft_task_spec_rules_uni_specialty")
+  @@unique([task_id, group_id], map: "uq_ft_task_spec_rules_group")
+  @@index([task_id], map: "idx_ft_task_spec_rules_task")
+}
+
+model field_training_task_student_assignments {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  task_id        String   @db.Uuid
+  student_id     String   @db.Uuid
+  application_id String?  @db.Uuid
+  requirement    field_training_task_requirement
+  kind           field_training_task_student_assignment_kind @default(MODE_ASSIGNMENT)
+  reason         String?  @db.VarChar(1000)
+  assigned_by_id String?  @db.Uuid
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime @default(now()) @db.Timestamptz(6)
+
+  field_training_tasks field_training_tasks @relation(fields: [task_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users users @relation(fields: [student_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([task_id, student_id], map: "uq_ft_task_student_assignments")
+  @@index([student_id], map: "idx_ft_task_student_assignments_student")
+}
+
+model field_training_task_assignment_history {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  task_id     String   @db.Uuid
+  actor_id    String?  @db.Uuid
+  reason      String?  @db.VarChar(1000)
+  before_json Json?
+  after_json  Json?
+  impact_json Json?
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+
+  field_training_tasks field_training_tasks @relation(fields: [task_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([task_id, created_at], map: "idx_ft_task_assignment_history_task")
+}
+
+model field_training_task_library_categories {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code       String   @unique @db.VarChar(80)
+  name_ar    String   @db.VarChar(255)
+  name_en    String?  @db.VarChar(255)
+  status     String   @default("active") @db.VarChar(20)
+  sort_order Int      @default(0)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+}
+
+model field_training_task_templates {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code           String?  @unique @db.VarChar(80)
+  title          String   @db.VarChar(255)
+  description    String?
+  category       String?  @db.VarChar(80)
+  tags           Json?
+  difficulty     String?  @db.VarChar(40)
+  assignment_mode field_training_task_assignment_mode @default(ALL_SPECIALIZATIONS)
+  is_required    Boolean  @default(true)
+  is_final_task  Boolean  @default(false)
+  grading_mode   field_training_task_grading_mode @default(MANUAL)
+  ai_self_evaluation_prompt String?
+  estimated_hours Decimal? @db.Decimal(6, 2)
+  suggested_sort_order Int @default(0)
+  assignment_json Json?
+  applicable_specializations Json?
+  instruction_file_id String? @db.Uuid
+  instruction_file_path String? @db.VarChar(500)
+  instruction_file_name String? @db.VarChar(255)
+  instruction_file_mime_type String? @db.VarChar(120)
+  instruction_file_size Int?
+  attachment_refs Json?
+  submission_config Json?
+  task_type      String?  @db.VarChar(40)
+  rubric_ref     String?  @db.VarChar(255)
+  model_answer_ref String? @db.VarChar(255)
+  current_version Int     @default(1)
+  created_by_id  String?  @db.Uuid
+  archived_at    DateTime? @db.Timestamptz(6)
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime @default(now()) @db.Timestamptz(6)
+
+  instances field_training_tasks[]
+  pathway_tasks field_training_pathway_template_tasks[]
+  versions field_training_task_template_versions[]
+
+  @@index([category], map: "idx_ft_task_templates_category")
+  @@index([archived_at], map: "idx_ft_task_templates_archived")
+}
+
+model field_training_task_template_versions {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  template_id    String   @db.Uuid
+  version_number Int
+  snapshot_json  Json
+  created_by_id  String?  @db.Uuid
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+
+  template field_training_task_templates @relation(fields: [template_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([template_id, version_number], map: "uq_ft_task_template_versions")
+}
+
+model field_training_pathway_templates {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title       String   @db.VarChar(255)
+  description String?
+  applicable_specializations Json?
+  estimated_workload_hours Decimal? @db.Decimal(8, 2)
+  final_project_requirements String?
+  status      String   @default("draft") @db.VarChar(20)
+  created_by_id String? @db.Uuid
+  archived_at DateTime? @db.Timestamptz(6)
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime @default(now()) @db.Timestamptz(6)
+
+  tasks field_training_pathway_template_tasks[]
+  applications field_training_pathway_applications[]
+}
+
+model field_training_pathway_template_tasks {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pathway_id  String @db.Uuid
+  template_id String @db.Uuid
+  sort_order  Int    @default(0)
+  group_name  String? @db.VarChar(120)
+  requirement field_training_task_requirement?
+  suggested_due_offset_days Int?
+  prerequisite_template_id String? @db.Uuid
+
+  pathway  field_training_pathway_templates @relation(fields: [pathway_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  template field_training_task_templates @relation(fields: [template_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([pathway_id, template_id], map: "uq_ft_pathway_template_tasks")
+  @@index([pathway_id, sort_order], map: "idx_ft_pathway_template_tasks_sort")
+}
+
+model field_training_pathway_applications {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pathway_id     String   @db.Uuid
+  opportunity_id String   @db.Uuid
+  applied_by_id  String?  @db.Uuid
+  preview_json   Json?
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+
+  pathway field_training_pathway_templates @relation(fields: [pathway_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  opportunity field_training_opportunities @relation(fields: [opportunity_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([opportunity_id], map: "idx_ft_pathway_applications_opp")
+}
+
+model field_training_learning_paths {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  opportunity_id        String   @unique @db.Uuid
+  progression_mode      String   @default("ALL_AVAILABLE") @db.VarChar(40)
+  status                String   @default("draft") @db.VarChar(20)
+  sequential_condition  String   @default("SUBMISSION") @db.VarChar(40)
+  published_at          DateTime? @db.Timestamptz(6)
+  created_by_id         String?  @db.Uuid
+  updated_by_id         String?  @db.Uuid
+  created_at            DateTime @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime @default(now()) @db.Timestamptz(6)
+
+  opportunity field_training_opportunities @relation(fields: [opportunity_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  stages field_training_learning_path_stages[]
+  stage_tasks field_training_learning_path_stage_tasks[]
+  prerequisites field_training_task_prerequisites[]
+  overrides field_training_learning_path_overrides[]
+  history field_training_learning_path_history[]
+}
+
+model field_training_learning_path_stages {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  path_id              String   @db.Uuid
+  code                 String?  @db.VarChar(80)
+  title_ar             String   @db.VarChar(255)
+  title_en             String?  @db.VarChar(255)
+  description          String?
+  sort_order           Int      @default(0)
+  estimated_hours      Decimal? @db.Decimal(8, 2)
+  is_milestone         Boolean  @default(false)
+  milestone_condition  String   @default("PUBLISHED_EVALUATION") @db.VarChar(40)
+  release_at           DateTime? @db.Timestamptz(6)
+  instructor_released  Boolean  @default(false)
+  created_at           DateTime @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime @default(now()) @db.Timestamptz(6)
+
+  path field_training_learning_paths @relation(fields: [path_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tasks field_training_learning_path_stage_tasks[]
+  prerequisite_of field_training_task_prerequisites[]
+
+  @@index([path_id, sort_order], map: "idx_ft_learning_path_stages_path")
+}
+
+model field_training_learning_path_stage_tasks {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  path_id             String   @db.Uuid
+  stage_id            String   @db.Uuid
+  task_id             String   @db.Uuid
+  sort_order          Int      @default(0)
+  release_at          DateTime? @db.Timestamptz(6)
+  instructor_released Boolean  @default(false)
+
+  path field_training_learning_paths @relation(fields: [path_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  stage field_training_learning_path_stages @relation(fields: [stage_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  task field_training_tasks @relation(fields: [task_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([path_id, task_id], map: "uq_ft_learning_path_stage_tasks_task")
+  @@index([stage_id, sort_order], map: "idx_ft_learning_path_stage_tasks_stage")
+}
+
+model field_training_task_prerequisites {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  path_id                String   @db.Uuid
+  task_id                String   @db.Uuid
+  prerequisite_task_id   String?  @db.Uuid
+  prerequisite_stage_id  String?  @db.Uuid
+  condition              String   @default("SUBMISSION") @db.VarChar(40)
+  created_at             DateTime @default(now()) @db.Timestamptz(6)
+
+  path field_training_learning_paths @relation(fields: [path_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  task field_training_tasks @relation("TaskPrerequisiteDependent", fields: [task_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  prerequisite_task field_training_tasks? @relation("TaskPrerequisiteSource", fields: [prerequisite_task_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  prerequisite_stage field_training_learning_path_stages? @relation(fields: [prerequisite_stage_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([path_id], map: "idx_ft_task_prerequisites_path")
+}
+
+model field_training_learning_path_overrides {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  path_id        String   @db.Uuid
+  opportunity_id String   @db.Uuid
+  student_id     String   @db.Uuid
+  task_id        String?  @db.Uuid
+  stage_id       String?  @db.Uuid
+  action         String   @default("UNLOCK") @db.VarChar(40)
+  reason         String   @db.VarChar(1000)
+  actor_id       String?  @db.Uuid
+  revoked_at     DateTime? @db.Timestamptz(6)
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+
+  path field_training_learning_paths @relation(fields: [path_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([opportunity_id, student_id], map: "idx_ft_learning_path_overrides_student")
+}
+
+model field_training_learning_path_history {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  path_id        String   @db.Uuid
+  opportunity_id String   @db.Uuid
+  actor_id       String?  @db.Uuid
+  action         String   @db.VarChar(40)
+  reason         String?  @db.VarChar(1000)
+  before_json    Json?
+  after_json     Json?
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+
+  path field_training_learning_paths @relation(fields: [path_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([path_id, created_at], map: "idx_ft_learning_path_history_path")
+}
+
+model field_training_rubric_versions {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  rubric_id      String   @db.Uuid
+  version_number Int
+  snapshot_json  Json
+  created_by_id  String?  @db.Uuid
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+
+  rubric rubrics @relation(fields: [rubric_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tasks field_training_tasks[]
+  grades field_training_submission_rubric_grades[]
+
+  @@unique([rubric_id, version_number], map: "uq_ft_rubric_versions")
+}
+
+model field_training_task_reference_materials {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  task_id       String?  @db.Uuid
+  template_id   String?  @db.Uuid
+  kind          String   @db.VarChar(40)
+  title         String   @db.VarChar(255)
+  body_text     String?
+  file_path     String?  @db.VarChar(500)
+  file_name     String?  @db.VarChar(255)
+  is_private    Boolean  @default(true)
+  created_by_id String?  @db.Uuid
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  task field_training_tasks? @relation(fields: [task_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([task_id], map: "idx_ft_task_reference_task")
+}
+
+model field_training_submission_rubric_grades {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  submission_id     String   @unique @db.Uuid
+  rubric_version_id String   @db.Uuid
+  scores_json       Json
+  normalized_score  Decimal? @db.Decimal(8, 2)
+  max_score         Decimal  @default(100) @db.Decimal(8, 2)
+  status            String   @default("draft") @db.VarChar(20)
+  grader_id         String?  @db.Uuid
+  published_at      DateTime? @db.Timestamptz(6)
+  created_at        DateTime @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime @default(now()) @db.Timestamptz(6)
+
+  submission field_training_task_submissions @relation(fields: [submission_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  rubric_version field_training_rubric_versions @relation(fields: [rubric_version_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+}
+
+model field_training_submission_attempts {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  submission_id  String   @db.Uuid
+  attempt_number Int
+  snapshot_json  Json
+  submitted_at   DateTime @default(now()) @db.Timestamptz(6)
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+
+  submission field_training_task_submissions @relation(fields: [submission_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([submission_id, attempt_number], map: "uq_ft_submission_attempts")
+}
+
+model field_training_evaluation_jobs {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  submission_id   String    @db.Uuid
+  attempt_number  Int       @default(1)
+  kind            String    @db.VarChar(40)
+  status          String    @default("pending") @db.VarChar(20)
+  idempotency_key String    @unique @db.VarChar(120)
+  retry_count     Int       @default(0)
+  max_retries     Int       @default(3)
+  review_required Boolean   @default(false)
+  error_code      String?   @db.VarChar(80)
+  error_message   String?   @db.VarChar(1000)
+  history_json    Json      @default("[]")
+  usage_json      Json?
+  result_json     Json?
+  requested_by_id String?   @db.Uuid
+  cancelled_by_id String?   @db.Uuid
+  started_at      DateTime? @db.Timestamptz(6)
+  finished_at     DateTime? @db.Timestamptz(6)
+  created_at      DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime  @default(now()) @db.Timestamptz(6)
+
+  submission field_training_task_submissions @relation(fields: [submission_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([status, created_at], map: "idx_ft_evaluation_jobs_status")
+}
+
+model field_training_proposed_evaluations {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  submission_id  String   @db.Uuid
+  attempt_number Int      @default(1)
+  job_id         String?  @db.Uuid
+  source         String   @db.VarChar(40)
+  status         String   @default("proposed") @db.VarChar(30)
+  result_json    Json
+  proposed_score Decimal? @db.Decimal(8, 2)
+  max_score      Decimal? @db.Decimal(8, 2)
+  official       Boolean  @default(false)
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime @default(now()) @db.Timestamptz(6)
+
+  submission field_training_task_submissions @relation(fields: [submission_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([submission_id, attempt_number, source], map: "uq_ft_proposed_evaluations")
 }

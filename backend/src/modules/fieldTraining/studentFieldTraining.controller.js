@@ -141,6 +141,28 @@ async function aiSelfEvaluate(req, res, next) {
   }
 }
 
+async function saveTaskDraft(req, res, next) {
+  try {
+    const body = {
+      ...(req.body || {}),
+      ...(req.validated?.body || {}),
+    };
+    if (Array.isArray(req.files) && req.files.length) {
+      body._multerFiles = req.files;
+    }
+    const data = await fieldTrainingService.saveTaskDraft(
+      req.validated.params.taskId,
+      req.file || null,
+      req.user.userId,
+      body,
+      req.user
+    );
+    return success(res, data, { message: 'Draft saved' });
+  } catch (e) {
+    return next(e);
+  }
+}
+
 async function submitTask(req, res, next) {
   try {
     // Prefer Zod-validated body (after multer); fall back to raw body for non-validated paths.
@@ -263,6 +285,7 @@ module.exports = {
   submitAssessment,
   aiSelfEvaluate,
   submitTask,
+  saveTaskDraft,
   getAiSupportedFileTypes,
   getSubmissionDownloadUrl,
   downloadSubmission,

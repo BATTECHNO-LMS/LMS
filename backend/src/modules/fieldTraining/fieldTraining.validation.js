@@ -239,13 +239,73 @@ const taskBodySchema = z.object({
   /** @deprecated prefer grading_mode */
   requires_ai_self_evaluation: z.coerce.boolean().optional(),
   grading_mode: z
-    .enum(['AI', 'MANUAL', 'NONE', 'ai', 'manual', 'none'])
+    .enum(['AI', 'MANUAL', 'NONE', 'AUTOMATED', 'HYBRID', 'LIVE', 'ai', 'manual', 'none', 'automated', 'hybrid', 'live'])
     .optional()
     .transform((v) => (v == null ? undefined : String(v).toUpperCase())),
+  max_attempts: z.coerce.number().int().min(1).max(100).optional().nullable(),
+  unlimited_attempts: z.coerce.boolean().optional(),
+  resubmission_deadline: z.string().max(40).optional().nullable(),
+  passing_threshold: z.coerce.number().min(0).max(1000).optional().nullable(),
+  grade_selection_policy: z.enum(['LATEST', 'HIGHEST', 'FIRST_PASSING']).optional(),
   is_final_task: z.coerce.boolean().optional(),
   is_required: z.coerce.boolean().optional(),
   instruction_file_id: z.string().uuid().optional().nullable(),
   remove_instruction_file: z.coerce.boolean().optional(),
+  assignment_mode: z.enum(['ALL_SPECIALIZATIONS', 'SELECTED_SPECIALIZATIONS', 'SELECTED_STUDENTS']).optional(),
+  category: z.string().max(80).optional().nullable(),
+  estimated_hours: z.coerce.number().min(0).max(1000).optional().nullable(),
+  unconfigured_specialization_policy: z.enum(['MANDATORY', 'OPTIONAL', 'NOT_APPLICABLE']).optional(),
+  specialization_rules: z
+    .array(
+      z.object({
+        specialty_id: z.string().uuid().optional().nullable(),
+        university_specialty_id: z.string().uuid().optional().nullable(),
+        group_id: z.string().uuid().optional().nullable(),
+        requirement: z.enum(['MANDATORY', 'OPTIONAL', 'NOT_APPLICABLE']),
+      })
+    )
+    .optional(),
+  student_assignments: z
+    .array(
+      z.object({
+        student_id: z.string().uuid(),
+        requirement: z.enum(['MANDATORY', 'OPTIONAL', 'NOT_APPLICABLE']),
+        reason: z.string().max(1000).optional().nullable(),
+      })
+    )
+    .optional(),
+  student_overrides: z
+    .array(
+      z.object({
+        student_id: z.string().uuid(),
+        requirement: z.enum(['MANDATORY', 'OPTIONAL', 'NOT_APPLICABLE']),
+        reason: z.string().max(1000),
+      })
+    )
+    .optional(),
+  assignment_change_reason: z.string().max(1000).optional().nullable(),
+  confirm_published_assignment_change: z.coerce.boolean().optional(),
+  apply_to_completed_enrollments: z.coerce.boolean().optional(),
+  library_template_id: z.string().uuid().optional().nullable(),
+  task_id: z.string().uuid().optional(),
+  task_type: z
+    .enum([
+      'DOCUMENT_ASSIGNMENT',
+      'PROGRAMMING_ASSIGNMENT',
+      'PRACTICAL_LAB',
+      'RESEARCH_ASSIGNMENT',
+      'DESIGN_ASSIGNMENT',
+      'VIDEO_ASSIGNMENT',
+      'ONLINE_QUIZ',
+      'CASE_STUDY',
+      'TEAM_ASSIGNMENT',
+      'TECHNICAL_INTERVIEW',
+      'FINAL_PROJECT',
+    ])
+    .optional()
+    .nullable(),
+  submission_config: z.record(z.any()).optional().nullable(),
+  linked_assessment_id: z.string().uuid().optional().nullable(),
 });
 
 const updateTaskBodySchema = taskBodySchema.partial();
@@ -604,6 +664,20 @@ const taskSubmitFieldsSchema = z.object({
     .union([z.string().datetime(), z.string().min(1), z.null()])
     .optional()
     .nullable(),
+  github_url: z.string().trim().max(2000).optional().nullable(),
+  github_branch: z.string().trim().max(200).optional().nullable(),
+  github_commit: z.string().trim().max(64).optional().nullable(),
+  project_description: z.string().max(10000).optional().nullable(),
+  setup_instructions: z.string().max(10000).optional().nullable(),
+  supporting_documentation: z.string().max(20000).optional().nullable(),
+  figma_url: z.string().trim().max(2000).optional().nullable(),
+  video_url: z.string().trim().max(2000).optional().nullable(),
+  website_url: z.string().trim().max(2000).optional().nullable(),
+  written_answer: z.string().max(20000).optional().nullable(),
+  structured_response: z.union([z.string().max(20000), z.record(z.any())]).optional().nullable(),
+  submission_payload: z.record(z.any()).optional().nullable(),
+  idempotency_key: z.string().trim().max(80).optional().nullable(),
+  confirm_submit: z.coerce.boolean().optional(),
 });
 
 const reviewSubmissionBodySchema = z.object({
@@ -703,6 +777,7 @@ module.exports = {
   requestExpulsionBodySchema,
   aiSelfEvalBodySchema,
   taskSubmitFieldsSchema,
+  taskDraftFieldsSchema: taskSubmitFieldsSchema,
   listAdminQuerySchema,
   listApplicationsQuerySchema,
   commandCenterQuerySchema,

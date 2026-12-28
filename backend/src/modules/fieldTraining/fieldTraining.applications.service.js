@@ -352,6 +352,10 @@ async function listMyApplications(studentId) {
 }
 
 async function assertStudentCanAccessOpportunity(opportunity, studentId) {
+  const approved = await repo.findApplicationByOpportunityAndStudent(opportunity.id, studentId);
+  if (approved?.status === 'approved') {
+    return;
+  }
   const scope = await requireStudentFieldTrainingScope(studentId);
   const eligible = await ftEligibility.isStudentEligible(
     opportunity.id,

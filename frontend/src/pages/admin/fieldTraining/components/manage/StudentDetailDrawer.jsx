@@ -35,6 +35,7 @@ import {
 import { formatScore, resolveTaskPresentation } from '../../../../../features/fieldTraining/fieldTrainingTaskSemantics.js';
 import { fieldTrainingKeys } from '../../../../../features/fieldTraining/hooks/fieldTrainingQueryKeys.js';
 import { getApiErrorMessage } from '../../../../../services/apiHelpers.js';
+import { updateOpportunityTask } from '../../../../../features/fieldTraining/fieldTraining.service.js';
 import { ManageTabError, ManageTabSkeleton } from './ManageTabStates.jsx';
 import { computeCardProgressPercent, resolveJourneyLabelKey } from './StudentApplicationCard.jsx';
 import { FieldTrainingScoreBreakdown } from '../../../../../features/fieldTraining/components/FieldTrainingScoreBreakdown.jsx';
@@ -86,6 +87,7 @@ export function StudentDetailDrawer({
   const [actionError, setActionError] = useState('');
   const [actionOk, setActionOk] = useState('');
   const [supervisorDraft, setSupervisorDraft] = useState(app?.academic_supervisor_name || '');
+  const [overrideDraft, setOverrideDraft] = useState({});
 
   const {
     data,
@@ -173,6 +175,7 @@ export function StudentDetailDrawer({
     : WORKFLOW_STEPS.map((key) => ({ key, status: 'pending' }));
   const attendanceRecords = data?.attendance?.records ?? [];
   const taskRows = data?.tasks ?? [];
+  const assignmentSummary = data?.assignment;
   const assessments = data?.assessments ?? {};
   const letter = data?.completion_letter;
   const journeyKey = resolveJourneyLabelKey(app);
@@ -473,6 +476,19 @@ export function StudentDetailDrawer({
                 <h3>
                   <ClipboardList size={16} aria-hidden /> {t('manageHub.tabs.tasks')}
                 </h3>
+                {student?.specialty_label ? (
+                  <p className="ft-manage-panel__desc">{student.specialty_label}</p>
+                ) : null}
+                {assignmentSummary ? (
+                  <div className="ft-assign__summary">
+                    <div><strong>{assignmentSummary.mandatory_count}</strong><span>{t('tasks.assignment.req.MANDATORY')}</span></div>
+                    <div><strong>{assignmentSummary.completed_mandatory}</strong><span>{t('tasks.assignment.completedSection')}</span></div>
+                    <div><strong>{assignmentSummary.remaining_mandatory}</strong><span>{t('tasks.pending')}</span></div>
+                    <div><strong>{assignmentSummary.optional_count}</strong><span>{t('tasks.assignment.req.OPTIONAL')}</span></div>
+                    <div><strong>{assignmentSummary.awaiting_correction}</strong><span>{t('tasks.submissionState')}</span></div>
+                    <div><strong>{assignmentSummary.failed}</strong><span>{t('tasks.evaluationState')}</span></div>
+                  </div>
+                ) : null}
                 {!taskRows.length ? (
                   <p className="ft-manage-panel__desc">{t('tasks.noTasks')}</p>
                 ) : (
@@ -496,6 +512,9 @@ export function StudentDetailDrawer({
                         <div>
                           <strong>{task.task_title}</strong>
                           <p>
+                            {task.effective_requirement
+                              ? `${t(`tasks.assignment.req.${task.effective_requirement}`)} · `
+                              : ''}
                             {t('tasks.submissionState')}: {presented.submissionLabelAr}
                             {' · '}
                             {t('tasks.evaluationState')}: {presented.evaluationLabelAr}
@@ -518,6 +537,56 @@ export function StudentDetailDrawer({
                             </p>
                           ) : null}
                         </div>
+                        {!isInstructor ? (
+                          <div className="ft-assign__override">
+                            <select
+                              value={overrideDraft[task.task_id]?.requirement || task.effective_requirement || 'MANDATORY'}
+                              onChange={(e) =>
+                                setOverrideDraft((prev) => ({
+                                  ...prev,
+                                  [task.task_id]: { ...(prev[task.task_id] || {}), requirement: e.target.value },
+                                }))
+                              }
+                            >
+                              <option value="MANDATORY">{t('tasks.assignment.req.MANDATORY')}</option>
+                              <option value="OPTIONAL">{t('tasks.assignment.req.OPTIONAL')}</option>
+                              <option value="NOT_APPLICABLE">{t('tasks.assignment.req.NOT_APPLICABLE')}</option>
+                            </select>
+                            <input
+                              placeholder={t('tasks.assignment.overrideReason')}
+                              value={overrideDraft[task.task_id]?.reason || ''}
+                              onChange={(e) =>
+                                setOverrideDraft((prev) => ({
+                                  ...prev,
+                                  [task.task_id]: { ...(prev[task.task_id] || {}), reason: e.target.value },
+                                }))
+                              }
+                            />
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="btn--sm"
+                              onClick={async () => {
+                                const draft = overrideDraft[task.task_id] || {};
+                                if (!String(draft.reason || '').trim()) return;
+                                await updateOpportunityTask(task.task_id, {
+                                  student_overrides: [
+                                    {
+                                      student_id: app.student_id || student?.id,
+                                      requirement: draft.requirement || task.effective_requirement || 'MANDATORY',
+                                      reason: draft.reason,
+                                    },
+                                  ],
+                                  assignment_change_reason: draft.reason,
+                                  confirm_published_assignment_change: true,
+                                });
+                                refetch();
+                              }}
+                            >
+                              {t('tasks.assignment.saveOverride')}
+                            </Button>
+                          </div>
+                        ) : null}
                         {task.submission_id ? (
                           <Button
                             as={Link}

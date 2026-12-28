@@ -345,6 +345,25 @@ a('FIELD_TRAINING_140_HOURS_ELIGIBILITY_BACKFILL_V1', C.SYSTEM, 'معالجة س
 a('FIELD_TRAINING_TASK_CREATED', C.FIELD_TRAINING, 'إنشاء مهمة تدريب', 'Training task created');
 a('FIELD_TRAINING_TASK_UPDATED', C.FIELD_TRAINING, 'تعديل مهمة تدريب', 'Training task updated');
 a('FIELD_TRAINING_TASK_DELETED', C.FIELD_TRAINING, 'حذف مهمة تدريب', 'Training task deleted');
+a('FIELD_TRAINING_TASK_ASSIGNMENT_UPDATED', C.FIELD_TRAINING, 'تعديل تعيين مهمة تدريب', 'Training task assignment updated');
+a('FIELD_TRAINING_LEARNING_PATH_SAVED', C.FIELD_TRAINING, 'حفظ مسار تعلم التدريب', 'Training learning path saved');
+a('FIELD_TRAINING_RUBRIC_SAVED', C.FIELD_TRAINING, 'حفظ معيار تقييم التدريب', 'Training rubric saved');
+a('FIELD_TRAINING_CODE_ASSESSMENT_SAVED', C.FIELD_TRAINING, 'حفظ إعداد تقييم البرمجة', 'Programming assessment saved');
+a('FIELD_TRAINING_SKILL_CREATED', C.FIELD_TRAINING, 'إنشاء مهارة تدريب', 'Training skill created');
+a('FIELD_TRAINING_SKILL_UPDATED', C.FIELD_TRAINING, 'تعديل مهارة تدريب', 'Training skill updated');
+a('FIELD_TRAINING_COMPETENCY_RULES_SAVED', C.FIELD_TRAINING, 'حفظ قواعد الكفاءة', 'Competency rules saved');
+a('FIELD_TRAINING_SKILL_MAPPING_SAVED', C.FIELD_TRAINING, 'حفظ ربط مهارة بمهمة', 'Task skill mapping saved');
+a('FIELD_TRAINING_SKILL_MAPPING_REVOKED', C.FIELD_TRAINING, 'إلغاء ربط مهارة بمهمة', 'Task skill mapping revoked');
+a('FIELD_TRAINING_ANALYTICS_WARNINGS_NOTIFIED', C.FIELD_TRAINING, 'إرسال تنبيهات تحليل المهام', 'Task analytics warnings notified');
+a('FIELD_TRAINING_TEAM_PROJECT_SAVED', C.FIELD_TRAINING, 'حفظ مشروع فريق التدريب', 'Training team project saved');
+a('FIELD_TRAINING_INTEGRITY_POLICY_SAVED', C.FIELD_TRAINING, 'حفظ سياسة نزاهة مهمة التدريب', 'Training integrity policy saved');
+a('FIELD_TRAINING_INTEGRITY_CASE_UPDATED', C.FIELD_TRAINING, 'تحديث حالة نزاهة التدريب', 'Training integrity case updated');
+a('FIELD_TRAINING_CAREER_PORTFOLIO_UPDATED', C.FIELD_TRAINING, 'تحديث ملف الإنجاز المهني', 'Career portfolio updated');
+a('FIELD_TRAINING_CAREER_READINESS_RULE_SAVED', C.FIELD_TRAINING, 'حفظ قاعدة جاهزية مهنية', 'Career readiness rule saved');
+a('FIELD_TRAINING_EVALUATION_JOB_UPDATED', C.FIELD_TRAINING, 'تحديث مهمة تقييم', 'Evaluation job updated');
+a('FIELD_TRAINING_TASK_TEMPLATE_CREATED', C.FIELD_TRAINING, 'إنشاء قالب مهمة تدريب', 'Training task template created');
+a('FIELD_TRAINING_TASK_TEMPLATE_UPDATED', C.FIELD_TRAINING, 'تعديل قالب مهمة تدريب', 'Training task template updated');
+a('FIELD_TRAINING_SPECIALIZATION_GROUP_SAVED', C.FIELD_TRAINING, 'حفظ مجموعة تخصصات', 'Specialization group saved');
 a('FIELD_TRAINING_TASK_SUBMITTED', C.FIELD_TRAINING, 'تسليم مهمة تدريب', 'Training task submitted');
 a('FIELD_TRAINING_SUBMISSION_REVIEWED', C.FIELD_TRAINING, 'تقييم تسليم مهمة', 'Submission reviewed');
 a('FIELD_TRAINING_TASK_SUBMISSIONS_BULK_GRADED', C.FIELD_TRAINING, 'تقييم جماعي للتسليمات', 'Submissions bulk graded', {

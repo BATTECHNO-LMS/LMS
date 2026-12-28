@@ -4,6 +4,15 @@ const { authorizeRoles, requireOrganizationType } = require('../../middlewares/a
 const { validateRequest } = require('../../middlewares/validate.middleware');
 const { env } = require('../../config/env');
 const adminFieldTrainingController = require('./adminFieldTraining.controller');
+const assignmentController = require('./fieldTraining.taskAssignment.controller');
+const learningPathController = require('./fieldTraining.learningPath.controller');
+const rubricController = require('./fieldTraining.rubric.controller');
+const assistedEvaluationController = require('./fieldTraining.aiEvaluation.controller');
+const codeAssessmentController = require('./fieldTraining.codeAssessment.controller');
+const competencyController = require('./fieldTraining.competency.controller');
+const analyticsController = require('./fieldTraining.analytics.controller');
+const teamProjectController = require('./fieldTraining.teamProject.controller');
+const integrityController = require('./fieldTraining.integrity.controller');
 const workflowController = require('./fieldTraining.workflow.controller');
 const {
   uuidParamSchema,
@@ -675,6 +684,102 @@ router.get(
     query: comprehensiveReportQuerySchema,
   }),
   workflowController.downloadComprehensiveStudentReportPdf
+);
+
+router.get(
+  '/:id/assignment-directory',
+  authenticate,
+  instructorOnly,
+  validateRequest({ params: uuidParamSchema }),
+  assignmentController.directory
+);
+router.get('/:id/learning-path', authenticate, instructorOnly, validateRequest({ params: uuidParamSchema }), learningPathController.getPath);
+router.put('/:id/learning-path', authenticate, instructorOnly, validateRequest({ params: uuidParamSchema }), learningPathController.savePath);
+router.post('/:id/learning-path/validate', authenticate, instructorOnly, validateRequest({ params: uuidParamSchema }), learningPathController.validatePath);
+router.post('/:id/learning-path/publish', authenticate, instructorOnly, validateRequest({ params: uuidParamSchema }), learningPathController.publishPath);
+router.post('/:id/learning-path/unpublish', authenticate, instructorOnly, validateRequest({ params: uuidParamSchema }), learningPathController.unpublishPath);
+router.post('/:id/learning-path/release', authenticate, instructorOnly, validateRequest({ params: uuidParamSchema }), learningPathController.releaseItem);
+router.post('/:id/learning-path/overrides', authenticate, instructorOnly, validateRequest({ params: uuidParamSchema }), learningPathController.createOverride);
+router.get('/:id/learning-path/report', authenticate, instructorOnly, validateRequest({ params: uuidParamSchema }), learningPathController.report);
+router.get('/rubrics', authenticate, instructorOnly, rubricController.listRubrics);
+router.post('/rubrics', authenticate, instructorOnly, rubricController.saveRubric);
+router.get('/tasks/:taskId/evaluation', authenticate, instructorOnly, validateRequest({ params: taskIdParamSchema }), rubricController.getTaskEvaluation);
+router.put('/tasks/:taskId/evaluation/rubric', authenticate, instructorOnly, validateRequest({ params: taskIdParamSchema }), rubricController.attachRubric);
+router.post('/tasks/:taskId/reference-materials', authenticate, instructorOnly, validateRequest({ params: taskIdParamSchema }), rubricController.saveReference);
+router.delete('/tasks/:taskId/reference-materials/:materialId', authenticate, instructorOnly, validateRequest({ params: taskIdParamSchema }), rubricController.deleteReference);
+router.get('/submissions/:submissionId/grading-workspace', authenticate, instructorOnly, validateRequest({ params: submissionIdParamSchema }), rubricController.gradingWorkspace);
+router.put('/submissions/:submissionId/grading-draft', authenticate, instructorOnly, validateRequest({ params: submissionIdParamSchema }), rubricController.saveDraft);
+router.post('/submissions/:submissionId/grading-publish', authenticate, instructorOnly, validateRequest({ params: submissionIdParamSchema }), rubricController.publishGrade);
+router.get('/submissions/:submissionId/assisted-evaluation', authenticate, instructorOnly, validateRequest({ params: submissionIdParamSchema }), assistedEvaluationController.getAdminEvaluation);
+router.post('/submissions/:submissionId/assisted-evaluation', authenticate, instructorOnly, validateRequest({ params: submissionIdParamSchema }), assistedEvaluationController.requestEvaluation);
+router.post('/submissions/:submissionId/automated-results', authenticate, instructorOnly, validateRequest({ params: submissionIdParamSchema }), assistedEvaluationController.saveAutomatedResults);
+router.post('/evaluation-jobs/:jobId/retry', authenticate, instructorOnly, assistedEvaluationController.retryJob);
+router.post('/evaluation-jobs/:jobId/cancel', authenticate, instructorOnly, assistedEvaluationController.cancelJob);
+router.get('/code-execution/status', authenticate, instructorOnly, codeAssessmentController.executionStatus);
+router.get('/tasks/:taskId/code-assessment', authenticate, instructorOnly, validateRequest({ params: taskIdParamSchema }), codeAssessmentController.getTaskConfig);
+router.put('/tasks/:taskId/code-assessment', authenticate, instructorOnly, validateRequest({ params: taskIdParamSchema }), codeAssessmentController.saveTaskConfig);
+router.get('/submissions/:submissionId/code-assessment', authenticate, instructorOnly, validateRequest({ params: submissionIdParamSchema }), codeAssessmentController.getSubmissionAssessment);
+router.post('/submissions/:submissionId/code-assessment/verify', authenticate, instructorOnly, validateRequest({ params: submissionIdParamSchema }), codeAssessmentController.verifyRevision);
+router.post('/submissions/:submissionId/code-assessment/execute', authenticate, instructorOnly, validateRequest({ params: submissionIdParamSchema }), codeAssessmentController.requestExecution);
+
+router.get('/skills', authenticate, instructorOnly, competencyController.listSkills);
+router.get('/skills/rules', authenticate, instructorOnly, competencyController.getRules);
+router.get('/tasks/:taskId/skill-mappings', authenticate, instructorOnly, validateRequest({ params: taskIdParamSchema }), competencyController.getTaskMappings);
+router.put('/tasks/:taskId/skill-mappings', authenticate, instructorOnly, validateRequest({ params: taskIdParamSchema }), competencyController.saveTaskMapping);
+router.post('/tasks/:taskId/skill-mappings/:mappingId/revoke', authenticate, instructorOnly, validateRequest({ params: taskIdParamSchema }), competencyController.revokeTaskMapping);
+router.get('/competencies/report', authenticate, instructorOnly, competencyController.report);
+router.get('/competencies/students/:studentId', authenticate, instructorOnly, competencyController.studentProfile);
+router.get('/competencies/students/:studentId/skills/:skillId/evidence', authenticate, instructorOnly, competencyController.studentEvidence);
+router.get('/competencies/students/:studentId/skills/:skillId/history', authenticate, instructorOnly, competencyController.studentHistory);
+
+router.get('/task-analytics', authenticate, instructorOnly, analyticsController.getAnalytics);
+router.get('/task-analytics/rules', authenticate, instructorOnly, analyticsController.getRules);
+router.post('/task-analytics/warnings/evaluate', authenticate, instructorOnly, analyticsController.evaluateWarnings);
+router.get('/task-analytics/warnings', authenticate, instructorOnly, analyticsController.listWarnings);
+router.post('/task-analytics/warnings/notify', authenticate, instructorOnly, analyticsController.notifyWarnings);
+router.post('/task-analytics/warnings/:warningId/acknowledge', authenticate, instructorOnly, analyticsController.acknowledge);
+router.post('/task-analytics/warnings/:warningId/notes', authenticate, instructorOnly, analyticsController.addNote);
+router.post('/task-analytics/warnings/:warningId/follow-up', authenticate, instructorOnly, analyticsController.assignFollowUp);
+router.post('/task-analytics/warnings/:warningId/contact', authenticate, instructorOnly, analyticsController.contactStudent);
+router.post('/task-analytics/warnings/:warningId/resolve', authenticate, instructorOnly, analyticsController.resolveWarning);
+router.post('/task-analytics/warnings/:warningId/reopen', authenticate, instructorOnly, analyticsController.reopenWarning);
+router.get('/team-projects/roles', authenticate, instructorOnly, teamProjectController.listRoles);
+router.get('/team-projects', authenticate, instructorOnly, teamProjectController.listProjects);
+router.post('/team-projects', authenticate, instructorOnly, teamProjectController.createProject);
+router.post('/team-projects/:projectId/publish', authenticate, instructorOnly, teamProjectController.publishProject);
+router.get('/team-projects/:projectId/workspace', authenticate, instructorOnly, teamProjectController.workspace);
+router.post('/team-projects/:projectId/teams', authenticate, instructorOnly, teamProjectController.createTeam);
+router.post('/team-projects/teams/:teamId/members', authenticate, instructorOnly, teamProjectController.addMember);
+router.post('/team-projects/:projectId/membership', authenticate, instructorOnly, teamProjectController.moveMember);
+router.post('/team-projects/:projectId/milestones', authenticate, instructorOnly, teamProjectController.addMilestone);
+router.post('/team-projects/:projectId/tasks', authenticate, instructorOnly, teamProjectController.addTask);
+router.patch('/team-projects/tasks/:taskId/kanban', authenticate, instructorOnly, teamProjectController.updateKanban);
+router.post('/team-projects/:projectId/evaluations', authenticate, instructorOnly, teamProjectController.saveEvaluation);
+router.post('/team-projects/evaluations/:evaluationId/publish', authenticate, instructorOnly, teamProjectController.publishEvaluation);
+router.put('/integrity/tasks/:taskId/policy', authenticate, instructorOnly, integrityController.savePolicy);
+router.get('/integrity/tasks/:taskId/policy', authenticate, instructorOnly, integrityController.getPolicy);
+router.post('/integrity/submissions/:submissionId/analyze', authenticate, instructorOnly, integrityController.analyze);
+router.get('/integrity/submissions/:submissionId', authenticate, instructorOnly, integrityController.staffBundle);
+router.get('/integrity/cases', authenticate, instructorOnly, integrityController.listCases);
+router.post('/integrity/cases', authenticate, instructorOnly, integrityController.openCase);
+router.get('/integrity/cases/:caseId', authenticate, instructorOnly, integrityController.caseDetail);
+router.post('/integrity/cases/:caseId/transition', authenticate, instructorOnly, integrityController.transition);
+router.post('/integrity/cases/:caseId/clarification', authenticate, instructorOnly, integrityController.clarify);
+router.post('/integrity/cases/:caseId/questions', authenticate, instructorOnly, integrityController.addQuestion);
+router.post('/integrity/cases/:caseId/questions/generate', authenticate, instructorOnly, integrityController.generateQuestions);
+router.post('/integrity/questions/:questionId/review', authenticate, instructorOnly, integrityController.reviewQuestion);
+router.post('/integrity/cases/:caseId/oral', authenticate, instructorOnly, integrityController.recordOral);
+const careerPortfolioController = require('./fieldTraining.careerPortfolio.controller');
+router.get('/career-portfolio', authenticate, instructorOnly, careerPortfolioController.staffList);
+router.get('/career-portfolio/rules', authenticate, instructorOnly, careerPortfolioController.listRules);
+router.put('/career-portfolio/rules', authenticate, instructorOnly, careerPortfolioController.saveRule);
+router.get('/career-portfolio/students/:studentId', authenticate, instructorOnly, careerPortfolioController.staffDetail);
+router.post(
+  '/:id/tasks/preview',
+  authenticate,
+  instructorOnly,
+  validateRequest({ params: uuidParamSchema }),
+  assignmentController.preview
 );
 
 router.get(

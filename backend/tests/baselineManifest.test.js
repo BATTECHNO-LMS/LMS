@@ -366,6 +366,21 @@ describe('baselineManifest (DB-MIGRATION-003)', () => {
       // Post-assurance migrations exist after cutoff by design (baseline v1 still resolves 27).
       '20261020140000_field_training_logbook_portfolio_notifications',
       '20261020160000_field_training_phase3_qr_intervention_external',
+      '20261221180000_specialization_based_task_assignment',
+      '20261221190000_task_library_curriculum_templates',
+      '20261221193000_multi_type_flexible_submissions',
+      '20261221200000_learning_paths_prerequisites',
+      '20261221210000_rubrics_model_answers_grading',
+      '20261221220000_intelligent_grading_resubmission',
+      '20261221230000_github_secure_code_assessment',
+      '20261221240000_skills_competency_evidence',
+      '20261221250000_task_analytics_early_warning',
+      '20261221260000_team_projects_collaboration',
+      '20261221270000_academic_integrity_transparency',
+      '20261221280000_career_portfolio_readiness',
+      '20261221290000_user_guide_prisma_columns',
+      '20261221300000_help_cms_prisma_alignment',
+      '20261221310000_announcements_prisma_alignment',
     ]);
   });
 

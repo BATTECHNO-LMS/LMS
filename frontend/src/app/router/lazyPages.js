@@ -187,6 +187,30 @@ export const AdminFieldTrainingTasksPage = lazyNamed(
   () => import('../../pages/admin/fieldTraining/AdminFieldTrainingTasksPage.jsx'),
   'AdminFieldTrainingTasksPage'
 );
+export const AdminFieldTrainingTaskLibraryPage = lazyNamed(
+  () => import('../../pages/admin/fieldTraining/AdminFieldTrainingTaskLibraryPage.jsx'),
+  'AdminFieldTrainingTaskLibraryPage'
+);
+export const AdminFieldTrainingSkillsPage = lazyNamed(
+  () => import('../../pages/admin/fieldTraining/AdminFieldTrainingSkillsPage.jsx'),
+  'AdminFieldTrainingSkillsPage'
+);
+export const AdminFieldTrainingTaskAnalyticsPage = lazyNamed(
+  () => import('../../pages/admin/fieldTraining/AdminFieldTrainingTaskAnalyticsPage.jsx'),
+  'AdminFieldTrainingTaskAnalyticsPage'
+);
+export const AdminFieldTrainingTeamProjectsPage = lazyNamed(
+  () => import('../../pages/admin/fieldTraining/AdminFieldTrainingTeamProjectsPage.jsx'),
+  'AdminFieldTrainingTeamProjectsPage'
+);
+export const AdminFieldTrainingIntegrityPage = lazyNamed(
+  () => import('../../pages/admin/fieldTraining/AdminFieldTrainingIntegrityPage.jsx'),
+  'AdminFieldTrainingIntegrityPage'
+);
+export const AdminFieldTrainingCareerPortfolioPage = lazyNamed(
+  () => import('../../pages/admin/fieldTraining/AdminFieldTrainingCareerPortfolioPage.jsx'),
+  'AdminFieldTrainingCareerPortfolioPage'
+);
 export const StudentFieldTrainingSelfEvaluationPage = lazyNamed(
   () => import('../../pages/student/StudentFieldTrainingSelfEvaluationPage.jsx'),
   'StudentFieldTrainingSelfEvaluationPage'
@@ -285,6 +309,26 @@ export const InstructorFieldTrainingPage = lazyNamed(
 export const InstructorFieldTrainingTasksPage = lazyNamed(
   () => import('../../pages/instructor/InstructorFieldTrainingTasksPage.jsx'),
   'InstructorFieldTrainingTasksPage'
+);
+export const InstructorFieldTrainingSkillsPage = lazyNamed(
+  () => import('../../pages/instructor/InstructorFieldTrainingSkillsPage.jsx'),
+  'InstructorFieldTrainingSkillsPage'
+);
+export const InstructorFieldTrainingTaskAnalyticsPage = lazyNamed(
+  () => import('../../pages/instructor/InstructorFieldTrainingTaskAnalyticsPage.jsx'),
+  'InstructorFieldTrainingTaskAnalyticsPage'
+);
+export const InstructorFieldTrainingTeamProjectsPage = lazyNamed(
+  () => import('../../pages/instructor/InstructorFieldTrainingTeamProjectsPage.jsx'),
+  'InstructorFieldTrainingTeamProjectsPage'
+);
+export const InstructorFieldTrainingIntegrityPage = lazyNamed(
+  () => import('../../pages/instructor/InstructorFieldTrainingIntegrityPage.jsx'),
+  'InstructorFieldTrainingIntegrityPage'
+);
+export const InstructorFieldTrainingCareerPortfolioPage = lazyNamed(
+  () => import('../../pages/instructor/InstructorFieldTrainingCareerPortfolioPage.jsx'),
+  'InstructorFieldTrainingCareerPortfolioPage'
 );
 export const InstructorFieldTrainingManagePage = lazyNamed(
   () => import('../../pages/instructor/InstructorFieldTrainingManagePage.jsx'),
@@ -412,6 +456,22 @@ export const StudentFieldTrainingDetailPage = lazyNamed(
   () => import('../../pages/student/StudentFieldTrainingDetailPage.jsx'),
   'StudentFieldTrainingDetailPage'
 );
+export const StudentFieldTrainingSkillsPage = lazyNamed(
+  () => import('../../pages/student/StudentFieldTrainingSkillsPage.jsx'),
+  'StudentFieldTrainingSkillsPage'
+);
+export const StudentFieldTrainingTeamProjectsPage = lazyNamed(
+  () => import('../../pages/student/StudentFieldTrainingTeamProjectsPage.jsx'),
+  'StudentFieldTrainingTeamProjectsPage'
+);
+export const StudentFieldTrainingIntegrityPage = lazyNamed(
+  () => import('../../pages/student/StudentFieldTrainingIntegrityPage.jsx'),
+  'StudentFieldTrainingIntegrityPage'
+);
+export const StudentFieldTrainingCareerPortfolioPage = lazyNamed(
+  () => import('../../pages/student/StudentFieldTrainingCareerPortfolioPage.jsx'),
+  'StudentFieldTrainingCareerPortfolioPage'
+);
 export const StudentQrAttendancePage = lazyNamed(
   () => import('../../pages/student/StudentQrAttendancePage.jsx'),
   'StudentQrAttendancePage'
@@ -534,6 +594,26 @@ export const AcademicFieldTrainingReportsHubPage = lazyNamed(
   () => import('../../pages/academic/AcademicFieldTrainingReportsHubPage.jsx'),
   'AcademicFieldTrainingReportsHubPage'
 );
+export const AcademicFieldTrainingSkillsPage = lazyNamed(
+  () => import('../../pages/academic/AcademicFieldTrainingSkillsPage.jsx'),
+  'AcademicFieldTrainingSkillsPage'
+);
+export const AcademicFieldTrainingTaskAnalyticsPage = lazyNamed(
+  () => import('../../pages/academic/AcademicFieldTrainingTaskAnalyticsPage.jsx'),
+  'AcademicFieldTrainingTaskAnalyticsPage'
+);
+export const AcademicFieldTrainingTeamProjectsPage = lazyNamed(
+  () => import('../../pages/academic/AcademicFieldTrainingTeamProjectsPage.jsx'),
+  'AcademicFieldTrainingTeamProjectsPage'
+);
+export const AcademicFieldTrainingIntegrityPage = lazyNamed(
+  () => import('../../pages/academic/AcademicFieldTrainingIntegrityPage.jsx'),
+  'AcademicFieldTrainingIntegrityPage'
+);
+export const AcademicFieldTrainingCareerPortfolioPage = lazyNamed(
+  () => import('../../pages/academic/AcademicFieldTrainingCareerPortfolioPage.jsx'),
+  'AcademicFieldTrainingCareerPortfolioPage'
+);
 export const AcademicFieldTrainingUniversityReportPage = lazyNamed(
   () => import('../../pages/academic/AcademicFieldTrainingUniversityReportPage.jsx'),
   'AcademicFieldTrainingUniversityReportPage'
@@ -597,6 +677,10 @@ export const NotificationsPage = lazyNamed(
 export const CertificateVerifyPage = lazyNamed(
   () => import('../../pages/public/CertificateVerifyPage.jsx'),
   'CertificateVerifyPage'
+);
+export const PublicCareerPortfolioPage = lazyNamed(
+  () => import('../../pages/public/PublicCareerPortfolioPage.jsx'),
+  'PublicCareerPortfolioPage'
 );
 export const PrivacyPolicyPage = lazyNamed(
   () => import('../../pages/public/LegalPublicPages.jsx'),

@@ -389,7 +389,13 @@ async function getComprehensiveStudentReport(opportunityId, applicationId, user,
   for (const sub of submissions) {
     if (!subByTask.has(sub.task_id)) subByTask.set(sub.task_id, sub);
   }
-  const requiredTasks = tasks.filter((t) => t.is_required !== false);
+  const assignment = require('./fieldTraining.taskAssignment.service');
+  const ctx = await assignment.loadOpportunityAssignmentContext(opportunityId);
+  const studentProfile = ctx.studentById.get(app.student_id) || { id: app.student_id };
+  const requiredTasks = tasks.filter((task) => {
+    const full = ctx.tasks.find((row) => row.id === task.id) || task;
+    return assignment.resolveForStudent(full, studentProfile, ctx.mappingIndex).mandatory;
+  });
   const approvedTaskDetails =
     official?.approvedTaskEvaluation?.details ||
     publicQ?.approvedEvaluationResult?.approvedTaskEvaluation?.details ||

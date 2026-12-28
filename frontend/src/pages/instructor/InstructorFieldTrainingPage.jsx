@@ -62,6 +62,18 @@ export function InstructorFieldTrainingPage() {
           description={t('instructor.listDescription')}
         />
         <ContextualHelpButton contextualKey="opportunities" route="/instructor/field-training" />
+        <Link className="btn btn--outline btn--sm" to="/instructor/field-training/task-analytics">
+          {t('analytics.pageTitle')}
+        </Link>
+        <Link className="btn btn--outline btn--sm" to="/instructor/field-training/team-projects">
+          {t('teamProjects.pageTitle')}
+        </Link>
+        <Link className="btn btn--outline btn--sm" to="/instructor/field-training/integrity">
+          {t('integrity.pageTitle')}
+        </Link>
+        <Link className="btn btn--outline btn--sm" to="/instructor/field-training/career-portfolio">
+          {t('careerPortfolio.pageTitle')}
+        </Link>
       </div>
 
       {section ? (

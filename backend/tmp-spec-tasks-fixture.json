@@ -1,0 +1,56 @@
+{
+  "password": "SpecTasksLocal!234",
+  "opportunityId": "06d0ebf6-2b7d-4f8e-b227-b6ff7fd04314",
+  "universityAId": "ad9448a9-97cf-4b89-90dc-951d615b9ff5",
+  "universityBId": "458de944-1b50-4439-8308-36bd18b8446e",
+  "users": {
+    "admin": "08a3de6e-06fa-4a32-be5c-1568fc737a8b",
+    "instructor": "4994ad3e-6b07-4796-a459-58831dddc970",
+    "reviewer": "b951ce37-3486-4665-8256-c461369c45cd",
+    "otherAdmin": "b58a5a58-0280-4c19-be60-eff1b7334aac",
+    "cyber": "ceb2bcbb-05be-4e0a-8f06-d4dcc82aac16",
+    "ai": "d96ade14-02d4-4f4d-b258-87d218727ee5",
+    "cs": "4071b678-4639-4ee5-af66-0ec25cc5ce5e",
+    "it": "037c1678-5801-42df-910a-993b43a33f67",
+    "unmapped": "7c91509c-0137-4dfc-abd3-509764c8639f",
+    "other": "c03d1a7d-3fc3-4c12-8225-43527cb780ee"
+  },
+  "emails": {
+    "admin": "spec.admin@local.test",
+    "instructor": "spec.instructor@local.test",
+    "reviewer": "spec.reviewer@local.test",
+    "otherAdmin": "spec.other.admin@local.test",
+    "cyber": "spec.cyber@local.test",
+    "ai": "spec.ai@local.test",
+    "cs": "spec.cs@local.test",
+    "it": "spec.it@local.test",
+    "unmapped": "spec.unmapped@local.test",
+    "other": "spec.other.student@local.test"
+  },
+  "universitySpecialties": {
+    "cyberA": "6313e032-4ea1-4ce4-8114-a35486ea187a",
+    "aiA": "4a29c14e-b693-4aec-9264-11312db915e8",
+    "csA": "d8da96ef-9c82-4734-aa99-2d08bfb97012",
+    "itA": "53cd1e95-0ffb-47e9-aa7d-a99303de303d",
+    "seA": "a89135e3-9e20-4ae2-bf38-d2a5d6ce4f21",
+    "cisA": "c05afd8f-18ed-446d-9d3b-c14bfae01149",
+    "aiB": "709f7474-7ed4-4bc5-a1c1-983858488234"
+  },
+  "aiGroupId": "f223fbde-2a77-484f-9c04-492364ee1414",
+  "specialties": {
+    "cyber": "82b78a99-c785-4775-a695-e99198452497",
+    "ai": "033c5349-cc2e-4ba2-9240-410b179d3532",
+    "cs": "5d09c4ef-3cfd-42a5-a173-7989421147b0",
+    "it": "24d41872-98be-47ae-bb67-0a5dce5f2de2",
+    "se": "c0b031a7-7a70-4797-8a9c-f78ca28763da",
+    "cis": "cab5b6aa-73e8-475c-903c-ba84e3751e54"
+  },
+  "applications": {
+    "cyber": "defe85f8-e3ce-4570-9256-8c24091d7772",
+    "ai": "30facb75-a5de-41c1-bf09-38f4e12bb56a",
+    "cs": "4fb7eab7-35d7-464c-ad7c-8802281f4bfd",
+    "it": "ae8d4603-4613-4e91-9f98-d3fe4f005db4",
+    "unmapped": "60e7180d-453d-48b6-ace5-f4ad13d6b1b8",
+    "other": "7d6abd08-4142-4750-b2ff-f97c93e5dcd6"
+  }
+}

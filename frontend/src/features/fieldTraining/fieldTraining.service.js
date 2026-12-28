@@ -236,17 +236,16 @@ export async function submitFieldTrainingTaskWithMeta(taskId, file, meta = {}) {
     fileIds.push(record.id);
   }
   fileIds = [...new Set(fileIds.filter(Boolean))];
-  const { onProgress, accept, maxBytes, fileId, analysis_file_id, ...restMeta } = meta;
-  const res = await apiClient.post(
-    `${student}/tasks/${taskId}/submit`,
-    {
-      fileId: fileIds[0] || fileId || undefined,
-      fileIds: fileIds.length ? fileIds : undefined,
-      analysis_file_id: analysis_file_id || fileIds[0] || undefined,
-      ...restMeta,
-    },
-    { timeout: 120000 }
-  );
+  const { onProgress, accept, maxBytes, fileId, analysis_file_id, draft, ...restMeta } = meta;
+  const payload = {
+    fileId: fileIds[0] || fileId || undefined,
+    fileIds: fileIds.length ? fileIds : undefined,
+    analysis_file_id: analysis_file_id || fileIds[0] || undefined,
+    ...restMeta,
+  };
+  const res = draft
+    ? await apiClient.put(`${student}/tasks/${taskId}/draft`, payload, { timeout: 120000 })
+    : await apiClient.post(`${student}/tasks/${taskId}/submit`, payload, { timeout: 120000 });
   return unwrapApiData(res);
 }
 
