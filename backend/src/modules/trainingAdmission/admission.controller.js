@@ -5,196 +5,53 @@ const publicConfig = require('./admission.publicConfig.service');
 const applications = require('./admission.applications.service');
 const campaigns = require('./admission.campaigns.service');
 const groups = require('./admission.groups.service');
+const v = require('./admission.validation');
 
-async function getConfig(req, res, next) {
+const handle = (fn, status = 200) => async (req, res, next) => {
   try {
-    const data = await publicConfig.getPublicConfig(req.query.category || null);
-    return success(res, data);
+    return success(res, await fn(req), { status });
   } catch (err) {
     return next(err);
   }
-}
+};
 
-async function submit(req, res, next) {
-  try {
-    const data = await applications.submitApplication(req.body || {});
-    return success(res, data, { status: 201 });
-  } catch (err) {
-    return next(err);
-  }
-}
-
-async function track(req, res, next) {
-  try {
-    const data = await applications.trackApplication({
-      referenceCode: req.body?.referenceCode || req.query.referenceCode,
-      token: req.body?.token || req.query.token,
-      email: req.body?.email || req.query.email,
-    });
-    return success(res, data);
-  } catch (err) {
-    return next(err);
-  }
-}
-
-async function adminOverview(_req, res, next) {
-  try {
-    return success(res, await applications.overviewMetrics());
-  } catch (err) {
-    return next(err);
-  }
-}
-
-async function adminListApplications(req, res, next) {
-  try {
-    return success(res, await applications.listApplicationsAdmin(req.query));
-  } catch (err) {
-    return next(err);
-  }
-}
-
-async function adminGetApplication(req, res, next) {
-  try {
-    return success(res, await applications.getApplicationAdmin(req.params.id));
-  } catch (err) {
-    return next(err);
-  }
-}
-
-async function adminTransition(req, res, next) {
-  try {
-    const data = await applications.transitionApplication(req.params.id, req.body?.status, {
-      actorUserId: req.user?.userId || req.user?.id,
-      reason: req.body?.reason,
-    });
-    return success(res, data);
-  } catch (err) {
-    return next(err);
-  }
-}
-
-async function adminListCampaigns(req, res, next) {
-  try {
-    return success(res, await campaigns.listCampaigns(req.query));
-  } catch (err) {
-    return next(err);
-  }
-}
-
-async function adminUpsertCampaign(req, res, next) {
-  try {
-    return success(res, await campaigns.upsertCampaign(req.body || {}, req.user?.userId || req.user?.id));
-  } catch (err) {
-    return next(err);
-  }
-}
-
-async function adminListGroups(req, res, next) {
-  try {
-    return success(res, await groups.listGroups(req.query));
-  } catch (err) {
-    return next(err);
-  }
-}
-
-async function adminUpsertGroup(req, res, next) {
-  try {
-    return success(res, await groups.upsertGroup(req.body || {}));
-  } catch (err) {
-    return next(err);
-  }
-}
-
-async function adminListRooms(_req, res, next) {
-  try {
-    return success(res, await groups.listRooms());
-  } catch (err) {
-    return next(err);
-  }
-}
-
-async function adminUpsertRoom(req, res, next) {
-  try {
-    return success(res, await groups.upsertRoom(req.body || {}));
-  } catch (err) {
-    return next(err);
-  }
-}
-
-async function adminSchedulePreview(req, res, next) {
-  try {
-    return success(res, await groups.runSchedulingPreview(req.body || {}));
-  } catch (err) {
-    return next(err);
-  }
-}
-
-async function adminScheduleCommit(req, res, next) {
-  try {
-    return success(
-      res,
-      await groups.commitDistribution({
-        ...(req.body || {}),
-        actorUserId: req.user?.userId || req.user?.id,
-      })
-    );
-  } catch (err) {
-    return next(err);
-  }
-}
-
-async function adminWaitlist(req, res, next) {
-  try {
-    return success(
-      res,
-      await groups.placeOnWaitlist(req.params.id, req.body?.reason, req.user?.userId || req.user?.id)
-    );
-  } catch (err) {
-    return next(err);
-  }
-}
-
-async function studentMine(req, res, next) {
-  try {
-    const data = await applications.listMineForUser({
-      userId: req.user?.userId || req.user?.id,
-      email: req.user?.email,
-    });
-    return success(res, data);
-  } catch (err) {
-    return next(err);
-  }
-}
-
-async function studentConfirmSchedule(req, res, next) {
-  try {
-    const data = await applications.confirmProposedSchedule(req.params.id, {
-      actorUserId: req.user?.userId || req.user?.id,
-      accept: req.body?.accept !== false,
-    });
-    return success(res, data);
-  } catch (err) {
-    return next(err);
-  }
-}
+const actor = (req) => req.user?.userId || req.user?.id;
+const body = (req) => req.body || {};
 
 module.exports = {
-  getConfig,
-  submit,
-  track,
-  adminOverview,
-  adminListApplications,
-  adminGetApplication,
-  adminTransition,
-  adminListCampaigns,
-  adminUpsertCampaign,
-  adminListGroups,
-  adminUpsertGroup,
-  adminListRooms,
-  adminUpsertRoom,
-  adminSchedulePreview,
-  adminScheduleCommit,
-  adminWaitlist,
-  studentMine,
-  studentConfirmSchedule,
+  getConfig: handle((req) => publicConfig.getPublicConfig(req.query.category || null)),
+  submit: handle((req) => applications.submitApplication(body(req)), 201),
+  track: handle((req) => applications.trackApplication({ referenceCode: body(req).referenceCode, token: body(req).token })),
+  adminOverview: handle(() => applications.overviewMetrics()),
+  adminListApplications: handle((req) => applications.listApplicationsAdmin(req.query)),
+  adminGetApplication: handle((req) => applications.getApplicationAdmin(req.params.id)),
+  adminTransition: handle((req) => {
+    const { status, reason } = v.parse(v.transitionSchema, body(req));
+    return applications.transitionApplication(req.params.id, status, { actorUserId: actor(req), reason });
+  }),
+  adminListCampaigns: handle((req) => campaigns.listCampaigns({ status: req.query.status })),
+  adminUpsertCampaign: handle((req) => campaigns.upsertCampaign(body(req), actor(req))),
+  adminListPathways: handle(() => campaigns.listPathways()),
+  adminUpsertPathway: handle((req) => campaigns.upsertPathway(body(req))),
+  adminListSchools: handle(() => campaigns.listSchools()),
+  adminUpsertSchool: handle((req) => campaigns.upsertSchool(body(req))),
+  adminListGroups: handle((req) => groups.listGroups(req.query)),
+  adminUpsertGroup: handle((req) => groups.upsertGroup(body(req))),
+  adminListRooms: handle(() => groups.listRooms()),
+  adminUpsertRoom: handle((req) => groups.upsertRoom(body(req))),
+  adminListTrainers: handle(() => groups.listTrainers()),
+  adminUpsertTrainer: handle((req) => groups.upsertTrainer(body(req))),
+  adminListSessions: handle(() => groups.listSessions()),
+  adminCreateSession: handle((req) => groups.createSession(body(req)), 201),
+  adminCancelSession: handle((req) => groups.cancelSession(req.params.id)),
+  adminSchedulePreview: handle((req) => groups.runSchedulingPreview(body(req))),
+  adminScheduleCommit: handle((req) => groups.commitDistribution(body(req), actor(req))),
+  adminWaitlist: handle((req) => {
+    const reason = typeof body(req).reason === 'string' ? body(req).reason.slice(0, 1000) : null;
+    return groups.placeOnWaitlist(req.params.id, reason, actor(req));
+  }),
+  studentMine: handle((req) => applications.listMineForUser({ userId: actor(req) })),
+  studentConfirmSchedule: handle((req) =>
+    applications.confirmProposedSchedule(req.params.id, { actorUserId: actor(req), accept: body(req).accept !== false })
+  ),
 };

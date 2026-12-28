@@ -6,15 +6,36 @@ useDefault = true
 
 [allowlist]
 description = "Benign placeholders and docs"
+regexTarget = "match"
 paths = [
   '''(.*?)(\.env\.example)$''',
   '''(.*?)(EPROJECTO_SECURITY_.*\.md)$''',
   '''(.*?)(docs/security/.*)$''',
   '''(.*?)(package-lock\.json)$''',
+  # SHA-256 migration checksums, not credentials.
+  '''backend/prisma/baselines/empty_init_v1\.manifest\.json$''',
+  # Documented fake JWT fixture used only by the redaction unit test.
+  '''backend/tests/security\.requestIdAndRedaction\.unit\.test\.js$''',
+  # Local Phase 8B fixture key, labeled for non-production use.
+  '''qa/phase-08b/scripts/start-embedded-postgres\.mjs$''',
 ]
 regexes = [
   '''your-local-dev-secret-at-least-32-chars''',
   '''ci-test-jwt-secret-at-least-32-characters''',
   '''CHANGE_ME''',
   '''placeholder''',
+  '''postgresql://USER:PASSWORD@HOST:5432/DATABASE\?sslmode=require''',
+  '''DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE\?sslmode=require"''',
+  '''FIXED_COMPONENTS_20_20_40_20_V1''',
+  '''FIXED_COMPONENTS_V1''',
+  '''LEGACY_WEIGHTED_V1''',
+  '''activation_delayed_48h''',
+  '''(?m)^JWT_SECRET=\s*$''',
 ]
+
+# Catch database URLs that embed a password. Placeholder examples stay allowed above.
+[[rules]]
+id = "database-url-with-password"
+description = "Database URL containing an embedded password"
+regex = '''(?i)postgres(?:ql)?://[^:\s/]+:[^@\s/]{12,}@[^/\s]*neon\.tech'''
+keywords = ["neon.tech"]

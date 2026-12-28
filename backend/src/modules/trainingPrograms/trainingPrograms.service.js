@@ -226,6 +226,11 @@ async function syncProgramRequirements(programId, body = {}) {
       })
     )
   );
+  const evaluationRequired = body.requires_evaluation === true;
+  if (evaluationRequired !== Boolean(existingByCode.EVALUATION?.is_required)) {
+    const { syncEvaluationRequirement } = require('./trainingEvaluation.service');
+    await syncEvaluationRequirement(programId, evaluationRequired);
+  }
 }
 
 async function getProgram(requester, programId) {
@@ -621,6 +626,14 @@ async function createCohort(requester, programId, body) {
       created_by: requester.userId,
     },
   });
+  await recordAudit({
+    userId: requester.userId,
+    organizationId: program.organization_id,
+    actionType: 'TRAINING_COHORT_CREATED',
+    entityType: 'training_cohort',
+    entityId: cohort.id,
+    newValues: { name: cohort.name, status: cohort.status, program_id: programId, capacity: cohort.capacity },
+  });
   if (Array.isArray(body.instructor_ids)) {
     for (const instructorId of body.instructor_ids) {
       await prisma.training_cohort_instructors.create({
@@ -701,13 +714,34 @@ async function listCohorts(requester, programId) {
     orderBy: { created_at: 'desc' },
     include: { training_cohort_instructors: true },
   });
-  return rows.map((r) => ({
-    id: r.id,
-    name: r.name,
-    status: r.status,
-    capacity: r.capacity,
-    instructorIds: r.training_cohort_instructors.map((i) => i.instructor_id),
-  }));
+  const cohortIds = rows.map((r) => r.id);
+  const enrollmentCounts = cohortIds.length
+    ? await prisma.training_enrollments.groupBy({
+        by: ['cohort_id'],
+        where: {
+          cohort_id: { in: cohortIds },
+          status: { in: ['APPROVED', 'ACTIVE', 'REQUIREMENTS_COMPLETED', 'COMPLETED', 'NOT_COMPLETED'] },
+        },
+        _count: { _all: true },
+      })
+    : [];
+  const countMap = new Map(enrollmentCounts.map((row) => [row.cohort_id, row._count._all]));
+  return rows.map((r) => {
+    const enrolledCount = countMap.get(r.id) || 0;
+    const capacity = r.capacity == null ? null : Number(r.capacity);
+    return {
+      id: r.id,
+      name: r.name,
+      code: r.code || null,
+      status: r.status,
+      capacity,
+      enrolledCount,
+      availableSeats: capacity == null ? null : Math.max(capacity - enrolledCount, 0),
+      startDate: r.start_date,
+      endDate: r.end_date,
+      instructorIds: r.training_cohort_instructors.map((i) => i.instructor_id),
+    };
+  });
 }
 
 async function createTask(requester, programId, body) {
@@ -919,6 +953,9 @@ async function recomputeProgress(requester, enrollmentId) {
   assertOrganizationAccess(requester, enrollment.organization_id);
   const isOwner = enrollment.user_id === requester.userId;
   if (!isOwner) {
+    if (!isSystemWideAdmin(requester) && !['admin', 'instructor', 'trainer', 'reviewer'].some((r) => requester.roles?.includes(r))) {
+      throw new ApiError(403, 'Forbidden', null, 'ROLE_NOT_ALLOWED');
+    }
     await assertTrainerCohortAccess(requester, enrollment.cohort_id, 'can_view_progress');
   }
   return computeAndPersistProgress(enrollmentId);
@@ -1013,20 +1050,21 @@ async function computeAndPersistProgress(enrollmentId) {
       hours_completed: hoursCompleted,
       hours_required: hoursRequired || null,
       attendance_pct: attendancePct,
-      status: allOk ? 'PENDING_REVIEW' : 'INCOMPLETE',
+      status: enrollment.status === 'COMPLETED' ? 'COMPLETED' : allOk ? 'PENDING_REVIEW' : 'INCOMPLETE',
       requirements_json: requirements,
       updated_at: new Date(),
     },
   });
 
   const wasAlreadyReadyOrDone = ['COMPLETED', 'REQUIREMENTS_COMPLETED'].includes(enrollment.status);
-  if (allOk && enrollment.status !== 'COMPLETED') {
+  const inactive = ['WITHDRAWN', 'REJECTED', 'NOT_COMPLETED'].includes(enrollment.status);
+  if (allOk && enrollment.status !== 'COMPLETED' && !inactive) {
     await prisma.training_enrollments.update({
       where: { id: enrollmentId },
       data: { status: 'REQUIREMENTS_COMPLETED', updated_at: new Date() },
     });
   }
-  if (allOk && !wasAlreadyReadyOrDone) {
+  if (allOk && !wasAlreadyReadyOrDone && !inactive) {
     await emitDomainEvent('TRAINING_REQUIREMENTS_COMPLETED', {
       organizationId: enrollment.organization_id,
       affectedUserId: enrollment.user_id,
@@ -1071,6 +1109,9 @@ async function approveCompletion(requester, enrollmentId) {
   if (!isSystemWideAdmin(requester) && !requester.roles?.includes('admin')) {
     throw new ApiError(403, 'Forbidden', null, 'ROLE_NOT_ALLOWED');
   }
+  if (['WITHDRAWN', 'REJECTED'].includes(enrollment.status)) {
+    throw new ApiError(400, 'لا يمكن اعتماد إكمال تسجيل ملغى.', null, 'ENROLLMENT_INACTIVE');
+  }
   const progress = await recomputeProgress(requester, enrollmentId);
   const requirementsMet =
     progress.status === 'PENDING_REVIEW' ||
@@ -1097,6 +1138,16 @@ async function approveCompletion(requester, enrollmentId) {
       approved_at: new Date(),
       updated_at: new Date(),
     },
+  });
+  await recordAudit({
+    userId: requester.userId,
+    subjectUserId: enrollment.user_id,
+    organizationId: enrollment.organization_id,
+    actionType: 'COURSE_COMPLETION_APPROVED',
+    entityType: 'training_enrollment',
+    entityId: enrollmentId,
+    oldValues: { status: enrollment.status },
+    newValues: { status: 'COMPLETED' },
   });
   await emitDomainEvent('COURSE_COMPLETED', {
     organizationId: enrollment.organization_id,
@@ -1750,7 +1801,38 @@ async function listStudentPrograms(requester) {
   }));
 }
 
+/** Issued institutional certificates that belong to the signed-in learner. */
+async function listMyCertificates(requester) {
+  const rows = await prisma.training_certificates.findMany({
+    where: { status: 'ISSUED', training_enrollments: { user_id: requester.userId } },
+    include: {
+      training_enrollments: {
+        select: {
+          training_cohorts: {
+            select: { name: true, training_programs: { select: { id: true, title: true } } },
+          },
+        },
+      },
+    },
+    orderBy: { issued_at: 'desc' },
+  });
+  return rows.map((row) => {
+    const cohort = row.training_enrollments.training_cohorts;
+    return {
+      id: row.id,
+      certificateNumber: row.certificate_number,
+      verificationCode: row.verification_code,
+      issuedAt: row.issued_at,
+      hours: row.hours != null ? Number(row.hours) : null,
+      programId: cohort.training_programs.id,
+      programTitle: cohort.training_programs.title,
+      cohortName: cohort.name,
+    };
+  });
+}
+
 module.exports = {
+  listMyCertificates,
   listPrograms,
   listTrainingCourses,
   getProgram,

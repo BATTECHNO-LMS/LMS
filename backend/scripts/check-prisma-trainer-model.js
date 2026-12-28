@@ -1,6 +1,6 @@
 'use strict';
 const { PrismaClient } = require('@prisma/client');
-const p = new PrismaClient();
+const p = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
 // eslint-disable-next-line no-console
 console.log(
   JSON.stringify({

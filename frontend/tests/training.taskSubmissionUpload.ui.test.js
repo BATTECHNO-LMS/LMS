@@ -117,7 +117,7 @@ describe('task submission UI wiring', () => {
     assert.match(form, /listTaskSubmissionDrafts/);
     assert.match(form, /step === 'edit'/);
     assert.match(form, /تأكيد التسليم/);
-    assert.match(form, /dir="rtl"/);
+    assert.doesNotMatch(form, /dir="rtl"/);
     assert.match(form, /onDrop=/);
   });
 

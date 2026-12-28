@@ -126,7 +126,15 @@ async function callGemini({ systemPrompt, userInput, model }) {
   if (!text) {
     throw new ApiError(502, 'لم يُرجع مزوّد الذكاء الاصطناعي نتيجة صالحة.', null, 'AI_EMPTY_RESPONSE');
   }
-  return { text, provider: 'gemini', model, raw: null };
+  const usage = result?.response?.usageMetadata;
+  return {
+    text,
+    provider: 'gemini',
+    model,
+    raw: usage
+      ? { usage: { prompt_tokens: usage.promptTokenCount ?? null, completion_tokens: usage.candidatesTokenCount ?? null } }
+      : null,
+  };
 }
 
 /**

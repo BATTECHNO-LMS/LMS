@@ -37,7 +37,7 @@ import {
 } from '../../features/auth/mfa/mfaApi.js';
 import { isCompleteOtp, mfaErrorMessage, sessionDeviceLabel } from '../../features/auth/mfa/mfaPolicy.js';
 import { SESSION_END_REASON_LABELS_AR } from '../../features/auditLogs/auditPresentation.js';
-import { formatDate } from '../../utils/locale.js';
+import { formatDate, getCurrentLocale } from '../../utils/locale.js';
 import { cn } from '../../utils/helpers.js';
 
 const MFA_KEY = ['auth', 'mfa-status'];
@@ -52,7 +52,8 @@ const LOGIN_METHOD_LABELS = {
 
 function when(value) {
   if (!value) return '—';
-  return formatDate(value, 'ar', { dateStyle: 'medium', timeStyle: 'short' });
+  const institutional = /^\/(trainer|trainee)\//.test(window.location.pathname);
+  return formatDate(value, institutional ? getCurrentLocale() : 'ar', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 function DeviceIcon({ os }) {

@@ -231,7 +231,7 @@ export function StudentFieldTrainingSelfEvaluationPage() {
         url_extraction_status: aiMeta?.url_extraction_status ?? null,
         url_extracted_text: aiMeta?.url_extracted_text ?? null,
         extraction_errors: aiMeta?.extraction_errors ?? null,
-        ai_evaluated_at: aiMeta?.evaluated_at ?? new Date().toISOString(),
+        ai_evaluated_at: aiMeta ? aiMeta.evaluated_at ?? new Date().toISOString() : null,
       }),
     onSuccess: () => {
       setError('');
@@ -246,8 +246,9 @@ export function StudentFieldTrainingSelfEvaluationPage() {
   });
 
   const busy = aiMut.isPending || submitMut.isPending || uploading;
-  const canAnalyze = inputValid && hasAnalyzableSource && !busy && !urlError;
-  const canSubmit = inputValid && aiReady && hasAnalyzableSource && !busy;
+  const aiUnavailable = task?.ai_evaluation_available === false;
+  const canAnalyze = !aiUnavailable && inputValid && hasAnalyzableSource && !busy && !urlError;
+  const canSubmit = inputValid && (aiReady || (aiUnavailable && !urlError)) && hasAnalyzableSource && !busy;
 
   async function handleDownloadInstruction() {
     setDownloadError('');
@@ -316,7 +317,7 @@ export function StudentFieldTrainingSelfEvaluationPage() {
       setError(t('selfEval.urlInvalid'));
       return;
     }
-    if (!aiReady) {
+    if (!aiReady && !aiUnavailable) {
       setError(t('selfEval.aiRequired'));
       return;
     }
@@ -646,6 +647,9 @@ export function StudentFieldTrainingSelfEvaluationPage() {
             )}
           </div>
 
+          {aiUnavailable ? (
+            <p className="ft-self-eval__hint" role="status">{t('selfEval.aiUnavailableSubmit')}</p>
+          ) : null}
           <div className="ft-self-eval__ai-actions">
             <Button
               type="button"

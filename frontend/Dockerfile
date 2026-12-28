@@ -14,8 +14,11 @@ ARG VITE_APP_ORIGINS=https://eprojecto.com
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 ENV VITE_APP_ORIGINS=$VITE_APP_ORIGINS
 
+ARG RELEASE_REVISION=
+
 RUN npm run build \
-    && find /app/dist -name '*.map' -type f -delete
+    && find /app/dist -name '*.map' -type f -delete \
+    && printf '{"revision":"%s"}\n' "$RELEASE_REVISION" > /app/dist/version.json
 
 # Unprivileged Nginx listens on 8080 as non-root.
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime

@@ -1,3 +1,4 @@
+import { trainingDateLocale } from '../../trainingLocale.js';
 import { useCallback, useEffect, useState } from 'react';
 import { CalendarClock, Inbox, Loader2, MessageSquareText, Paperclip } from 'lucide-react';
 import { SubmissionFileList } from './SubmissionFileList.jsx';
@@ -57,7 +58,7 @@ function SubmissionReviewCard({ row, maxScore, canGrade, onChanged, onError }) {
         {row.submittedAt ? (
           <li>
             <CalendarClock size={14} aria-hidden />
-            {new Date(row.submittedAt).toLocaleString('ar')}
+            {new Date(row.submittedAt).toLocaleString(trainingDateLocale())}
           </li>
         ) : null}
         {row.score != null ? (
@@ -187,7 +188,7 @@ export function TaskSubmissionsReviewPanel({ task, canGrade = true }) {
   }, [load]);
 
   return (
-    <div className="task-review" dir="rtl">
+    <div className="task-review">
       {error ? (
         <p className="form-field__error" role="alert">
           {error}

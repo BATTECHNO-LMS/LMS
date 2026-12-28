@@ -1,6 +1,6 @@
 'use strict';
 
-const { listCampaigns } = require('./admission.campaigns.service');
+const { listCampaigns, isCampaignOpen } = require('./admission.campaigns.service');
 const { prisma } = require('../../config/db');
 
 const DEFAULT_PATHWAYS = [
@@ -42,37 +42,17 @@ const DEFAULT_PATHWAYS = [
   },
 ];
 
-async function ensureDefaultPathways() {
-  for (const p of DEFAULT_PATHWAYS) {
-    await prisma.admission_pathways.upsert({
-      where: { code: p.code },
-      create: {
-        code: p.code,
-        name_ar: p.name_ar,
-        name_en: p.name_en,
-        categories: p.categories,
-        delivery_modes: ['FACE_TO_FACE', 'HYBRID'],
-        is_active: true,
-      },
-      update: { is_active: true, updated_at: new Date() },
-    });
-  }
-}
-
 async function getPublicConfig(preselectCategory) {
-  try {
-    await ensureDefaultPathways();
-  } catch {
-    /* tables may not exist yet in environments without migration */
-  }
-
   let campaigns = [];
   let pathways = [];
   let schools = [];
   try {
-    campaigns = await listCampaigns({ publicOnly: true });
+    campaigns = (await listCampaigns({ publicOnly: true })).filter((c) => isCampaignOpen(c));
     pathways = await prisma.admission_pathways.findMany({
-      where: { is_active: true },
+      where: {
+        is_active: true,
+        OR: [{ campaign_id: null }, { campaign_id: { in: campaigns.map((c) => c.id) } }],
+      },
       orderBy: { display_order: 'asc' },
     });
     schools = await prisma.admission_schools.findMany({
@@ -87,15 +67,12 @@ async function getPublicConfig(preselectCategory) {
       },
       orderBy: { name_ar: 'asc' },
     });
-  } catch {
+  } catch (err) {
+    // Environments without the admission tables simply report that intake is closed.
+    if (err?.code !== 'P2021') throw err;
     campaigns = [];
-    pathways = DEFAULT_PATHWAYS.map((p, i) => ({
-      id: `seed-${p.code}`,
-      ...p,
-      delivery_modes: ['FACE_TO_FACE'],
-      is_active: true,
-      display_order: i,
-    }));
+    pathways = [];
+    schools = [];
   }
 
   const categories = [
@@ -106,7 +83,7 @@ async function getPublicConfig(preselectCategory) {
 
   return {
     timezone: 'Asia/Amman',
-    preselectCategory: preselectCategory || null,
+    preselectCategory: categories.some((c) => c.code === preselectCategory) ? preselectCategory : null,
     categories,
     campaigns: campaigns.map((c) => ({
       id: c.id,
@@ -153,4 +130,4 @@ async function getPublicConfig(preselectCategory) {
   };
 }
 
-module.exports = { getPublicConfig, ensureDefaultPathways, DEFAULT_PATHWAYS };
+module.exports = { getPublicConfig, DEFAULT_PATHWAYS };

@@ -112,9 +112,9 @@ async function getStudentEvidencePortfolio(applicationId, user) {
       select: {
         id: true,
         submission_id: true,
-        original_name: true,
+        file_name: true,
         mime_type: true,
-        size_bytes: true,
+        file_size: true,
       },
     }),
     lectureRepo.listByOpportunity(opp.id, { status: 'published' }),
@@ -219,9 +219,9 @@ async function getStudentEvidencePortfolio(applicationId, user) {
       submitted_at: sub?.submitted_at || null,
       files: files.map((f) => ({
         id: f.id,
-        name: f.original_name,
+        name: f.file_name,
         mime_type: f.mime_type,
-        size_bytes: f.size_bytes,
+        size_bytes: f.file_size,
       })),
       legacy_file_name: sub?.file_name || null,
       project_url: sub?.project_url || null,

@@ -421,8 +421,13 @@ export function TrainingApplicationPage() {
     });
   }
 
+  const openCampaign = (config?.campaigns || []).find(
+    (c) => !form.category || (c.categories || []).includes(form.category)
+  );
+
   function validateStep(targetStep = step) {
     if (targetStep === 0 && !form.category) return t('admission.errCategory');
+    if (targetStep === 0 && !openCampaign) return t('admission.noCampaign');
     if (targetStep === 1) {
       if (form.category === 'UNIVERSITY_FT' && (!form.universityCode || !form.facultyCode || !form.majorCode)) {
         return t('admission.errAcademic');
@@ -478,7 +483,7 @@ export function TrainingApplicationPage() {
       setSubmitting(true);
       try {
         const payload = {
-          campaignId: form.campaignId || config?.campaigns?.[0]?.id,
+          campaignId: openCampaign?.id,
           category: form.category,
           pathwayId: form.pathwayId || null,
           universityLabel: stableUniversityLabel(),
@@ -507,25 +512,19 @@ export function TrainingApplicationPage() {
           idempotencyKey,
         };
         if (!payload.campaignId) {
-          setResult({
-            application: { referenceCode: 'PENDING-CAMPAIGN', status: 'SUBMITTED' },
-            trackingToken: null,
-            offline: true,
-          });
-          setStep(6);
+          setError(t('admission.noCampaign'));
           return;
         }
         const data = await submitTrainingApplication(payload);
         setResult(data);
         setStep(6);
       } catch (e) {
-        const apiMessage = e?.response?.data?.messageAr || e?.response?.data?.messageEn || e?.response?.data?.message;
-        setError(
-          (isArabic ? e?.response?.data?.messageAr : e?.response?.data?.messageEn) ||
-            apiMessage ||
-            e.message ||
-            t('admission.submitFailed')
-        );
+        const code = e?.response?.data?.code || e?.response?.data?.error?.code;
+        const status = e?.response?.status;
+        if (code === 'ADMISSION_DUPLICATE') setError(t('admission.duplicate'));
+        else if (code === 'ADMISSION_CAMPAIGN_CLOSED') setError(t('admission.noCampaign'));
+        else if (status === 400) setError(t('admission.invalid'));
+        else setError(t('admission.submitFailed'));
       } finally {
         setSubmitting(false);
       }
@@ -631,6 +630,9 @@ export function TrainingApplicationPage() {
 
             {step === 0 && !configLoading && (
               <div className="ta-step-panel">
+                {!(config?.campaigns || []).length && !error ? (
+                  <div className="ta-alert" role="status">{t('admission.noCampaign')}</div>
+                ) : null}
                 <div className="ta-select-grid ta-select-grid--cats" role="radiogroup" aria-label={stepTitle}>
                   {categories.map((c) => {
                     const selected = form.category === c.code;
@@ -1182,11 +1184,6 @@ export function TrainingApplicationPage() {
                   <p className="ta-hint" style={{ marginTop: '1rem', textAlign: 'center' }}>
                     {t('admission.keepToken')}
                   </p>
-                ) : null}
-                {result.offline ? (
-                  <div className="ta-alert" style={{ marginTop: '1rem', textAlign: 'start' }}>
-                    {t('admission.noCampaign')}
-                  </div>
                 ) : null}
                 <div className="ta-success__actions">
                   <Link to="/" className="ta-btn ta-btn--primary">

@@ -844,6 +844,15 @@ async function runTaskAiSelfEvaluate(taskId, body, user) {
     throw new ApiError(400, 'أرفق ملفًا أو أدخل رابطًا عامًا للعمل مع الوصف');
   }
 
+  if (!aiService.isAiConfigured()) {
+    throw new ApiError(
+      503,
+      'خدمة التحليل بالذكاء الاصطناعي غير مفعلة حاليًا.',
+      null,
+      'AI_NOT_CONFIGURED'
+    );
+  }
+
   const contentExtract = require('./fieldTraining.contentExtract');
   const urlFetch = require('./fieldTraining.urlFetch');
   const filesService = require('../files/files.service');
@@ -930,15 +939,6 @@ async function runTaskAiSelfEvaluate(taskId, body, user) {
       })),
       warnings,
     }, 'CONTENT_UNREADABLE');
-  }
-
-  if (!aiService.isAiConfigured()) {
-    throw new ApiError(
-      503,
-      'خدمة التحليل بالذكاء الاصطناعي غير مفعلة حاليًا.',
-      null,
-      'AI_NOT_CONFIGURED'
-    );
   }
 
   const result = await aiService.runSelfEvaluationAi({

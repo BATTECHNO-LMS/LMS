@@ -253,6 +253,10 @@ export const TraineeDashboardPage = lazyNamed(
   () => import('../../pages/trainee/TraineeDashboardPage.jsx'),
   'TraineeDashboardPage'
 );
+export const TraineeCertificatesPage = lazyNamed(
+  () => import('../../pages/trainee/TraineeCertificatesPage.jsx'),
+  'TraineeCertificatesPage'
+);
 export const TraineeCoursesPage = lazyNamed(
   () => import('../../pages/trainee/TraineeCoursesPage.jsx'),
   'TraineeCoursesPage'

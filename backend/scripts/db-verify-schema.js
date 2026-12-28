@@ -34,7 +34,7 @@ const REQUIRED_ENUMS = [
 ];
 
 async function main() {
-  const p = new PrismaClient();
+  const p = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
   try {
     const tables = await p.$queryRawUnsafe(`
       SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY 1

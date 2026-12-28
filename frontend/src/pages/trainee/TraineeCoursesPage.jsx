@@ -9,6 +9,7 @@ import { listMyPrograms } from '../../features/training/training.service.js';
 import { useAuth } from '../../features/auth/index.js';
 import { getRoleLabelAr } from '../../utils/authRouting.js';
 import { getApiErrorMessage } from '../../services/apiHelpers.js';
+import { courseLabel } from '../../features/training/courseManagement/courseManagementLabels.js';
 
 function progressVariant(pct) {
   if (pct >= 80) return 'success';
@@ -81,7 +82,7 @@ export function TraineeCoursesPage() {
                       <CalendarDays size={14} aria-hidden /> {item.cohortName || 'دفعة غير محددة'}
                     </p>
                   </div>
-                  <StatusBadge variant="info">{item.status || 'مسجّل'}</StatusBadge>
+                  <StatusBadge variant="info">{courseLabel(item.status) === '—' ? 'مسجّل' : courseLabel(item.status)}</StatusBadge>
                 </div>
                 <div className="student-program-card__content">
                   <div className="student-program-card__metric-label">
@@ -98,7 +99,7 @@ export function TraineeCoursesPage() {
   }
 
   return (
-    <div className="page page--dashboard page--student" dir="rtl">
+    <div className="page page--dashboard page--student">
       <AdminPageHeader
         title="دوراتي التدريبية"
         description={`مرحباً ${user?.name || roleLabel} — قائمة الدورات المرتبطة بحسابك (لا تتطلب اختيار دورة واحدة لفتح هذه الصفحة).`}

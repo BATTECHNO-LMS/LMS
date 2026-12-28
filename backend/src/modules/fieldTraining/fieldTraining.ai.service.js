@@ -1,6 +1,9 @@
 const aiService = require('../ai/ai.service');
 
 function isAiConfigured() {
+  const requested = String(process.env.FT_AI_EVAL_PROVIDER || '').trim().toLowerCase();
+  const liveFlag = String(process.env.FT_AI_EVAL_ALLOW_LIVE_PROVIDER || '').trim().toLowerCase();
+  if (requested === 'disabled' || requested === 'mock' || liveFlag === 'false') return false;
   return aiService.isAiConfigured();
 }
 

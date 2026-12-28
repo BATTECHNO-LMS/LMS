@@ -7,7 +7,7 @@
 require('dotenv').config();
 const { PrismaClient } = require('@prisma/client');
 
-const prisma = new PrismaClient();
+const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
 
 async function main() {
   const total = await prisma.submissions.count();

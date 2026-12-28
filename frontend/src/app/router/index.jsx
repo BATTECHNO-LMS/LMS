@@ -19,6 +19,7 @@ import {
 } from '../../constants/publicRoutes.js';
 import { PortalPickerPage } from '../../pages/auth/PortalPickerPage.jsx';
 import { getCurrentPortalKey } from '../../utils/portal.js';
+import { TrainingUiTranslationScope } from '../../features/training/TrainingUiTranslationScope.jsx';
 
 function SubdomainLoginRedirect() {
   const portal = getCurrentPortalKey();
@@ -34,6 +35,7 @@ function SubdomainLoginRedirect() {
 export function AppRouter() {
   return (
     <Suspense fallback={<RouteFallback />}>
+    <TrainingUiTranslationScope />
     <Routes>
       <Route path="/" element={<RootRedirect />} />
 
@@ -328,7 +330,7 @@ export function AppRouter() {
             />
             <Route path="courses/:programId" element={<Pages.TraineeCourseDetailPage />} />
             <Route path="courses/:programId/:tab" element={<Pages.TraineeCourseDetailPage />} />
-            <Route path="certificates" element={<Pages.CertificatePage />} />
+            <Route path="certificates" element={<Pages.TraineeCertificatesPage />} />
             <Route path="notifications" element={<Pages.NotificationsPage />} />
             <Route path="notification-settings" element={<Pages.NotificationPreferencesPage />} />
             <Route path="user-guide" element={<Pages.StudentUserGuidePage />} />

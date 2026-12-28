@@ -422,6 +422,11 @@ export async function listMyPrograms() {
   return asList(unwrapApiData(res));
 }
 
+export async function listMyCertificates() {
+  const res = await apiClient.get(`${base}/trainee/certificates`);
+  return asList(unwrapApiData(res));
+}
+
 const inflightTraineeProgramDetail = new Map();
 
 export async function getTraineeProgramDetail(programId, { sections } = {}) {

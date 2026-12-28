@@ -517,6 +517,21 @@
     "requiresAi": "Requires AI self-evaluation",
     "gradingMode": "Task grading method",
     "gradingModeHelp": "Independent from whether the task is final. Choose how student solutions are graded.",
+    "gradingAvailability": {
+      "unavailable": "Unavailable",
+      "AI_PROVIDER_UNAVAILABLE": "AI-assisted evaluation is not enabled on this platform. Submissions are graded manually by the reviewer.",
+      "AUTOMATED_EXECUTION_UNAVAILABLE": "Automated evaluation is not available because no secure code-execution environment is configured. Use manual grading.",
+      "MANUAL_GRADING_ONLY": "This task is graded manually, so assisted evaluation does not apply.",
+      "automatedOnlyDisabled": "Automated evaluation is currently unavailable because secure code execution is not configured.",
+      "assistedDisabled": "AI, automated, and hybrid evaluation are currently unavailable. Use manual grading.",
+      "status": {
+        "pending": "Pending",
+        "processing": "In progress",
+        "completed": "Completed",
+        "failed": "Failed",
+        "cancelled": "Cancelled"
+      }
+    },
     "gradingModes": {
       "AI": "AI-assisted grading",
       "MANUAL": "Manual grading",
@@ -1267,6 +1282,7 @@
     "uploadingFile": "Uploading file…",
     "aiError": "Could not analyze the content right now. Please try again.",
     "aiNotConfigured": "AI analysis is not enabled right now.",
+    "aiUnavailableSubmit": "AI analysis is currently unavailable. You can still submit your work, and your reviewer will grade it.",
     "aiPromptMissing": "No evaluation prompt is configured for this task.",
     "aiRequired": "Run AI analysis before submitting this task.",
     "aiResultLabel": "Self-evaluation result",

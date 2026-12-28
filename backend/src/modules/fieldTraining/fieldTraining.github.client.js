@@ -65,7 +65,12 @@ function resetGithubTransport() {
 }
 
 function githubIntegrationMode() {
-  if (String(process.env.FT_GITHUB_FIXTURE || '').toLowerCase() === 'true') return 'fixture';
+  if (String(process.env.FT_GITHUB_FIXTURE || '').toLowerCase() === 'true') {
+    const isolated =
+      process.env.NODE_ENV === 'test' &&
+      (process.env.EPROJECTO_ISOLATED_TEST === '1' || process.env.BATTECHNO_TEST_DB_URL_APPLIED === 'true');
+    return isolated ? 'fixture' : 'disabled';
+  }
   if (String(process.env.FT_GITHUB_INTEGRATION || '').toLowerCase() === 'true') return 'live';
   return 'disabled';
 }

@@ -1,3 +1,4 @@
+import { trainingDateLocale } from '../../features/training/trainingLocale.js';
 import { useCallback, useEffect, useMemo, useState, Suspense } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import '../../features/assessments/styles/ensureAssessmentBuilderStyles.js';
@@ -41,6 +42,7 @@ import { AppModal } from '../../components/designSystem/AppModal.jsx';
 import { getApiErrorMessage } from '../../services/apiHelpers.js';
 import { RouteFallback } from '../../components/common/RouteFallback.jsx';
 import { mergeTrainerCourseDetail } from '../../features/training/mergeCourseDetail.js';
+import { courseLabel } from '../../features/training/courseManagement/courseManagementLabels.js';
 
 const TABS = [
   { id: 'overview', label: 'نظرة عامة', perm: null },
@@ -61,7 +63,7 @@ const TABS = [
 function formatDate(value) {
   if (!value) return '—';
   try {
-    return new Date(value).toLocaleString('ar');
+    return new Date(value).toLocaleString(trainingDateLocale());
   } catch {
     return '—';
   }
@@ -70,7 +72,7 @@ function formatDate(value) {
 export function TrainerCoursePage() {
   const { programId, tab: tabParam } = useParams();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const tab = tabParam || searchParams.get('tab') || 'overview';
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -89,6 +91,7 @@ export function TrainerCoursePage() {
   });
   const [attendanceSessionId, setAttendanceSessionId] = useState('');
   const [attendanceData, setAttendanceData] = useState(null);
+  const [attendanceReason, setAttendanceReason] = useState('');
   const [settingsForm, setSettingsForm] = useState({
     description: '',
     objectives: '',
@@ -139,7 +142,8 @@ export function TrainerCoursePage() {
   useEffect(() => {
     if (!programId || loading || !data) return;
     let sections = null;
-    if ((tab === 'sessions' || tab === 'attendance') && !data.sessions) sections = 'sessions';
+    if (tab === 'attendance' && (!data.sessions || !data.trainees)) sections = 'sessions,trainees';
+    else if ((tab === 'sessions' || tab === 'lectures') && !data.sessions) sections = 'sessions';
     else if ((tab === 'trainees' || tab === 'progress' || tab === 'certificates') && !data.trainees) {
       sections = 'trainees';
     }
@@ -215,23 +219,24 @@ export function TrainerCoursePage() {
   );
 
   function selectTab(nextTab) {
+    setError('');
+    setMessage('');
     navigate(`/trainer/courses/${programId}/${nextTab}`, { replace: true });
-    setSearchParams({ tab: nextTab });
   }
 
   if (!programId) return <Navigate to="/trainer/courses" replace />;
 
   if (loading) {
     return (
-      <div className="page page--dashboard" dir="rtl">
+      <div className="page page--dashboard">
         <LoadingSpinner />
       </div>
     );
   }
 
-  if (error) {
+  if (error && !data) {
     return (
-      <div className="page page--dashboard" dir="rtl">
+      <div className="page page--dashboard">
         <p className="form-field__error" role="alert">
           {error}
         </p>
@@ -251,9 +256,20 @@ export function TrainerCoursePage() {
   const canManageAssessments = permissions.canManageAssessments !== false;
   const canManageMaterials = permissions.canManageMaterials !== false;
   const canEditSettings = Boolean(data?.assignment || data?.isLeadTrainer || canManageSessions);
+  const attendanceSession = (data?.sessions || []).find((s) => s.id === attendanceSessionId);
+  const attendanceRecords = attendanceData?.records || [];
+  const recordedIds = new Set(attendanceRecords.map((row) => row.enrollmentId));
+  const attendanceRows = attendanceSession
+    ? [
+        ...attendanceRecords,
+        ...(data?.trainees || [])
+          .filter((t) => t.cohortId === attendanceSession.cohortId && !recordedIds.has(t.enrollmentId))
+          .map((t) => ({ enrollmentId: t.enrollmentId, status: null })),
+      ]
+    : [];
 
   return (
-    <div className="page page--dashboard crud-page" dir="rtl">
+    <div className="page page--dashboard crud-page">
       <AdminPageHeader
         breadcrumb={
           <>
@@ -266,7 +282,7 @@ export function TrainerCoursePage() {
         description={data?.organization?.name || 'بوابة المؤسسات'}
         actions={
           <>
-            <StatusBadge variant="info">{program?.status || '—'}</StatusBadge>
+            <StatusBadge variant="info">{courseLabel(program?.status)}</StatusBadge>
             {data?.isLeadTrainer ? <StatusBadge variant="success">مدرب رئيسي</StatusBadge> : null}
           </>
         }
@@ -288,11 +304,14 @@ export function TrainerCoursePage() {
         ))}
       </div>
 
+      {error ? <p className="form-field__error" role="alert">{error}</p> : null}
+      {message ? <p className="auth-register__helper" role="status">{message}</p> : null}
+
       {activeTab === 'overview' ? (
         <SectionCard title="نظرة عامة">
           <div className="auth-form__fields-grid" style={{ marginBottom: '1rem' }}>
             <p>
-              <strong>الحالة:</strong> {program?.status || '—'}
+              <strong>الحالة:</strong> {courseLabel(program?.status)}
             </p>
             <p>
               <strong>المجال:</strong> {program?.field || '—'}
@@ -350,8 +369,6 @@ export function TrainerCoursePage() {
         </SectionCard>
       ) : null}
 
-      {message ? <p className="auth-register__helper">{message}</p> : null}
-
       {activeTab === 'sessions' ? (
         <SectionCard title="الجلسات">
           {!canManageSessions ? (
@@ -366,8 +383,8 @@ export function TrainerCoursePage() {
                 try {
                   await createSession(sessionForm.cohort_id, {
                     title: sessionForm.title.trim(),
-                    starts_at: sessionForm.starts_at,
-                    ends_at: sessionForm.ends_at,
+                    starts_at: new Date(sessionForm.starts_at).toISOString(),
+                    ends_at: new Date(sessionForm.ends_at).toISOString(),
                     hours: Number(sessionForm.hours) || null,
                     location: sessionForm.location || null,
                     meeting_url: sessionForm.meeting_url || null,
@@ -459,7 +476,7 @@ export function TrainerCoursePage() {
               {data.sessions.map((session) => (
                 <li key={session.id}>
                   <strong>{session.title}</strong>{' '}
-                  <StatusBadge variant="info">{session.status}</StatusBadge>
+                  <StatusBadge variant="info">{courseLabel(session.status)}</StatusBadge>
                   <div dir="ltr">{formatDate(session.startsAt)}</div>
                   {session.location ? <div>المكان: {session.location}</div> : null}
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginTop: '0.35rem' }}>
@@ -491,7 +508,7 @@ export function TrainerCoursePage() {
                         فتح الحضور
                       </Button>
                     ) : null}
-                    {canManageSessions ? (
+                    {canManageSessions && session.status !== 'CANCELLED' ? (
                       <Button
                         type="button"
                         variant="outline"
@@ -591,14 +608,22 @@ export function TrainerCoursePage() {
               آخر رمز حضور: <strong dir="ltr">{lastAttendanceCode}</strong>
             </p>
           ) : null}
-          {attendanceData?.records?.length ? (
+          {canManageAttendance && attendanceData?.records?.length ? (
+            <FormInput
+              id="attendance-correction-reason"
+              label="سبب تصحيح الحضور"
+              value={attendanceReason}
+              onChange={(e) => setAttendanceReason(e.target.value)}
+            />
+          ) : null}
+          {attendanceRows.length ? (
             <ul className="simple-list">
-              {attendanceData.records.map((row) => {
+              {attendanceRows.map((row) => {
                 const trainee = (data?.trainees || []).find((t) => t.enrollmentId === row.enrollmentId);
                 return (
-                  <li key={row.id || `${row.enrollmentId}-${row.status}`}>
+                  <li key={row.enrollmentId}>
                     <strong>{trainee?.fullName || row.enrollmentId}</strong>{' '}
-                    <StatusBadge variant="info">{row.status}</StatusBadge>
+                    <StatusBadge variant="info">{row.status ? courseLabel(row.status) : '—'}</StatusBadge>
                     {canManageAttendance ? (
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', marginTop: '0.35rem' }}>
                         {['present', 'absent', 'late', 'excused'].map((status) => (
@@ -614,6 +639,7 @@ export function TrainerCoursePage() {
                                 await setAttendanceStatus(attendanceSessionId, {
                                   enrollment_id: row.enrollmentId,
                                   status,
+                                  reason: attendanceReason.trim() || undefined,
                                 });
                                 setAttendanceData(await listSessionAttendance(attendanceSessionId));
                                 setMessage('تم تحديث الحضور.');
@@ -712,6 +738,7 @@ export function TrainerCoursePage() {
             </Button>
           </div>
           <TrainingAssessmentEditor
+            key={assessmentKind}
             programId={programId}
             kind={assessmentKind}
             assessment={
@@ -749,7 +776,7 @@ export function TrainerCoursePage() {
               {data.trainees.map((trainee) => (
                 <li key={trainee.enrollmentId}>
                   <strong>{trainee.fullName}</strong>{' '}
-                  <StatusBadge variant="info">{trainee.status}</StatusBadge>
+                  <StatusBadge variant="info">{courseLabel(trainee.status)}</StatusBadge>
                   <div>{trainee.cohortName || '—'}</div>
                   {trainee.progress ? (
                     <div>
@@ -786,7 +813,7 @@ export function TrainerCoursePage() {
                     {row.progress?.hoursCompleted ?? 0}
                     {row.progress?.hoursRequired != null ? ` / ${row.progress.hoursRequired}` : ''}
                   </div>
-                  <div>الحالة: {row.progress?.status || row.status}</div>
+                  <div>الحالة: {courseLabel(row.progress?.status || row.status)}</div>
                 </li>
               ))}
             </ul>
@@ -887,7 +914,7 @@ export function TrainerCoursePage() {
                 <li key={t.enrollmentId}>
                   <strong>{t.fullName}</strong>
                   <div>
-                    الأهلية: {t.certificateEligible || t.progress?.certificateEligible ? 'مؤهل' : 'غير مؤهل / قيد التحقق'}
+                    الأهلية: {(t.enrollmentStatus || t.status) === 'COMPLETED' ? 'مؤهل' : 'غير مؤهل / قيد التحقق'}
                   </div>
                   <Button
                     type="button"
@@ -928,7 +955,7 @@ export function TrainerCoursePage() {
               </div>
               <div className="detail-list__row">
                 <dt>الحالة</dt>
-                <dd>{certificatePreview.status}</dd>
+                <dd>{courseLabel(certificatePreview.status)}</dd>
               </div>
             </dl>
           ) : null}

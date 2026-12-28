@@ -286,10 +286,10 @@ async function countUsersByCanonicalRole(scopedUniversityId, requester) {
         FROM user_roles ur
         INNER JOIN roles r ON r.id = ur.role_id
         INNER JOIN users u ON u.id = ur.user_id
-        WHERE u.primary_university_id = ${scoped}
+        WHERE u.primary_university_id = ${scoped}::uuid
            OR EXISTS (
              SELECT 1 FROM university_users uu
-             WHERE uu.user_id = u.id AND uu.university_id = ${scoped}
+             WHERE uu.user_id = u.id AND uu.university_id = ${scoped}::uuid
            )
       `
     : await prisma.$queryRaw`

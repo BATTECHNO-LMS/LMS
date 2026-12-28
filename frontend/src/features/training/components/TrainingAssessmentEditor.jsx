@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ensureI18nNamespace } from '../../../i18n/loadNamespaces.js';
+import '../../assessments/styles/ensureAssessmentBuilderStyles.js';
 import { Loader2, Plus, Save, Send, Eye } from 'lucide-react';
 import { Button } from '../../../components/common/Button.jsx';
 import { FormInput } from '../../../components/forms/FormInput.jsx';
@@ -54,6 +56,21 @@ export function TrainingAssessmentEditor({
   const [gradeModal, setGradeModal] = useState(null);
   const [gradeDraft, setGradeDraft] = useState({});
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [i18nReady, setI18nReady] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    ensureI18nNamespace('fieldTraining')
+      .then(() => {
+        if (!cancelled) setI18nReady(true);
+      })
+      .catch(() => {
+        if (!cancelled) setI18nReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!assessment) {
@@ -195,6 +212,10 @@ export function TrainingAssessmentEditor({
     }
   }
 
+  if (!i18nReady) {
+    return <p className="auth-register__helper">جارٍ تحميل محرر الاختبار...</p>;
+  }
+
   return (
     <div className="ft-qb training-assessment-editor">
       {error ? (
@@ -213,7 +234,7 @@ export function TrainingAssessmentEditor({
           </div>
           <div className="ft-qb-hero__body">
             <h2>{kind === 'post' ? 'الاختبار البعدي' : 'الاختبار القبلي'}</h2>
-            <p>نفس محرك أسئلة التدريب الميداني — مرتبط بدورة TRAINING_COURSE.</p>
+            <p>إدارة الأسئلة، النشر، ومتابعة النتائج من هذا القسم.</p>
           </div>
           {!readOnly ? (
             <div className="ft-qb-hero__actions" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>

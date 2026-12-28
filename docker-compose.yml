@@ -12,6 +12,8 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      args:
+        RELEASE_REVISION: ${RELEASE_REVISION:-}
     container_name: battechno-lms-backend
     restart: unless-stopped
     user: "1000:1000"
@@ -55,6 +57,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
+        RELEASE_REVISION: ${RELEASE_REVISION:-}
         # Same-origin API via Nginx proxy (/api → backend)
         VITE_API_BASE_URL: ""
         VITE_APP_ORIGINS: "https://eprojecto.com,https://www.eprojecto.com"

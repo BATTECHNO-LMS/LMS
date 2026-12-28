@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { PrismaClient } = require('@prisma/client');
 
-const prisma = new PrismaClient();
+const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
 const migrationsDir = path.join(__dirname, '..', 'prisma', 'migrations');
 
 function listRepoMigrations() {

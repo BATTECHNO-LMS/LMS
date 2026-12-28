@@ -244,19 +244,19 @@ export function PopupsPage() {
                 label: t('الإجراءات', 'Actions'),
                 render: (r) => (
                   <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
-                    <Button type="button" variant="outline" onClick={() => openEdit(r)}>
+                    <Button aria-label={t('تعديل', 'Edit')} title={t('تعديل', 'Edit')} type="button" variant="outline" onClick={() => openEdit(r)}>
                       <Pencil size={16} aria-hidden />
                     </Button>
                     {String(r.status).toUpperCase() !== 'PUBLISHED' ? (
-                      <Button type="button" variant="outline" onClick={() => run(() => publishMut.mutateAsync(r.id))}>
+                      <Button aria-label={t('نشر', 'Publish')} title={t('نشر', 'Publish')} type="button" variant="outline" onClick={() => run(() => publishMut.mutateAsync(r.id))}>
                         <Send size={16} aria-hidden />
                       </Button>
                     ) : (
-                      <Button type="button" variant="outline" onClick={() => run(() => pauseMut.mutateAsync(r.id))}>
+                      <Button aria-label={t('إيقاف مؤقت', 'Pause')} title={t('إيقاف مؤقت', 'Pause')} type="button" variant="outline" onClick={() => run(() => pauseMut.mutateAsync(r.id))}>
                         <Pause size={16} aria-hidden />
                       </Button>
                     )}
-                    <Button type="button" variant="outline" onClick={() => run(() => archiveMut.mutateAsync(r.id))}>
+                    <Button aria-label={t('أرشفة', 'Archive')} title={t('أرشفة', 'Archive')} type="button" variant="outline" onClick={() => run(() => archiveMut.mutateAsync(r.id))}>
                       <Archive size={16} aria-hidden />
                     </Button>
                   </div>

@@ -6,7 +6,7 @@
 const { PrismaClient } = require('@prisma/client');
 
 const BATCH = '30b7dca3-7fd6-437c-b0e7-6bdf7479c347';
-const prisma = new PrismaClient();
+const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
 
 async function main() {
   const paRole = await prisma.roles.findUnique({

@@ -1,0 +1,33 @@
+surface,entry,role,visited,screenshot_after,actions_checked,blocker
+admin list,/admin/training-courses,admin,yes,admin-course-list.png,search open edit,
+admin create,/admin/training-courses/create,admin,yes,admin-course-create.png,form visible,
+admin edit,/admin/training-courses/:id/edit,admin,yes,admin-course-edit.png,form visible,
+admin overview,/admin/training-courses/:id,admin,yes,admin-course-overview.png,metrics health activity,
+admin cohorts,?tab=cohorts,admin,yes,admin-tab-cohorts.png,table archive restore,
+admin trainers,?tab=trainers,admin,yes,admin-tab-trainers.png,directory revoke,
+admin trainees,?tab=trainees,admin,yes,admin-tab-trainees.png,roster filters,
+admin sessions,?tab=sessions,admin,yes,admin-tab-sessions.png,list calendar,
+admin attendance,?tab=attendance,admin,yes,admin-tab-attendance.png,session roster,
+admin lectures,?tab=lectures,admin,yes,admin-tab-lectures.png,list publish,
+admin materials,?tab=materials,admin,yes,admin-tab-materials.png,empty add,
+admin tasks,?tab=tasks,admin,yes,admin-tab-tasks.png,empty create,
+admin pretest,?tab=pretest,admin,yes,admin-tab-pretest.png,editor,
+admin posttest,?tab=posttest,admin,yes,admin-tab-posttest.png,editor,
+admin evaluation,?tab=evaluation,admin,yes,admin-tab-evaluation.png,empty state,
+admin progress,?tab=progress,admin,yes,admin-tab-progress.png,roster hours,
+admin finalization,?tab=finalization,admin,yes,admin-tab-finalization.png,readiness reports,
+admin activity,?tab=activity,admin,yes,admin-tab-activity.png,filters list,
+admin settings,?tab=settings,admin,yes,admin-tab-settings.png,view backed fields,
+admin mobile 390,overview and trainees,admin,yes,admin-overview-390.png,compact section selector,
+admin english overview,?tab=overview locale en,admin,yes,admin-overview-en.png,metrics health activity,
+admin english nested panels,?tab=cohorts|trainers|trainees|sessions|attendance|settings locale en,admin,yes,admin-tab-*-en.png,localized chrome,
+admin english list and create,/admin/training-courses and create locale en,admin,yes,admin-course-list-en.png,list create,
+admin english lectures materials tasks,?tab=lectures|materials|tasks locale en,admin,partial,,open,nested manager copy still Arabic
+trainee list,/trainee/courses,trainee,yes,trainee-courses.png,open course,
+trainee overview,/trainee/courses/:id,trainee,yes,trainee-course-overview.png,tabs,
+trainee sessions,/trainee/courses/:id/sessions,trainee,yes,trainee-tab-sessions.png,schedule,
+trainee other tabs,/trainee/courses/:id/:tab,trainee,yes,trainee-tab-*.png,view,
+trainer list,/trainer/courses,trainer,yes,trainer-courses.png,list,detail tabs not visited in last pass
+trainer detail,/trainer/courses/:id/:tab,trainer,no,,tabs,trainer MFA secret unavailable for detail login
+lecture player,/:role/.../lectures/:lectureId,all,no,,playback,not recaptured in last pass
+direct URL unknown tab,?tab=does-not-exist,admin,no,,fallback,not separately screenshotted

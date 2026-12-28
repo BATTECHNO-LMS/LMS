@@ -1,3 +1,4 @@
+import { trainingDateLocale } from '../../trainingLocale.js';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Bar,
@@ -131,7 +132,7 @@ export function IndividualReportView({ enrollmentId, canGenerate = false }) {
   ].filter((d) => d.value != null);
 
   return (
-    <div className="training-report-hub individual-report" dir="rtl">
+    <div className="training-report-hub individual-report">
       <header className="training-report-hub__header">
         <div>
           <p className="training-report-hub__eyebrow">{id.institution || snap.meta?.institutionName}</p>
@@ -168,7 +169,7 @@ export function IndividualReportView({ enrollmentId, canGenerate = false }) {
           label="تاريخ الإرسال"
           value={
             exec.evaluationSubmittedAt || snap.evaluation?.submittedAt
-              ? new Date(exec.evaluationSubmittedAt || snap.evaluation.submittedAt).toLocaleString('ar')
+              ? new Date(exec.evaluationSubmittedAt || snap.evaluation.submittedAt).toLocaleString(trainingDateLocale())
               : '—'
           }
         />

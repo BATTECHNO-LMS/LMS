@@ -23,6 +23,7 @@ export function AssistedEvaluationPanel({ submissionId, apiScope = 'admin' }) {
   if (!submissionId) return null;
   const job = data?.jobs?.[0];
   const proposal = data?.proposals?.[0];
+  const unavailable = data?.availability?.available === false;
 
   async function run(path, body) {
     setError('');
@@ -39,16 +40,19 @@ export function AssistedEvaluationPanel({ submissionId, apiScope = 'admin' }) {
       <h3 id="assisted-eval-title">{t('tasks.evaluation.assistedTitle')}</h3>
       <p>{t('tasks.evaluation.assistedHelp')}</p>
       {error ? <p className="ft-student-task-list__error" role="alert">{error}</p> : null}
-      <p>{t('tasks.evaluation.jobStatus')}: {job?.status || '—'}</p>
+      {unavailable ? (
+        <p className="form-field__hint" role="status">{t(`tasks.gradingAvailability.${data.availability.reason}`)}</p>
+      ) : null}
+      <p>{t('tasks.evaluation.jobStatus')}: {job?.status ? t(`tasks.gradingAvailability.status.${job.status}`, job.status) : '—'}</p>
       {proposal?.proposed_score != null ? (
         <p>{t('tasks.evaluation.proposedScore')}: {proposal.proposed_score}</p>
       ) : null}
       {job?.usage_json?.simulated ? <p>{t('tasks.evaluation.simulatedProvider')}</p> : null}
       <div className="ft-eval__actions">
-        <Button type="button" variant="outline" onClick={() => run(`/submissions/${submissionId}/assisted-evaluation`, { process_now: true })}>
+        <Button type="button" variant="outline" disabled={!data || unavailable} onClick={() => run(`/submissions/${submissionId}/assisted-evaluation`, { process_now: true })}>
           {t('tasks.evaluation.requestAssisted')}
         </Button>
-        {job?.status === 'failed' ? (
+        {job?.status === 'failed' && !unavailable ? (
           <Button type="button" variant="outline" onClick={() => run(`/evaluation-jobs/${job.id}/retry`)}>
             {t('tasks.evaluation.retryJob')}
           </Button>

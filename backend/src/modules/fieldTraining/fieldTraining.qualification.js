@@ -156,8 +156,10 @@ function resolveTaskPercent(row = {}) {
     return { percent: 0, source: 'MISSING_OR_NOT_ACCEPTED', accepted: false };
   }
   const score = toNumber(row.manualScore);
-  if (score != null) {
-    const max = toNumber(row.maxScore) || toNumber(row.gradeScale) || 100;
+  const max = toNumber(row.maxScore);
+  // Legacy compatibility: grades stored before max_score was enforced keep the
+  // historical full-credit interpretation. New grades always persist max_score.
+  if (score != null && max != null && max > 0) {
     return { percent: round2(clamp0to100((score / max) * 100)), source: 'NUMERIC_GRADE', accepted: true };
   }
   return {
@@ -178,7 +180,10 @@ function computeTasksComponent(input = {}, policy = {}) {
       taskId: row.taskId,
       title: row.title,
       rawScore: toNumber(row.manualScore),
-      maxScore: toNumber(row.maxScore) || toNumber(row.gradeScale) || (toNumber(row.manualScore) != null ? 100 : null),
+      maxScore: toNumber(row.maxScore),
+      ...(resolved.source === 'APPROVED_WITHOUT_NUMERIC_GRADE' && toNumber(row.manualScore) != null
+        ? { legacyMissingMaxScore: true }
+        : {}),
       reviewStatus: row.reviewStatus,
       submissionStatus: row.reviewStatus ? 'SUBMITTED' : null,
       normalizedPercent: resolved.percent,

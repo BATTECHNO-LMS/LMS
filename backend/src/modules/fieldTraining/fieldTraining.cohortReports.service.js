@@ -139,7 +139,7 @@ async function loadApprovedStudentRows(opportunityId, filters = {}) {
     const profile = byId[app.student_id] || {};
     const official = officialById.get(app.id);
     const status = official?.eligibilityDb || app.completion_eligibility_status;
-    const labels = official?.reasons || app.eligibility_reason?.labelsAr || [];
+    const reasons = official?.reasons || app.eligibility_reason?.labelsAr || [];
     return {
       applicationId: app.id,
       studentId: app.student_id,
@@ -183,9 +183,9 @@ async function loadApprovedStudentRows(opportunityId, filters = {}) {
       gradedTaskCount: official?.gradedTaskCount ?? 0,
       requiredTaskCount: official?.requiredTaskCount ?? 0,
       tasksDisplay: `${official?.submittedTaskCount ?? 0} من ${official?.requiredTaskCount ?? 0}`,
-      reasons: labels,
+      reasons,
       conciseNotEligibleReason:
-        status === 'ineligible' ? (labels.filter(Boolean)[0] || 'غير مؤهل') : '',
+        status === 'ineligible' ? (reasons.filter(Boolean)[0] || 'غير مؤهل') : '',
       source: official?.source || null,
       sourceLabelAr: humanSourceAr(official?.source),
       approvedAt: official?.approvedAt || null,

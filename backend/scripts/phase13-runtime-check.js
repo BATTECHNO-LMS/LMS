@@ -16,7 +16,7 @@ function assertLocal(url) {
 async function inspect(db) {
   const url = `postgresql://postgres:postgres@127.0.0.1:5432/${db}`;
   assertLocal(url);
-  const prisma = new PrismaClient({ datasources: { db: { url } } });
+  const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)({ datasources: { db: { url } } });
   try {
     const current = await prisma.$queryRawUnsafe('SELECT current_database() AS db');
     const guides = await prisma.$queryRawUnsafe(

@@ -2,17 +2,37 @@
 
 const { ApiError } = require('../../utils/apiError');
 const aiService = require('../ai/ai.service');
+const { parseTarget } = require('../../config/databaseGuard');
+
+const PROVIDER_TIMEOUT_MS = 60_000;
+
+/** Simulated evaluation is confined to explicitly isolated test processes. */
+function isIsolatedTestEnvironment(env = process.env) {
+  if (env.NODE_ENV !== 'test') return false;
+  const isolated = env.EPROJECTO_ISOLATED_TEST === '1' || env.BATTECHNO_TEST_DB_URL_APPLIED === 'true';
+  return isolated && Boolean(parseTarget(env.DATABASE_URL).loopback);
+}
 
 function resolveProviderMode() {
-  if (String(process.env.NODE_ENV || '') === 'test') return 'mock';
-  if (String(process.env.FT_AI_EVAL_PROVIDER || '').toLowerCase() === 'mock') return 'mock';
-  if (
-    String(process.env.FT_AI_EVAL_ALLOW_LIVE_PROVIDER || '') === 'true' &&
-    aiService.isAiConfigured()
-  ) {
-    return 'live';
+  const requested = String(process.env.FT_AI_EVAL_PROVIDER || '').trim().toLowerCase();
+  const liveFlag = String(process.env.FT_AI_EVAL_ALLOW_LIVE_PROVIDER || '').trim().toLowerCase();
+  if (requested === 'disabled' || liveFlag === 'false') return 'disabled';
+  if (isIsolatedTestEnvironment()) {
+    if (liveFlag === 'true' && aiService.isAiConfigured()) return 'live';
+    return 'mock';
   }
-  return 'mock';
+  if (requested === 'mock') return 'disabled';
+  if (process.env.NODE_ENV === 'test') return 'disabled';
+  return aiService.isAiConfigured() ? 'live' : 'disabled';
+}
+
+function providerUnavailableError() {
+  return new ApiError(
+    409,
+    'التقييم بمساعدة الذكاء الاصطناعي غير متاح حاليًا. استخدم التصحيح اليدوي.',
+    { reason: 'AI_PROVIDER_UNAVAILABLE' },
+    'AI_PROVIDER_UNAVAILABLE'
+  );
 }
 
 function mockResponse({ userInput, criteria = [], gradeScale = 100, mode = 'success' }) {
@@ -56,6 +76,7 @@ function mockResponse({ userInput, criteria = [], gradeScale = 100, mode = 'succ
 
 async function evaluateWithProvider({ systemPrompt, userInput, criteria, gradeScale, mockMode }) {
   const mode = resolveProviderMode();
+  if (mode === 'disabled') throw providerUnavailableError();
   if (mode === 'mock') {
     return mockResponse({
       userInput,
@@ -64,15 +85,26 @@ async function evaluateWithProvider({ systemPrompt, userInput, criteria, gradeSc
       mode: mockMode || process.env.FT_AI_EVAL_MOCK_MODE || 'success',
     });
   }
-  const result = await aiService.generateText({
-    systemPrompt,
-    userInput,
-    maxInputLen: 100000,
-  });
-  return { ...result, simulated: false };
+  let timer;
+  try {
+    const result = await Promise.race([
+      aiService.generateText({ systemPrompt, userInput, maxInputLen: 100000 }),
+      new Promise((_, reject) => {
+        timer = setTimeout(
+          () => reject(new ApiError(504, 'AI provider timed out', null, 'AI_PROVIDER_TIMEOUT')),
+          PROVIDER_TIMEOUT_MS
+        );
+      }),
+    ]);
+    return { ...result, simulated: false };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 module.exports = {
+  isIsolatedTestEnvironment,
+  providerUnavailableError,
   resolveProviderMode,
   evaluateWithProvider,
   mockResponse,

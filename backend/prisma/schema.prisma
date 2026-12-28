@@ -281,7 +281,7 @@ model notifications {
   acknowledged_at          DateTime?         @db.Timestamptz(6)
   archived_at              DateTime?         @db.Timestamptz(6)
   clicked_at               DateTime?         @db.Timestamptz(6)
-  deduplication_key        String?           @db.VarChar(300)
+  deduplication_key        String?           @db.VarChar(320)
   created_at               DateTime          @default(now()) @db.Timestamptz(6)
   updated_at               DateTime          @default(now()) @db.Timestamptz(6)
 
@@ -3271,8 +3271,6 @@ enum announcement_channel_code {
   EMAIL
   PUSH_NOTIFICATION
   SMS
-
-  @@map("announcement_channel_type")
 }
 
 enum announcement_target_type {
@@ -3554,7 +3552,7 @@ model managed_popups {
   image_url                String?                    @db.VarChar(1000)
   popup_type               managed_popup_type         @default(INFO)
   display_rule             managed_popup_display_rule @default(ONCE)
-  cta_label                String?                    @map("cta_label_ar") @db.VarChar(120)
+  cta_label                String?                    @db.VarChar(120)
   cta_url                  String?                    @db.VarChar(1000)
   is_dismissible           Boolean                    @default(true)
   requires_acknowledgement Boolean                    @default(false)
@@ -3656,7 +3654,7 @@ model announcement_targets {
   role_code          String?                  @db.VarChar(50)
   university_id      String?                  @db.Uuid
   organization_id    String?                  @db.Uuid
-  specialization_id  String?                  @map("specialty_id") @db.Uuid
+  specialization_id  String?                  @db.Uuid
   opportunity_id     String?                  @db.Uuid
   session_id         String?                  @db.Uuid
   user_id            String?                  @db.Uuid
@@ -3689,7 +3687,7 @@ model announcement_channels {
   announcements announcements @relation(fields: [announcement_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([announcement_id, channel_code], map: "uq_announcement_channels")
-  @@index([channel_code], map: "idx_announcement_channels_type")
+  @@index([channel_code], map: "idx_announcement_channels_code")
 }
 
 model announcement_user_states {
@@ -3883,8 +3881,8 @@ model notification_digests {
   updated_at   DateTime                      @default(now()) @db.Timestamptz(6)
 
   @@unique([digest_key], map: "uq_notification_digests_key")
-  @@index([user_id], map: "idx_notification_digests_user")
-  @@index([flush_at, status], map: "idx_notification_digests_flush")
+  @@index([user_id, status], map: "idx_notification_digests_user_status")
+  @@index([flush_at], map: "idx_notification_digests_flush")
 }
 
 model notification_scheduled_jobs {

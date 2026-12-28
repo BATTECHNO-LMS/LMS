@@ -1,7 +1,7 @@
 'use strict';
 
 const { PrismaClient } = require('@prisma/client');
-const prisma = new PrismaClient({
+const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)({
   datasources: { db: { url: 'postgresql://postgres:postgres@127.0.0.1:5432/lms_v1_spec_tasks' } },
 });
 

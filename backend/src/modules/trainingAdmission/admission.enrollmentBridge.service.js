@@ -26,7 +26,7 @@ async function linkConfirmedApplicationToEnrollment(applicationId, { actorUserId
   if (!['CONFIRMED', 'ENROLLED'].includes(app.status)) {
     throw new ApiError(400, 'Application must be confirmed before enrollment bridge');
   }
-  if (!app.user_id) {
+  if (!app.linked_user_id) {
     return {
       linked: false,
       reason: 'NO_LINKED_USER',
@@ -40,7 +40,7 @@ async function linkConfirmedApplicationToEnrollment(applicationId, { actorUserId
       linked: false,
       deferred: true,
       reason: 'REQUIRES_EXISTING_FT_WORKFLOW',
-      userId: app.user_id,
+      userId: app.linked_user_id,
       groupId: app.assignments[0]?.group_id || null,
       message:
         'Use the existing Field Training opportunity enrollment services with this verified user and approved group context. Admission does not duplicate FT enrollment rows.',

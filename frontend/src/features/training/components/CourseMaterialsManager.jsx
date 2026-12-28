@@ -25,6 +25,7 @@ export function CourseMaterialsManager({ programId, canManage = true }) {
   const [form, setForm] = useState(EMPTY);
   const [upload, setUpload] = useState(null);
   const [editingId, setEditingId] = useState(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -42,6 +43,7 @@ export function CourseMaterialsManager({ programId, canManage = true }) {
     setForm(EMPTY);
     setUpload(null);
     setEditingId(null);
+    setFormOpen(false);
   }
 
   async function onSubmit(e) {
@@ -79,6 +81,7 @@ export function CourseMaterialsManager({ programId, canManage = true }) {
         await createProgramMaterial(programId, body);
         setMessage('تم إضافة المادة.');
       }
+      setFormOpen(false);
       resetForm();
       await refresh();
     } catch (err) {
@@ -115,7 +118,15 @@ export function CourseMaterialsManager({ programId, canManage = true }) {
         </p>
       ) : null}
 
-      {canManage ? (
+      {canManage && !formOpen && !editingId ? (
+        <div style={{ display: 'flex', justifyContent: 'flex-start', marginBottom: '0.75rem' }}>
+          <Button type="button" variant="primary" onClick={() => setFormOpen(true)}>
+            إضافة مادة
+          </Button>
+        </div>
+      ) : null}
+
+      {canManage && (formOpen || editingId) ? (
         <form className="crud-form" onSubmit={onSubmit}>
           <div className="auth-form__fields-grid">
             <FormInput
@@ -175,11 +186,9 @@ export function CourseMaterialsManager({ programId, canManage = true }) {
             <Button type="submit" variant="primary" disabled={busy}>
               {editingId ? 'حفظ التعديل' : 'إضافة مادة'}
             </Button>
-            {editingId ? (
-              <Button type="button" variant="outline" onClick={resetForm} disabled={busy}>
-                إلغاء
-              </Button>
-            ) : null}
+            <Button type="button" variant="outline" onClick={resetForm} disabled={busy}>
+              إلغاء
+            </Button>
           </div>
         </form>
       ) : null}
@@ -210,6 +219,7 @@ export function CourseMaterialsManager({ programId, canManage = true }) {
                       type="button"
                       variant="outline"
                       onClick={() => {
+                        setFormOpen(true);
                         setEditingId(m.id);
                         setForm({
                           title: m.title || '',

@@ -76,6 +76,21 @@ function assertSafeDatabaseUrl(url = process.env.DATABASE_URL) {
  * Apply synthetic env and mark process as isolated. Idempotent.
  */
 function applyIsolatedEnv(overrides = {}) {
+  for (const key of [
+    'DIRECT_URL',
+    'AI_PROVIDER',
+    'OPENAI_API_KEY',
+    'GEMINI_API_KEY',
+    'R2_ACCESS_KEY_ID',
+    'R2_SECRET_ACCESS_KEY',
+    'GITHUB_READ_TOKEN',
+    'YOUTUBE_API_KEY',
+    'FT_AI_EVAL_ALLOW_LIVE_PROVIDER',
+    'EPROJECTO_PRODUCTION_MAINTENANCE_SCRIPT',
+  ]) {
+    delete process.env[key];
+  }
+  process.env.STORAGE_BACKEND = 'local';
   Object.assign(process.env, SYNTHETIC, overrides);
   process.env.EPROJECTO_ISOLATED_TEST = '1';
   process.env.BATTECHNO_SKIP_DOTENV = '1';

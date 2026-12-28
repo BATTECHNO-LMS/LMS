@@ -1,3 +1,5 @@
+import { trainingDateLocale } from '../trainingLocale.js';
+
 /** Jordan timezone used for trainee assessment availability display. */
 export const ASSESSMENT_TIME_ZONE = 'Asia/Amman';
 
@@ -38,7 +40,7 @@ export function parseAssessmentDate(value) {
 }
 
 function formatParts(date, options) {
-  return new Intl.DateTimeFormat(ASSESSMENT_DATE_LOCALE, {
+  return new Intl.DateTimeFormat(trainingDateLocale(ASSESSMENT_DATE_LOCALE), {
     timeZone: ASSESSMENT_TIME_ZONE,
     numberingSystem: 'latn',
     ...options,

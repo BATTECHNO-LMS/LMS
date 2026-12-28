@@ -198,7 +198,10 @@ async function unlockEvaluationAfterPostTest(enrollmentId, { pendingManual = fal
   const requirement = await prisma.training_requirements.findUnique({
     where: { program_id_code: { program_id: program.id, code: 'EVALUATION' } },
   });
-  if (!requirement?.is_required) return { available: false, reason: 'NOT_REQUIRED' };
+  if (!requirement?.is_required) {
+    const link = await prisma.training_program_evaluation_links.findUnique({ where: { program_id: program.id } });
+    if (!link?.is_active || link.is_required) return { available: false, reason: 'NOT_REQUIRED' };
+  }
 
   if (pendingManual) {
     await ensureEvaluationAssignment(enrollmentId, { forceUnlock: false });
@@ -289,6 +292,29 @@ async function getEnrollmentEvaluation(requester, enrollmentId) {
       where: { enrollment_id: enrollmentId },
       include: { training_evaluation_responses: true },
     });
+  }
+
+  if (isOwner && assignment.status === 'LOCKED') {
+    const programId = assignment.program_id;
+    const postTest = await prisma.training_assessments.findFirst({
+      where: { program_id: programId, kind: 'POST_TEST', is_published: true },
+      select: {
+        training_assessment_attempts: {
+          where: { enrollment_id: enrollmentId, status: 'GRADED' },
+          select: { id: true },
+          take: 1,
+        },
+      },
+    });
+    if (!postTest || postTest.training_assessment_attempts.length) {
+      const unlock = await unlockEvaluationAfterPostTest(enrollmentId, { pendingManual: false });
+      if (unlock?.available) {
+        assignment = await prisma.training_evaluation_assignments.findUnique({
+          where: { enrollment_id: enrollmentId },
+          include: { training_evaluation_responses: true },
+        });
+      }
+    }
   }
 
   if (isOwner && assignment.status === 'AVAILABLE') {
@@ -743,7 +769,111 @@ async function getEvaluationAggregates(programId) {
   };
 }
 
+async function loadProgramForEvaluationAdmin(requester, programId) {
+  if (!isSystemWideAdmin(requester) && !requester.roles?.includes('admin')) {
+    throw new ApiError(403, 'إعداد التقييم النهائي متاح لمسؤول المؤسسة فقط.', null, 'ROLE_NOT_ALLOWED');
+  }
+  const program = await prisma.training_programs.findUnique({ where: { id: programId } });
+  if (!program || program.type !== 'TRAINING_COURSE') {
+    throw new ApiError(404, 'الدورة التدريبية غير موجودة', null, 'TRAINING_PROGRAM_NOT_FOUND');
+  }
+  assertOrganizationAccess(requester, program.organization_id);
+  return program;
+}
+
+async function listEvaluationTemplates(requester, programId) {
+  const program = await loadProgramForEvaluationAdmin(requester, programId);
+  const rows = await prisma.training_evaluation_templates.findMany({
+    where: { is_active: true, OR: [{ organization_id: program.organization_id }, { organization_id: null }] },
+    orderBy: { created_at: 'desc' },
+    select: { id: true, title: true, code: true, version: true },
+  });
+  return rows;
+}
+
+async function configureProgramEvaluation(requester, programId, body = {}) {
+  const program = await loadProgramForEvaluationAdmin(requester, programId);
+  const isActive = body.is_active !== false;
+  const isRequired = isActive && body.is_required !== false;
+  const { ensureStandardTemplate } = require('./trainingEvaluation.standardTemplate');
+
+  const previous = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM training_programs WHERE id = ${programId}::uuid FOR UPDATE`;
+    const link = await tx.training_program_evaluation_links.findUnique({ where: { program_id: programId } });
+    let templateId = body.template_id || link?.template_id || null;
+    if (templateId) {
+      const template = await tx.training_evaluation_templates.findUnique({ where: { id: templateId } });
+      if (!template || (template.organization_id && template.organization_id !== program.organization_id)) {
+        throw new ApiError(404, 'قالب التقييم غير موجود', null, 'FINAL_EVALUATION_NOT_AVAILABLE');
+      }
+    } else {
+      if (!isActive) throw new ApiError(400, 'لا يوجد تقييم نهائي مرتبط بهذه الدورة.', null, 'FINAL_EVALUATION_NOT_AVAILABLE');
+      templateId = (await ensureStandardTemplate(tx, program.organization_id, requester.userId)).id;
+    }
+    if (link && link.template_id !== templateId) {
+      const started = await tx.training_evaluation_assignments.count({
+        where: { program_id: programId, status: { notIn: ['LOCKED', 'AVAILABLE'] } },
+      });
+      if (started) {
+        throw new ApiError(409, 'لا يمكن تغيير قالب التقييم بعد بدء المتدربين بالإجابة.', null, 'FINAL_EVALUATION_IN_USE');
+      }
+      await tx.training_evaluation_assignments.updateMany({
+        where: { program_id: programId },
+        data: { template_id: templateId, updated_at: new Date() },
+      });
+    }
+    await tx.training_program_evaluation_links.upsert({
+      where: { program_id: programId },
+      create: { program_id: programId, template_id: templateId, is_required: isRequired, is_active: isActive },
+      update: { template_id: templateId, is_required: isRequired, is_active: isActive, updated_at: new Date() },
+    });
+    await tx.training_requirements.upsert({
+      where: { program_id_code: { program_id: programId, code: 'EVALUATION' } },
+      create: { program_id: programId, code: 'EVALUATION', label: 'تقييم الدورة', is_required: isRequired, sort_order: 4 },
+      update: { is_required: isRequired, updated_at: new Date() },
+    });
+    return { link, templateId };
+  });
+
+  await recordAudit({
+    userId: requester.userId,
+    organizationId: program.organization_id,
+    actionType: 'FINAL_EVALUATION_CONFIGURED',
+    entityType: 'training_program',
+    entityId: programId,
+    oldValues: previous.link
+      ? { templateId: previous.link.template_id, isActive: previous.link.is_active, isRequired: previous.link.is_required }
+      : undefined,
+    newValues: { templateId: previous.templateId, isActive, isRequired },
+  });
+  return getProgramEvaluation(requester, programId);
+}
+
+async function syncEvaluationRequirement(programId, isRequired) {
+  const { ensureStandardTemplate } = require('./trainingEvaluation.standardTemplate');
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM training_programs WHERE id = ${programId}::uuid FOR UPDATE`;
+    const link = await tx.training_program_evaluation_links.findUnique({ where: { program_id: programId } });
+    if (link) {
+      await tx.training_program_evaluation_links.update({
+        where: { program_id: programId },
+        data: { is_required: isRequired, ...(isRequired ? { is_active: true } : {}), updated_at: new Date() },
+      });
+      return;
+    }
+    if (!isRequired) return;
+    const program = await tx.training_programs.findUnique({ where: { id: programId }, select: { organization_id: true } });
+    const template = await ensureStandardTemplate(tx, program.organization_id, null);
+    await tx.training_program_evaluation_links.create({
+      data: { program_id: programId, template_id: template.id, is_required: true, is_active: true },
+    });
+  });
+}
+
 module.exports = {
+  syncEvaluationRequirement,
+  listEvaluationTemplates,
+  configureProgramEvaluation,
   getProgramEvaluation,
   getEnrollmentEvaluation,
   ensureEvaluationAssignment,

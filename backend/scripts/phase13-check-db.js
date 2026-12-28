@@ -2,7 +2,7 @@
 const { PrismaClient } = require('@prisma/client');
 
 async function inspect(db) {
-  const prisma = new PrismaClient({ datasources: { db: { url: `postgresql://postgres:postgres@127.0.0.1:5432/${db}` } } });
+  const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)({ datasources: { db: { url: `postgresql://postgres:postgres@127.0.0.1:5432/${db}` } } });
   try {
     const tables = await prisma.$queryRawUnsafe(`SELECT COUNT(*)::int AS c FROM pg_tables WHERE schemaname='public'`);
     let migrations = 0;

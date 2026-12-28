@@ -33,14 +33,14 @@ export function TrainerCourseEditPage() {
 
   if (loading) {
     return (
-      <div className="page page--dashboard" dir="rtl">
+      <div className="page page--dashboard">
         <LoadingSpinner />
       </div>
     );
   }
 
   return (
-    <div className="page page--dashboard crud-page course-content-fade" dir="rtl">
+    <div className="page page--dashboard crud-page course-content-fade">
       <AdminPageHeader title="تعديل معلومات الدورة" />
       <p style={{ marginBottom: '1rem' }}>
         <Link className="link" to={`/trainer/courses/${programId}`}>

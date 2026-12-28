@@ -121,6 +121,7 @@ async function saveCategory(body) {
 function templateWriteData(body, existing = null) {
   const title = body.title != null ? String(body.title).trim() : existing?.title;
   if (!title) throw new ApiError(400, 'عنوان القالب مطلوب');
+  require('./fieldTraining.gradingAvailability').assertGradingModeSelectable(body.grading_mode, existing?.grading_mode);
   const assignmentJson = body.assignment_json || {
     specialization_rules: body.specialization_rules || existing?.assignment_json?.specialization_rules || [],
     student_assignments: body.student_assignments || existing?.assignment_json?.student_assignments || [],
@@ -348,6 +349,7 @@ async function instantiateTemplate(opportunityId, template, body, user, { tx = p
   const published = body.as_draft !== true && body.is_published !== false;
   const dueDate = dateOnly(body.due_date) || addDays(dateOnly(body.start_date), body.suggested_due_offset_days);
   const gradingMode = snapshot.grading_mode || 'MANUAL';
+  require('./fieldTraining.gradingAvailability').assertGradingModeSelectable(gradingMode);
   const count = await tx.field_training_tasks.count({ where: { opportunity_id: opportunityId } });
   let task;
   try {
@@ -749,6 +751,7 @@ async function adoptTemplateVersion(opportunityId, taskId, body, user) {
       throw new ApiError(400, 'سبب تغيير متطلبات المهمة المنشورة مطلوب');
     }
   }
+  require('./fieldTraining.gradingAvailability').assertGradingModeSelectable(snapshot.grading_mode, task.grading_mode);
   const updated = await prisma.field_training_tasks.update({
     where: { id: taskId },
     data: {

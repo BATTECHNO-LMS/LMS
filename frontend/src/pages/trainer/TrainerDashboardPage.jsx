@@ -1,3 +1,4 @@
+import { trainingDateLocale } from '../../features/training/trainingLocale.js';
 import { Link } from 'react-router-dom';
 import {
   BookOpen,
@@ -23,7 +24,7 @@ export function TrainerDashboardPage() {
 
   if (loading) {
     return (
-      <div className="page page--dashboard" dir="rtl">
+      <div className="page page--dashboard">
         <LoadingSpinner />
       </div>
     );
@@ -32,7 +33,7 @@ export function TrainerDashboardPage() {
   const firstCourseId = data?.courses?.[0]?.program?.id;
 
   return (
-    <div className="page page--dashboard" dir="rtl">
+    <div className="page page--dashboard">
       <AdminPageHeader
         title="لوحة التحكم"
         description="إدارة الدورات المسندة إليك: الجلسات، الحضور، المهمات، الاختبارات، والتقارير."
@@ -160,7 +161,7 @@ export function TrainerDashboardPage() {
                   <strong>{session.title}</strong>
                   <br />
                   <span dir="ltr">
-                    {session.starts_at ? new Date(session.starts_at).toLocaleString('ar') : '—'}
+                    {session.starts_at ? new Date(session.starts_at).toLocaleString(trainingDateLocale()) : '—'}
                   </span>
                   {session.program_id || session.programId ? (
                     <div>

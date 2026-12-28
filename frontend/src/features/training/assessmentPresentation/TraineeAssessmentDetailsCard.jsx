@@ -32,7 +32,7 @@ export function TraineeAssessmentDetailsCard({
   const metrics = buildAssessmentMetrics(mapped);
 
   return (
-    <article className="ta-assessment-card" dir="rtl" data-program-type={mapped.programType}>
+    <article className="ta-assessment-card" data-program-type={mapped.programType}>
       <AssessmentHeader
         title={mapped.title}
         typeBadgeLabel={mapped.typeBadgeLabel}
@@ -82,7 +82,7 @@ export function TraineeAssessmentDetailsCard({
  */
 export function TraineeAssessmentDetailsSkeleton() {
   return (
-    <div className="ta-assessment-skeleton" dir="rtl" aria-busy="true" aria-label="جاري التحميل">
+    <div className="ta-assessment-skeleton" aria-busy="true" aria-label="جاري التحميل">
       <div className="ta-skel ta-skel--title" />
       <div className="ta-skel ta-skel--badges" />
       <div className="ta-metrics-grid">

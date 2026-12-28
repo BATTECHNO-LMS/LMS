@@ -172,7 +172,11 @@ export function AnnouncementsPage() {
       is_pinned: Boolean(row.is_pinned),
       cta_label: row.cta_label || '',
       cta_url: row.cta_url || '',
-      target_type: firstTarget?.target_type || 'ALL_USERS',
+      target_type:
+        (row.targets || []).length > 1 || (firstTarget && !['ALL_USERS', 'ROLE'].includes(firstTarget.target_type))
+          ? 'EXISTING'
+          : firstTarget?.target_type || 'ALL_USERS',
+      existing_targets: (row.targets || []).map((target) => target.target_type),
       role_code: firstTarget?.role_code || 'student',
       channels: (row.channels || []).filter((c) => c.is_enabled !== false).map((c) => c.channel_code),
       version: row.version,
@@ -204,6 +208,7 @@ export function AnnouncementsPage() {
   async function onSave() {
     const body = buildBody(form);
     if (editingId) {
+      if (form.target_type === 'EXISTING') delete body.targets;
       if (form.version != null) body.version = form.version;
       if (form.updated_at) body.updated_at = form.updated_at;
     }
@@ -264,10 +269,10 @@ export function AnnouncementsPage() {
                 label: t('الإجراءات', 'Actions'),
                 render: (r) => (
                   <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
-                    <Button type="button" variant="outline" onClick={() => openEdit(r)}>
+                    <Button aria-label={t('تعديل', 'Edit')} title={t('تعديل', 'Edit')} type="button" variant="outline" onClick={() => openEdit(r)}>
                       <Pencil size={16} aria-hidden />
                     </Button>
-                    <Button
+                    <Button aria-label={t('نشر', 'Publish')} title={t('نشر', 'Publish')}
                       type="button"
                       variant="outline"
                       onClick={() =>
@@ -279,7 +284,7 @@ export function AnnouncementsPage() {
                     >
                       <Send size={16} aria-hidden />
                     </Button>
-                    <Button
+                    <Button aria-label={t('إيقاف مؤقت', 'Pause')} title={t('إيقاف مؤقت', 'Pause')}
                       type="button"
                       variant="outline"
                       onClick={() =>
@@ -291,7 +296,7 @@ export function AnnouncementsPage() {
                     >
                       <Pause size={16} aria-hidden />
                     </Button>
-                    <Button
+                    <Button aria-label={t('نسخ', 'Duplicate')} title={t('نسخ', 'Duplicate')}
                       type="button"
                       variant="outline"
                       onClick={() =>
@@ -303,7 +308,7 @@ export function AnnouncementsPage() {
                     >
                       <Copy size={16} aria-hidden />
                     </Button>
-                    <Button
+                    <Button aria-label={t('أرشفة', 'Archive')} title={t('أرشفة', 'Archive')}
                       type="button"
                       variant="outline"
                       onClick={() =>
@@ -358,6 +363,9 @@ export function AnnouncementsPage() {
           {currentStep === 'audience' ? (
             <div className="form-grid">
               <FormSelect id="an-target" label={t('نوع الجمهور', 'Audience type')} value={form.target_type} onChange={(e) => setForm((f) => ({ ...f, target_type: e.target.value }))}>
+                {form.existing_targets?.length && (form.existing_targets.length > 1 || !['ALL_USERS', 'ROLE'].includes(form.existing_targets[0])) ? (
+                  <option value="EXISTING">{t('الإبقاء على الجمهور الحالي', 'Keep current audience')} ({form.existing_targets.join(', ')})</option>
+                ) : null}
                 <option value="ALL_USERS">{t('كل المستخدمين', 'All users')}</option>
                 <option value="ROLE">{t('حسب الدور', 'By role')}</option>
               </FormSelect>
@@ -432,9 +440,11 @@ export function AnnouncementsPage() {
                 <li>{t('النوع', 'Type')}: {form.announcement_type}</li>
                 <li>
                   {t('الجمهور', 'Audience')}:{' '}
-                  {form.target_type === 'ROLE'
-                    ? (isArabic ? ROLE_LABELS.ar : ROLE_LABELS.en)[form.role_code]
-                    : t('كل المستخدمين', 'All users')}
+                  {form.target_type === 'EXISTING'
+                    ? form.existing_targets.join(', ')
+                    : form.target_type === 'ROLE'
+                      ? (isArabic ? ROLE_LABELS.ar : ROLE_LABELS.en)[form.role_code]
+                      : t('كل المستخدمين', 'All users')}
                 </li>
                 <li>{t('القنوات', 'Channels')}: {(form.channels || []).join(', ') || '—'}</li>
                 <li>{t('الإقرار', 'Ack')}: {form.requires_acknowledgement ? t('مطلوب', 'Required') : t('غير مطلوب', 'Not required')}</li>

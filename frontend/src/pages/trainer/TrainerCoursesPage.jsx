@@ -7,6 +7,7 @@ import { EmptyState } from '../../components/common/EmptyState.jsx';
 import { StatusBadge } from '../../components/admin/StatusBadge.jsx';
 import { DataTable } from '../../components/tables/DataTable.jsx';
 import { listTrainerCourses } from '../../features/training/trainer.service.js';
+import { courseLabel } from '../../features/training/courseManagement/courseManagementLabels.js';
 import { getApiErrorMessage } from '../../services/apiHelpers.js';
 
 export function TrainerCoursesPage() {
@@ -24,7 +25,7 @@ export function TrainerCoursesPage() {
 
   if (loading) {
     return (
-      <div className="page page--dashboard" dir="rtl">
+      <div className="page page--dashboard">
         <LoadingSpinner />
       </div>
     );
@@ -39,7 +40,7 @@ export function TrainerCoursesPage() {
   }));
 
   return (
-    <div className="page page--dashboard crud-page" dir="rtl">
+    <div className="page page--dashboard crud-page">
       <AdminPageHeader
         title="الدورات التدريبية"
         description="الدورات والدفعات المسندة إليك فقط."
@@ -66,7 +67,7 @@ export function TrainerCoursesPage() {
             {
               key: 'status',
               label: 'الحالة',
-              render: (row) => <StatusBadge variant="info">{row.status}</StatusBadge>,
+              render: (row) => <StatusBadge variant="info">{courseLabel(row.status)}</StatusBadge>,
             },
             { key: 'cohorts', label: 'التعيينات' },
           ]}

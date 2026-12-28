@@ -1,3 +1,4 @@
+import { StudentTrainingAdmissionSchedule } from '../../components/student/StudentTrainingAdmissionSchedule.jsx';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -134,6 +135,8 @@ export function StudentFieldTrainingPage() {
           <StatCard label={t('student.statPending')} value={String(stats.pending)} icon={Clock} />
           <StatCard label={t('student.statApproved')} value={String(stats.approved)} icon={CheckCircle2} />
         </AdminStatsGrid>
+
+        <StudentTrainingAdmissionSchedule quiet />
 
         {myApplications.length > 0 ? (
           <section className="ft-my-apps" aria-labelledby="ft-my-apps-title">

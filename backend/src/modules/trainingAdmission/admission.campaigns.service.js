@@ -2,8 +2,10 @@
 
 const { prisma } = require('../../config/db');
 const { ApiError } = require('../../utils/apiError');
+const v = require('./admission.validation');
 
 async function listCampaigns({ status, publicOnly } = {}) {
+  if (status && !v.CAMPAIGN_STATUS.includes(status)) throw new ApiError(400, 'Invalid campaign status');
   return prisma.admission_campaigns.findMany({
     where: {
       ...(status ? { status } : {}),
@@ -18,7 +20,7 @@ async function listCampaigns({ status, publicOnly } = {}) {
 
 async function getCampaign(id) {
   const row = await prisma.admission_campaigns.findUnique({
-    where: { id },
+    where: { id: v.parseId(id) },
     include: { pathways: { orderBy: { display_order: 'asc' } } },
   });
   if (!row) throw new ApiError(404, 'Campaign not found');
@@ -26,53 +28,81 @@ async function getCampaign(id) {
 }
 
 async function upsertCampaign(body, actorUserId) {
-  const data = {
-    code: String(body.code || '').trim(),
-    name_ar: String(body.name_ar || '').trim(),
-    name_en: String(body.name_en || '').trim(),
-    description_ar: body.description_ar || null,
-    description_en: body.description_en || null,
-    status: body.status || 'draft',
-    opens_at: body.opens_at ? new Date(body.opens_at) : null,
-    closes_at: body.closes_at ? new Date(body.closes_at) : null,
-    training_starts_on: body.training_starts_on ? new Date(body.training_starts_on) : null,
-    training_ends_on: body.training_ends_on ? new Date(body.training_ends_on) : null,
-    categories: body.categories || ['UNIVERSITY_FT'],
-    delivery_modes: body.delivery_modes || ['FACE_TO_FACE'],
-    capacity_limit: body.capacity_limit ?? null,
-    public_visible: Boolean(body.public_visible),
-    settings_json: body.settings_json || null,
-    updated_at: new Date(),
-  };
-  if (!data.code || !data.name_ar || !data.name_en) {
-    throw new ApiError(400, 'Campaign code and names are required');
+  const { id, settings_json: settings, ...input } = v.parse(v.campaignSchema, body);
+  if (input.opens_at && input.closes_at && input.closes_at <= input.opens_at) {
+    throw new ApiError(400, 'Closing date must be after the opening date');
   }
-  if (body.id) {
-    return prisma.admission_campaigns.update({ where: { id: body.id }, data });
+  if (input.training_starts_on && input.training_ends_on && input.training_ends_on < input.training_starts_on) {
+    throw new ApiError(400, 'Training end date must be after the start date');
   }
-  return prisma.admission_campaigns.create({
-    data: { ...data, created_by_id: actorUserId || null },
-  });
+  const data = { ...input, ...(settings ? { settings_json: settings } : {}), updated_at: new Date() };
+  if (id) return prisma.admission_campaigns.update({ where: { id }, data });
+  return prisma.admission_campaigns.create({ data: { ...data, created_by_id: actorUserId || null } });
+}
+
+function isCampaignOpen(c, now = Date.now()) {
+  if (c.status !== 'published' || !c.public_visible) return false;
+  if (c.opens_at && now < new Date(c.opens_at).getTime()) return false;
+  if (c.closes_at && now > new Date(c.closes_at).getTime()) return false;
+  return true;
 }
 
 async function assertCampaignOpen(campaignId) {
   const c = await getCampaign(campaignId);
-  if (c.status !== 'published' || !c.public_visible) {
+  if (!isCampaignOpen(c)) {
     throw new ApiError(400, 'Campaign is not open for applications', null, 'ADMISSION_CAMPAIGN_CLOSED');
   }
-  const now = Date.now();
-  if (c.opens_at && now < new Date(c.opens_at).getTime()) {
-    throw new ApiError(400, 'Campaign has not opened yet', null, 'ADMISSION_CAMPAIGN_CLOSED');
-  }
-  if (c.closes_at && now > new Date(c.closes_at).getTime()) {
-    throw new ApiError(400, 'Campaign is closed', null, 'ADMISSION_CAMPAIGN_CLOSED');
-  }
   return c;
+}
+
+async function listPathways() {
+  return prisma.admission_pathways.findMany({ orderBy: [{ display_order: 'asc' }, { name_ar: 'asc' }] });
+}
+
+async function upsertPathway(body) {
+  const input = v.parse(v.pathwaySchema, body);
+  const data = {
+    campaign_id: input.campaignId,
+    code: input.code,
+    name_ar: input.nameAr,
+    name_en: input.nameEn,
+    categories: input.categories,
+    delivery_modes: input.deliveryModes,
+    is_active: input.isActive,
+    updated_at: new Date(),
+  };
+  if (input.id) return prisma.admission_pathways.update({ where: { id: input.id }, data });
+  return prisma.admission_pathways.create({ data: { ...data, required_trainer_tags: [] } });
+}
+
+async function listSchools() {
+  return prisma.admission_schools.findMany({ orderBy: { name_ar: 'asc' } });
+}
+
+async function upsertSchool(body) {
+  const input = v.parse(v.schoolSchema, body);
+  const data = {
+    name_ar: input.nameAr,
+    name_en: input.nameEn,
+    governorate: input.governorate,
+    supports_btec_it: input.supportsBtecIt,
+    supports_btec_biz: input.supportsBtecBiz,
+    is_verified: input.isVerified,
+    is_active: input.isActive,
+    updated_at: new Date(),
+  };
+  if (input.id) return prisma.admission_schools.update({ where: { id: input.id }, data });
+  return prisma.admission_schools.create({ data });
 }
 
 module.exports = {
   listCampaigns,
   getCampaign,
   upsertCampaign,
+  isCampaignOpen,
   assertCampaignOpen,
+  listPathways,
+  upsertPathway,
+  listSchools,
+  upsertSchool,
 };

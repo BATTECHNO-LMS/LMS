@@ -41,10 +41,12 @@ const anyRole = authorizeRoles(
 const manage = authorizeRoles('super_admin', 'admin', 'instructor', 'trainer');
 const orgAdmin = authorizeRoles('super_admin', 'admin');
 const courseAdmin = authorizeRoles('super_admin', 'admin', 'reviewer');
+const courseStaff = authorizeRoles('super_admin', 'admin', 'instructor', 'trainer', 'reviewer');
 const learner = authorizeRoles('super_admin', 'admin', 'trainee', 'student');
 
 router.get('/student/my-programs', authenticate, learner, c.listStudentPrograms);
 router.get('/trainee/my-programs', authenticate, learner, c.listStudentPrograms);
+router.get('/trainee/certificates', authenticate, learner, c.listMyCertificates);
 router.get(
   '/trainee/programs/:programId',
   authenticate,
@@ -73,7 +75,7 @@ router.post(
 router.get(
   '/organizations/:organizationId/trainer-assignments',
   authenticate,
-  orgAdmin,
+  courseAdmin,
   validateRequest({ params: tv.organizationIdParam }),
   trainerCtrl.listOrgAssignments
 );
@@ -121,6 +123,83 @@ router.get(
   validateRequest({ params: v.programIdParam }),
   c.getProgram
 );
+router.get(
+  '/programs/:programId/management-overview',
+  authenticate,
+  courseStaff,
+  validateRequest({ params: v.programIdParam }),
+  c.getCourseOverview
+);
+router.get(
+  '/programs/:programId/search',
+  authenticate,
+  courseStaff,
+  validateRequest({ params: v.programIdParam, query: v.courseSearchQuery }),
+  c.searchCourse
+);
+router.get(
+  '/programs/:programId/activity',
+  authenticate,
+  courseAdmin,
+  validateRequest({ params: v.programIdParam, query: v.courseActivityQuery }),
+  c.listCourseActivity
+);
+router.get(
+  '/programs/:programId/roster',
+  authenticate,
+  courseStaff,
+  validateRequest({ params: v.programIdParam, query: v.courseRosterQuery }),
+  c.listProgramRoster
+);
+router.get(
+  '/programs/:programId/sessions',
+  authenticate,
+  courseStaff,
+  validateRequest({ params: v.programIdParam, query: v.courseSessionsQuery }),
+  c.listProgramSessions
+);
+router.get(
+  '/programs/:programId/trainees/:enrollmentId',
+  authenticate,
+  courseStaff,
+  validateRequest({ params: v.traineeProfileParam }),
+  c.getTraineeProfile
+);
+router.patch(
+  '/cohorts/:cohortId',
+  authenticate,
+  orgAdmin,
+  validateRequest({ params: v.cohortIdParam, body: v.updateCohortBody }),
+  c.updateCohort
+);
+router.post(
+  '/cohorts/:cohortId/enrollments/bulk',
+  authenticate,
+  orgAdmin,
+  validateRequest({ params: v.cohortIdParam, body: v.bulkEnrollBody }),
+  c.bulkEnroll
+);
+router.post(
+  '/enrollments/:enrollmentId/transfer',
+  authenticate,
+  orgAdmin,
+  validateRequest({ params: v.enrollmentIdParam, body: v.transferEnrollmentBody }),
+  c.transferEnrollment
+);
+router.post(
+  '/enrollments/:enrollmentId/cancel',
+  authenticate,
+  orgAdmin,
+  validateRequest({ params: v.enrollmentIdParam, body: v.cancelEnrollmentBody }),
+  c.cancelEnrollment
+);
+router.post(
+  '/enrollments/:enrollmentId/restore',
+  authenticate,
+  orgAdmin,
+  validateRequest({ params: v.enrollmentIdParam, body: v.cancelEnrollmentBody }),
+  c.restoreEnrollment
+);
 router.patch(
   '/programs/:programId',
   authenticate,
@@ -152,7 +231,7 @@ router.post(
 router.get(
   '/cohorts/:cohortId/enrollments',
   authenticate,
-  anyRole,
+  courseStaff,
   validateRequest({ params: v.cohortIdParam }),
   c.listEnrollments
 );
@@ -208,7 +287,7 @@ router.post(
 router.get(
   '/sessions/:sessionId/attendance',
   authenticate,
-  manage,
+  courseStaff,
   validateRequest({ params: v.sessionIdParam }),
   c.listSessionAttendance
 );
@@ -680,6 +759,20 @@ router.get(
   anyRole,
   validateRequest({ params: v.programIdParam }),
   c.getProgramEvaluation
+);
+router.get(
+  '/programs/:programId/evaluation/templates',
+  authenticate,
+  orgAdmin,
+  validateRequest({ params: v.programIdParam }),
+  c.listEvaluationTemplates
+);
+router.put(
+  '/programs/:programId/evaluation',
+  authenticate,
+  orgAdmin,
+  validateRequest({ params: v.programIdParam, body: v.configureEvaluationBody }),
+  c.configureProgramEvaluation
 );
 router.get(
   '/enrollments/:enrollmentId/evaluation',

@@ -1,0 +1,225 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+
+jobs:
+  backend-unit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run test:unit
+      # prisma validate resolves env("DATABASE_URL") but does not connect.
+      - name: Prisma schema validate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/prisma_validate_dummy
+        run: npx prisma validate
+
+  backend-empty-db-reproducibility:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NODE_ENV: test
+      JWT_SECRET: ci-test-jwt-secret-at-least-32-characters
+      AI_PROVIDER: ''
+      RESEND_API_KEY: ''
+      STORAGE_BACKEND: local
+      EMPTY_DB_BASELINE_VERSION: v1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - name: Validate baseline manifest
+        run: npm run db:validate-baseline
+      - name: Create disposable empty databases
+        run: |
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE lms_ci_prove;"
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE lms_ci_empty;"
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE lms_ci_cutoff;"
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE lms_ci_app;"
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE lms_ci_test;"
+      - name: Prove migrate deploy alone fails on empty DB
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/lms_ci_prove
+        run: npm run db:prove-empty-migrate-fails
+      - name: Drop prove database (failed migration residue)
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -c "DROP DATABASE lms_ci_prove WITH (FORCE);"
+      - name: Initialize empty schema via versioned baseline
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/lms_ci_empty
+          ALLOW_EMPTY_DB_INIT: 'true'
+        run: |
+          npm run db:init-empty
+          npm run prisma:status
+          npm run db:verify-schema
+          # Final applied count must equal repository migration dirs (30),
+          # NOT the baseline represented count (27). See CI-EMPTY-DB-MIGRATION-COUNT-001.
+          npm run db:verify-empty-migration-counts
+      - name: Prove post-cutoff migration is not falsely resolved
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/lms_ci_cutoff
+          ALLOW_EMPTY_DB_INIT: 'true'
+        run: npm run db:prove-baseline-cutoff
+      - name: Initialize integration TEST database the same way
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/lms_ci_test
+          ALLOW_EMPTY_DB_INIT: 'true'
+        run: |
+          npm run db:init-empty
+          npm run db:verify-schema
+      - name: Catalog seed + test accounts on TEST only
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/lms_ci_test
+        run: |
+          npm run seed:catalog
+          npm run seed:test-accounts
+      - name: Integration tests (guarded TEST_DATABASE_URL)
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/lms_ci_app
+          TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/lms_ci_test
+          ALLOW_TEST_DB_WRITES: 'true'
+        run: npm run test:integration
+      - name: Initialize task-system integration database
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/lms_ci_spec_tasks
+          ALLOW_EMPTY_DB_INIT: 'true'
+        run: |
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE lms_ci_spec_tasks;"
+          npm run db:init-empty
+      - name: Task-system integration tests
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/lms_ci_app
+          TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/lms_ci_spec_tasks
+          ALLOW_TEST_DB_WRITES: 'true'
+        run: npm run test:integration:tasks
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run test:unit
+      - run: npm run build
+      - name: Reject accidental source maps in dist
+        run: |
+          if find dist -name '*.map' -type f | grep -q .; then
+            echo "Source maps must not ship in production dist"
+            exit 1
+          fi
+      - name: Scan dist for secret-like patterns (names only)
+        run: |
+          if grep -RInE '(JWT_SECRET|MFA_ENCRYPTION_KEY|R2_SECRET_ACCESS_KEY|DATABASE_URL|BEGIN (RSA |OPENSSH )?PRIVATE KEY)' dist; then
+            echo "Possible secret material in frontend dist"
+            exit 1
+          fi
+          echo "No obvious secret patterns in dist"
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install pinned Gitleaks CLI
+        run: |
+          curl -fsSL -o /tmp/gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz
+          echo "9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c  /tmp/gitleaks.tgz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tgz -C /tmp gitleaks
+          sudo install -m 0755 /tmp/gitleaks /usr/local/bin/gitleaks
+          gitleaks version
+      - name: Gitleaks current tree
+        run: gitleaks dir . --config .gitleaks.toml --redact --verbose --exit-code 1
+      - name: Gitleaks introduced commits
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -z "$BASE_SHA" ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            BASE_SHA="$(git rev-parse "$HEAD_SHA~1")"
+          fi
+          gitleaks git . --log-opts="$BASE_SHA..$HEAD_SHA" --config .gitleaks.toml --redact --verbose --exit-code 1
+      - name: Gitleaks full history
+        run: |
+          gitleaks git . --config .gitleaks.toml --redact --exit-code 0 --report-format json --report-path /tmp/gitleaks-history.json
+          # Known unresolved historical exposure. It stays reported here and is tracked as a
+          # release blocker until the owner confirms rotation. Any other finding fails the job.
+          KNOWN="e4f58d6be8dce5fb13bf8d1288d1bd990c048f77:backend/env.example:database-url-with-password:4"
+          jq -r '.[] | .Fingerprint' /tmp/gitleaks-history.json > /tmp/gitleaks-findings.txt
+          status=0
+          while IFS= read -r finding; do
+            if [ "$finding" = "$KNOWN" ]; then
+              echo "::warning title=Unresolved historical credential exposure::$finding"
+              echo "Unresolved historical credential exposure: \`$finding\`" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error title=Secret found in history::$finding"
+              status=1
+            fi
+          done < /tmp/gitleaks-findings.txt
+          exit $status
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    # Advisory until Phase 4 exception register + safe upgrades land; still surfaces in CI logs.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Backend npm audit (high+)
+        working-directory: backend
+        run: npm audit --audit-level=high
+      - name: Frontend npm audit (high+)
+        if: ${{ !cancelled() }}
+        working-directory: frontend
+        run: npm audit --audit-level=high
+
+  sast-semgrep:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Semgrep OWASP (advisory until tuned)
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: p/owasp-top-ten

@@ -114,6 +114,103 @@
   border: 1px solid rgba(19, 45, 74, 0.1);
 }
 
+.ta-admin__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: end;
+  margin-bottom: 1.25rem;
+}
+
+.ta-admin__field {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #132d4a;
+  min-width: 0;
+}
+
+.ta-admin__field input,
+.ta-admin__field select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ta-admin__field--wide,
+.ta-admin__form > .ta-admin__row-actions {
+  grid-column: 1 / -1;
+}
+
+.ta-admin__toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.ta-admin__toggles label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.ta-admin__form .ta-admin__toggles input {
+  width: auto;
+  min-height: 0;
+}
+
+.ta-admin__filters input,
+.ta-admin__row-actions select {
+  min-height: 2.2rem;
+  border-radius: 10px;
+  border: 1px solid rgba(19, 45, 74, 0.14);
+  padding: 0.35rem 0.65rem;
+  background: #fff;
+}
+
+.ta-admin__row-actions {
+  align-items: center;
+}
+
+.ta-admin__list .ta-admin__item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ta-admin__item .ta-admin__row-actions {
+  margin-bottom: 0;
+}
+
+.ta-admin__detail {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid rgba(19, 45, 74, 0.14);
+  border-radius: 14px;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ta-admin__detail dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.ta-admin__detail dt {
+  font-size: 0.78rem;
+  color: rgba(19, 45, 74, 0.65);
+}
+
+.ta-admin__detail dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 768px) {
   .ta-admin__tabs {
     overflow-x: auto;

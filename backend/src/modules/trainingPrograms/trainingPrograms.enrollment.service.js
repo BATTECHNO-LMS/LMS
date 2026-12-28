@@ -45,6 +45,20 @@ async function enrollUser(requester, cohortId, body, { skipAudit = false } = {})
   }
 
   const status = body.status || (body.invite ? 'INVITED' : 'ACTIVE');
+  const management = require('./trainingCourseManagement.service');
+  const existingSeat = await prisma.training_enrollments.findUnique({
+    where: { cohort_id_user_id: { cohort_id: cohortId, user_id: body.user_id } },
+    select: { id: true, status: true },
+  });
+  if (cohort.program_id && !['WITHDRAWN', 'REJECTED'].includes(status)) {
+    await management.assertNoActiveProgramEnrollment(cohort.program_id, body.user_id, {
+      exceptEnrollmentId: existingSeat?.id,
+    });
+  }
+  if (['APPROVED', 'ACTIVE', 'REQUIREMENTS_COMPLETED', 'COMPLETED', 'NOT_COMPLETED'].includes(status)) {
+    const alreadySeated = existingSeat && ['APPROVED', 'ACTIVE', 'REQUIREMENTS_COMPLETED', 'COMPLETED', 'NOT_COMPLETED'].includes(existingSeat.status);
+    if (!alreadySeated) await management.assertCapacityAvailable(cohort, 1);
+  }
   const previousEnrollment = skipAudit
     ? null
     : await prisma.training_enrollments.findUnique({
@@ -124,11 +138,23 @@ async function listEnrollments(requester, cohortId) {
     where: { cohort_id: cohortId },
     orderBy: { created_at: 'desc' },
   });
+  const userIds = [...new Set(rows.map((r) => r.user_id))];
+  const users = userIds.length
+    ? await prisma.users.findMany({
+        where: { id: { in: userIds } },
+        select: { id: true, full_name: true, email: true },
+      })
+    : [];
+  const userMap = new Map(users.map((u) => [u.id, u]));
   return rows.map((r) => ({
     id: r.id,
     userId: r.user_id,
+    userName: userMap.get(r.user_id)?.full_name || null,
+    fullName: userMap.get(r.user_id)?.full_name || null,
+    email: userMap.get(r.user_id)?.email || null,
     status: r.status,
     statusReason: r.status_reason,
+    enrolledAt: r.created_at,
   }));
 }
 
