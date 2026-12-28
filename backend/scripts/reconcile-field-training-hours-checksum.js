@@ -94,7 +94,7 @@ async function runReconciliation() {
   assertProductionDatabaseUrl(process.env.DATABASE_URL);
   const NEW = loadNewChecksum();
 
-  const p = new PrismaClient();
+  const p = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
   try {
     const result = await p.$transaction(async (tx) => {
       const before = await assertPreWriteState(tx);

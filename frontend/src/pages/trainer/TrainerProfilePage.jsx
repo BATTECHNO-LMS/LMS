@@ -7,7 +7,7 @@ export function TrainerProfilePage() {
   const { user } = useAuth();
 
   return (
-    <div className="page page--dashboard" dir="rtl">
+    <div className="page page--dashboard">
       <AdminPageHeader title="الملف الشخصي" description="بيانات حساب المدرب في بوابة المؤسسات." />
       <SectionCard title="البيانات الأساسية">
         <dl className="detail-list">

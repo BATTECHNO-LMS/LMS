@@ -44,7 +44,7 @@ export function EvaluationAnalyticsPanel({ evaluation, learning = null }) {
   const l2 = learning || {};
 
   return (
-    <div className="eval-analytics" dir="rtl">
+    <div className="eval-analytics">
       <div className="eval-analytics__status-row">
         <StatusBadge variant={evaluation.isActive ? 'success' : 'muted'}>
           {evaluation.isActive ? 'نشط' : 'غير نشط'}

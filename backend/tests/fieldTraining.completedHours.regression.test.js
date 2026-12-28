@@ -146,7 +146,7 @@ test('database has completed_training_hours and legacy rows default to 0', async
   }
 
   const { PrismaClient } = require('@prisma/client');
-  const prisma = new PrismaClient();
+  const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
   try {
     const cols = await prisma.$queryRawUnsafe(`
       SELECT column_name, data_type, column_default, is_nullable

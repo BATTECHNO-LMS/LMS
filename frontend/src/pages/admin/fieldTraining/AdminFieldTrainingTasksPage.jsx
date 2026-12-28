@@ -47,8 +47,8 @@ import {
 } from './components/TaskAssignmentScopeSection.jsx';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fieldTrainingKeys } from '../../../features/fieldTraining/hooks/fieldTrainingQueryKeys.js';
-import { getApiErrorMessage, unwrapApiData } from '../../../services/apiHelpers.js';
-import { apiClient } from '../../../services/apiClient.js';
+import { getApiErrorMessage } from '../../../services/apiHelpers.js';
+import { fetchOpportunityAssessments } from '../../../features/fieldTraining/fieldTraining.service.js';
 import {
   TaskTypeAndSubmissionFields,
   emptySubmissionForm,
@@ -66,6 +66,7 @@ import {
   resolveTaskGradingMode,
   gradingModeLabelKey,
 } from '../../../features/fieldTraining/fieldTrainingGrading.js';
+import { GradingModeSelect } from './components/GradingModeSelect.jsx';
 
 function isPastDue(dateStr) {
   if (!dateStr) return false;
@@ -168,11 +169,10 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
 
   useEffect(() => {
     if (!id) return;
-    apiClient
-      .get(`${listBase}/${id}/assessments`)
-      .then((res) => setAssessments(unwrapApiData(res)?.assessments || unwrapApiData(res) || []))
+    fetchOpportunityAssessments(id, { asInstructor: isInstructor })
+      .then((data) => setAssessments(data?.assessments || data || []))
       .catch(() => setAssessments([]));
-  }, [id, listBase]);
+  }, [id, isInstructor]);
 
   const submissionCountByTask = useMemo(() => {
     const map = {};
@@ -471,19 +471,7 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
               <label className="form-field__label" htmlFor="ft-task-grading-mode">
                 {t('tasks.gradingMode')}
               </label>
-              <select
-                id="ft-task-grading-mode"
-                className="form-field__control"
-                value={gradingMode}
-                onChange={(e) => setGradingMode(e.target.value)}
-              >
-                <option value={GRADING_MODES.AI}>{t('tasks.gradingModes.AI')}</option>
-                <option value={GRADING_MODES.MANUAL}>{t('tasks.gradingModes.MANUAL')}</option>
-                <option value={GRADING_MODES.AUTOMATED}>{t('tasks.gradingModes.AUTOMATED')}</option>
-                <option value={GRADING_MODES.HYBRID}>{t('tasks.gradingModes.HYBRID')}</option>
-                <option value={GRADING_MODES.LIVE}>{t('tasks.gradingModes.LIVE')}</option>
-                <option value={GRADING_MODES.NONE}>{t('tasks.gradingModes.NONE')}</option>
-              </select>
+              <GradingModeSelect id="ft-task-grading-mode" value={gradingMode} onChange={setGradingMode} apiScope={apiScope} />
               <p className="form-field__hint">{t('tasks.gradingModeHelp')}</p>
             </div>
             <div className="form-field">
@@ -695,18 +683,12 @@ export function AdminFieldTrainingTasksPage({ apiScope = 'admin' } = {}) {
                             />
                             <div className="form-field">
                               <label className="form-field__label">{t('tasks.gradingMode')}</label>
-                              <select
-                                className="form-field__control"
+                              <GradingModeSelect
                                 value={editGradingMode}
-                                onChange={(e) => setEditGradingMode(e.target.value)}
-                              >
-                                <option value={GRADING_MODES.AI}>{t('tasks.gradingModes.AI')}</option>
-                                <option value={GRADING_MODES.MANUAL}>{t('tasks.gradingModes.MANUAL')}</option>
-                                <option value={GRADING_MODES.AUTOMATED}>{t('tasks.gradingModes.AUTOMATED')}</option>
-                                <option value={GRADING_MODES.HYBRID}>{t('tasks.gradingModes.HYBRID')}</option>
-                                <option value={GRADING_MODES.LIVE}>{t('tasks.gradingModes.LIVE')}</option>
-                                <option value={GRADING_MODES.NONE}>{t('tasks.gradingModes.NONE')}</option>
-                              </select>
+                                onChange={setEditGradingMode}
+                                apiScope={apiScope}
+                                currentMode={resolveTaskGradingMode(task)}
+                              />
                             </div>
                             {editGradingMode === GRADING_MODES.NONE ? (
                               <p className="form-field__hint">{t('tasks.noGradingNotice')}</p>

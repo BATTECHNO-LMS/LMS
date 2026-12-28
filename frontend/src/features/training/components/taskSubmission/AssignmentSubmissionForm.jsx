@@ -1,3 +1,4 @@
+import { trainingDateLocale } from '../../trainingLocale.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -262,12 +263,12 @@ export function AssignmentSubmissionForm({ task, onSubmitted, disabled = false, 
   }
 
   const inputId = `task-files-${taskId}`;
-  const dueText = task?.dueAt ? new Date(task.dueAt).toLocaleString('ar') : null;
+  const dueText = task?.dueAt ? new Date(task.dueAt).toLocaleString(trainingDateLocale()) : null;
   const attemptsLeft =
     task?.maxAttempts != null ? Math.max(0, Number(task.maxAttempts) - Number(task.attemptCount || 0)) : null;
 
   return (
-    <form className="task-submit" dir="rtl" onSubmit={goToConfirm} noValidate>
+    <form className="task-submit" onSubmit={goToConfirm} noValidate>
       <div className="task-submit__head">
         <h4 className="task-submit__title">{title}</h4>
         <ul className="task-submit__limits" aria-label="حدود الرفع">

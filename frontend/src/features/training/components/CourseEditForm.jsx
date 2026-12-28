@@ -153,7 +153,7 @@ export function CourseEditForm({ course, programId, allowStatus = true, onSaved,
   }
 
   return (
-    <form className="crud-form course-edit-form course-content-fade" onSubmit={onSubmit} dir="rtl">
+    <form className="crud-form course-edit-form course-content-fade" onSubmit={onSubmit}>
       {error ? (
         <p className="form-field__error" role="alert">
           {error}

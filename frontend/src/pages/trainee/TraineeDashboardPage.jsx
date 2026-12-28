@@ -1,3 +1,4 @@
+import { StudentTrainingAdmissionSchedule } from '../../components/student/StudentTrainingAdmissionSchedule.jsx';
 import { Link } from 'react-router-dom';
 import { BookOpen, Award, Bell } from 'lucide-react';
 import { AdminPageHeader } from '../../components/admin/AdminPageHeader.jsx';
@@ -20,7 +21,7 @@ export function TraineeDashboardPage() {
   const completed = items.filter((i) => i.status === 'COMPLETED');
 
   return (
-    <div className="page page--dashboard" dir="rtl">
+    <div className="page page--dashboard">
       <AdminPageHeader
         title="لوحة المتدرب"
         description={`مرحباً ${user?.name || roleLabel} — تابع دوراتك وتقدمك في بوابة المؤسسات.`}
@@ -32,6 +33,8 @@ export function TraineeDashboardPage() {
           {error}
         </p>
       ) : null}
+
+      <StudentTrainingAdmissionSchedule quiet />
 
       {loading ? <LoadingSpinner /> : null}
 

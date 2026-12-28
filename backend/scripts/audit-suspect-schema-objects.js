@@ -1,7 +1,7 @@
 'use strict';
 require('dotenv').config();
 const { PrismaClient } = require('@prisma/client');
-const prisma = new PrismaClient();
+const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
 
 const suspects = [
   'specialties',

@@ -45,7 +45,7 @@ async function main() {
   const repositoryNames = listValidMigrationDirs(migrationsDir);
   const repositoryMigrationCount = repositoryNames.length;
 
-  const prisma = new PrismaClient();
+  const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
   try {
     const appliedRows = await prisma.$queryRawUnsafe(`
       SELECT migration_name

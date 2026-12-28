@@ -84,6 +84,16 @@ export async function commitAdmissionSchedule(body) {
   return unwrapApiData(res);
 }
 
+export async function fetchAdmissionResource(resource) {
+  const res = await apiClient.get(`${endpoints.adminTrainingAdmission.base}/${resource}`);
+  return unwrapApiData(res);
+}
+
+export async function saveAdmissionResource(resource, body, method = 'put') {
+  const res = await apiClient[method](`${endpoints.adminTrainingAdmission.base}/${resource}`, body);
+  return unwrapApiData(res);
+}
+
 export async function fetchMyTrainingAdmission() {
   const res = await apiClient.get(endpoints.studentTrainingAdmission.mine);
   return unwrapApiData(res);

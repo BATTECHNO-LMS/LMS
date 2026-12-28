@@ -710,6 +710,7 @@ router.delete('/tasks/:taskId/reference-materials/:materialId', authenticate, in
 router.get('/submissions/:submissionId/grading-workspace', authenticate, instructorOnly, validateRequest({ params: submissionIdParamSchema }), rubricController.gradingWorkspace);
 router.put('/submissions/:submissionId/grading-draft', authenticate, instructorOnly, validateRequest({ params: submissionIdParamSchema }), rubricController.saveDraft);
 router.post('/submissions/:submissionId/grading-publish', authenticate, instructorOnly, validateRequest({ params: submissionIdParamSchema }), rubricController.publishGrade);
+router.get('/grading-modes/availability', authenticate, instructorOnly, assistedEvaluationController.getGradingAvailability);
 router.get('/submissions/:submissionId/assisted-evaluation', authenticate, instructorOnly, validateRequest({ params: submissionIdParamSchema }), assistedEvaluationController.getAdminEvaluation);
 router.post('/submissions/:submissionId/assisted-evaluation', authenticate, instructorOnly, validateRequest({ params: submissionIdParamSchema }), assistedEvaluationController.requestEvaluation);
 router.post('/submissions/:submissionId/automated-results', authenticate, instructorOnly, validateRequest({ params: submissionIdParamSchema }), assistedEvaluationController.saveAutomatedResults);

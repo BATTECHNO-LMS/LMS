@@ -31,7 +31,7 @@ export function SubmissionFileList({ submissionId, files = [], hasLegacyFile = f
   }
 
   return (
-    <div className="task-file-list" dir="rtl">
+    <div className="task-file-list">
       {list.length && !hideSummary ? (
         <p className="task-file-list__summary">
           {list.length} {list.length === 1 ? 'ملف' : 'ملفات'} · <FileSize bytes={totalBytes} />

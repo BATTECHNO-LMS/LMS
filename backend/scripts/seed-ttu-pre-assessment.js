@@ -18,7 +18,7 @@ const {
   validateAssessmentQuestions,
 } = require('../src/modules/fieldTraining/fieldTraining.assessmentQuestions');
 
-const prisma = new PrismaClient();
+const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
 const APPLY = process.argv.includes('--apply');
 
 const OPPORTUNITY_TITLE =

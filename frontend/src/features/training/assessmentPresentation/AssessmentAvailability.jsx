@@ -16,7 +16,7 @@ export function AssessmentAvailability({ opensAtLabel, closesAtLabel, title = '�
           </span>
           <div>
             <p className="ta-availability__label">يفتح في</p>
-            <p className="ta-availability__value" dir="rtl">
+            <p className="ta-availability__value">
               {opensAtLabel || 'غير محدد'}
             </p>
           </div>
@@ -27,7 +27,7 @@ export function AssessmentAvailability({ opensAtLabel, closesAtLabel, title = '�
           </span>
           <div>
             <p className="ta-availability__label">يغلق في</p>
-            <p className="ta-availability__value" dir="rtl">
+            <p className="ta-availability__value">
               {closesAtLabel || 'غير محدد'}
             </p>
           </div>

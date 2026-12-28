@@ -93,9 +93,21 @@ async function start() {
   assertProductionConfig();
   assertMfaConfig();
   warnDevStorageAiConfig();
-  if (!env.DATABASE_URL) {
+  const guard = require('./config/databaseGuard');
+  if (!guard.isProductionServer()) {
+    if (!env.DATABASE_URL) {
+      // eslint-disable-next-line no-console
+      console.error(
+        'DATABASE_URL for an isolated local development database is required.' +
+          (process.env.EPROJECTO_REMOTE_DOTENV_DB_IGNORED === '1'
+            ? ' A remote database URL in backend/.env was ignored.'
+            : '')
+      );
+      process.exit(1);
+    }
+    const verified = await guard.verifyLocalDatabaseConnection(prisma, env.DATABASE_URL);
     // eslint-disable-next-line no-console
-    console.warn('DATABASE_URL is not set; starting without a database connection.');
+    console.log(`Connected to isolated local database ${verified.database}.`);
   } else {
     await prisma.$connect();
     // eslint-disable-next-line no-console
@@ -116,7 +128,7 @@ async function start() {
     // eslint-disable-next-line no-console
     console.log(`${signal} received; closing HTTP server and database pool.`);
     require('./modules/auth/authSession.service').stopSessionSweeper();
-    require('./modules/fieldTraining/fieldTraining.aiEvaluation.service').stopEvaluationWorker();
+    await require('./modules/fieldTraining/fieldTraining.aiEvaluation.service').stopEvaluationWorker();
     await new Promise((resolve, reject) => {
       server.close((err) => (err ? reject(err) : resolve()));
     });

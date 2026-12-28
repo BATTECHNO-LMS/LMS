@@ -1,3 +1,4 @@
+import { getCurrentLocale } from '../utils/locale.js';
 import {
   LayoutDashboard,
   Layers,
@@ -140,6 +141,33 @@ function resolveRoleNavLabel(role, item, tNav) {
  * @param {{ role?: string, permissions?: string[] } | null | undefined} user
  * @param {Function} tNav - `useTranslation('navigation').t`
  */
+const INSTITUTION_LABELS_EN = {
+  'لوحة التحكم': 'Dashboard',
+  'دوراتي التدريبية': 'My training courses',
+  'الشهادات': 'Certificates',
+  'الإشعارات': 'Notifications',
+  'دليل المتدرب': 'Trainee guide',
+  'الدعم': 'Support',
+  'الملف الشخصي': 'Profile',
+  'لوحة المتدرب': 'Trainee dashboard',
+  'الدورات التدريبية': 'Training courses',
+  'الدفعات': 'Cohorts',
+  'الجلسات': 'Sessions',
+  'الحضور': 'Attendance',
+  'الاختبارات': 'Assessments',
+  'المهمات': 'Tasks',
+  'التقدم والساعات': 'Progress and hours',
+  'دليل المدرب': 'Trainer guide',
+  'لوحة المدرب': 'Trainer dashboard',
+  'دوراتي المسندة': 'My assigned courses',
+  'الجلسات والحضور': 'Sessions and attendance',
+  'المهمات والتسليمات': 'Tasks and submissions',
+  'نتائج المتدربين': 'Trainee results',
+  'لوحة مراجع المؤسسة': 'Institution reviewer dashboard',
+  'تقارير المؤسسة': 'Institution reports',
+  'المتدربون': 'Trainees',
+};
+
 function applyInstitutionLabelOverrides(role, items, organizationType) {
   if (organizationType !== 'INSTITUTION') return items;
   const overrides = {
@@ -195,9 +223,12 @@ function applyInstitutionLabelOverrides(role, items, organizationType) {
     },
   };
   const map = overrides[role] || {};
-  return items.map((item) =>
-    map[item.labelKey] ? { ...item, label: map[item.labelKey] } : item
-  );
+  const english = getCurrentLocale() === 'en';
+  return items.map((item) => {
+    const label = map[item.labelKey];
+    if (!label) return item;
+    return { ...item, label: english ? INSTITUTION_LABELS_EN[label] || item.label : label };
+  });
 }
 
 export function getDashboardNavGroups(user, tNav) {

@@ -27,7 +27,7 @@ const {
   gradeCorrectCount,
 } = require('../src/modules/fieldTraining/fieldTraining.zarqaPreAssessment');
 
-const prisma = new PrismaClient();
+const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
 const APPLY = process.argv.includes('--apply');
 
 async function resolveTarget() {

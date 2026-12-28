@@ -251,10 +251,12 @@ async function assignTrainerToCourse(requester, organizationId, body) {
     actionType: existing ? 'TRAINER_ASSIGNMENT_UPDATED' : 'TRAINER_ASSIGNED',
     entityType: 'training_trainer_assignment',
     entityId: row.id,
+    oldValues: existing ? { is_lead_trainer: existing.is_lead_trainer } : undefined,
     newValues: {
       trainerUserId: body.trainer_user_id,
       programId: program.id,
       cohortId,
+      is_lead_trainer: row.is_lead_trainer,
     },
   });
 
@@ -722,7 +724,8 @@ async function assertTrainerCanAccessProgram(requester, programId, permissionKey
 }
 
 async function listOrganizationTrainerAssignments(requester, organizationId) {
-  requireOrgAdmin(requester, organizationId);
+  if (requester.roles?.includes('reviewer')) assertOrganizationAccess(requester, organizationId);
+  else requireOrgAdmin(requester, organizationId);
   const rows = await prisma.training_trainer_assignments.findMany({
     where: { organization_id: organizationId },
     orderBy: { assigned_at: 'desc' },

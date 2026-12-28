@@ -42,14 +42,16 @@ RUN fc-cache -f || true \
 
 USER node
 
+ARG RELEASE_REVISION=
+ENV RELEASE_REVISION=$RELEASE_REVISION
 ENV NODE_ENV=production
 ENV PORT=4000
 ENV UPLOAD_DIR=/app/uploads
 
 EXPOSE 4000
 
-# `npm start` runs `prisma migrate deploy` then the API (see scripts/start-production.js).
-# Containers must never run `prisma migrate dev` / create migrations at boot.
+# `npm start` verifies applied migrations, then starts the API (see scripts/start-production.js).
+# Migrations run only through the controlled scripts/release-migrate.js step.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=5 \
   CMD wget -qO- http://127.0.0.1:4000/health || exit 1
 

@@ -5,6 +5,7 @@
 const path = require('path');
 const { spawnSync } = require('child_process');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+require('../src/config/databaseGuard').assertLocalDatabase(process.env.DATABASE_URL);
 
 const backendRoot = path.join(__dirname, '..');
 const prismaCli = path.join(backendRoot, 'node_modules', 'prisma', 'build', 'index.js');

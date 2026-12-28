@@ -1,3 +1,4 @@
+import { trainingDateLocale } from '../../trainingLocale.js';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Bar,
@@ -110,7 +111,7 @@ export function CourseReportDashboard({ programId, cohortId, canGenerate = false
 
   if (notFound) {
     return (
-      <div className="training-report-hub" dir="rtl">
+      <div className="training-report-hub">
         <ReportTypeTabs types={managerTypes} active={reportType} onChange={setReportType} />
         <EmptyState
           title="لم يُنشأ هذا التقرير بعد"
@@ -129,7 +130,7 @@ export function CourseReportDashboard({ programId, cohortId, canGenerate = false
 
   if (error && !report) {
     return (
-      <div className="training-report-hub" dir="rtl">
+      <div className="training-report-hub">
         <p className="form-field__error" role="alert">
           {error}
         </p>
@@ -160,7 +161,7 @@ export function CourseReportDashboard({ programId, cohortId, canGenerate = false
   ].filter((d) => d.value != null);
 
   return (
-    <div className="training-report-hub" dir="rtl">
+    <div className="training-report-hub">
       <ReportTypeTabs types={managerTypes} active={reportType} onChange={setReportType} />
 
       <header className="training-report-hub__header">
@@ -174,7 +175,7 @@ export function CourseReportDashboard({ programId, cohortId, canGenerate = false
               {isStale ? 'بيانات أحدث متاحة — إصدار سابق' : `الإصدار ${report.version}`}
             </StatusBadge>
             <span className="training-report-hub__freshness">
-              آخر توليد: {report.generatedAt ? new Date(report.generatedAt).toLocaleString('ar') : '—'}
+              آخر توليد: {report.generatedAt ? new Date(report.generatedAt).toLocaleString(trainingDateLocale()) : '—'}
             </span>
           </div>
         </div>
@@ -329,7 +330,7 @@ export function CourseReportDashboard({ programId, cohortId, canGenerate = false
               <li key={h.id}>
                 <span>v{h.version}</span>
                 <span>{h.referenceCode || h.id.slice(0, 8)}</span>
-                <span>{h.generatedAt ? new Date(h.generatedAt).toLocaleString('ar') : '—'}</span>
+                <span>{h.generatedAt ? new Date(h.generatedAt).toLocaleString(trainingDateLocale()) : '—'}</span>
                 <StatusBadge variant={h.isLatest ? 'success' : 'muted'}>{h.status}</StatusBadge>
               </li>
             ))}

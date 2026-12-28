@@ -30,7 +30,7 @@ export function ReportExportActions({ reportId, disabled = false }) {
   }
 
   return (
-    <div className="report-export-actions" dir="rtl">
+    <div className="report-export-actions">
       <Button
         type="button"
         variant="primary"

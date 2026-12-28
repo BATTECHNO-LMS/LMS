@@ -4,6 +4,7 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { authenticate } = require('../../middlewares/auth.middleware');
 const { authorizeRoles } = require('../../middlewares/authorization.middleware');
+const { env } = require('../../config/env');
 const ctrl = require('./admission.controller');
 
 const publicRouter = express.Router();
@@ -28,7 +29,8 @@ publicRouter.get('/config', ctrl.getConfig);
 publicRouter.post('/applications', submitLimiter, ctrl.submit);
 publicRouter.post('/applications/track', trackLimiter, ctrl.track);
 
-const staff = authorizeRoles('super_admin', 'admin');
+// Admission data is a single platform-wide pool, so only platform administrators may manage it.
+const staff = authorizeRoles(env.SUPER_ADMIN_ROLE_CODE);
 
 adminRouter.use(authenticate, staff);
 adminRouter.get('/overview', ctrl.adminOverview);
@@ -42,6 +44,15 @@ adminRouter.get('/groups', ctrl.adminListGroups);
 adminRouter.put('/groups', ctrl.adminUpsertGroup);
 adminRouter.get('/rooms', ctrl.adminListRooms);
 adminRouter.put('/rooms', ctrl.adminUpsertRoom);
+adminRouter.get('/pathways', ctrl.adminListPathways);
+adminRouter.put('/pathways', ctrl.adminUpsertPathway);
+adminRouter.get('/schools', ctrl.adminListSchools);
+adminRouter.put('/schools', ctrl.adminUpsertSchool);
+adminRouter.get('/trainers', ctrl.adminListTrainers);
+adminRouter.put('/trainers', ctrl.adminUpsertTrainer);
+adminRouter.get('/sessions', ctrl.adminListSessions);
+adminRouter.post('/sessions', ctrl.adminCreateSession);
+adminRouter.post('/sessions/:id/cancel', ctrl.adminCancelSession);
 adminRouter.post('/scheduling/preview', ctrl.adminSchedulePreview);
 adminRouter.post('/scheduling/commit', ctrl.adminScheduleCommit);
 

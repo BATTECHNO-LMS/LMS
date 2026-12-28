@@ -58,3 +58,35 @@ export async function cancelEnrollment(enrollmentId, body) {
   const res = await apiClient.post(`${base}/enrollments/${enrollmentId}/cancel`, body);
   return unwrapApiData(res);
 }
+
+export async function listFullProgramRoster(programId, params = {}) {
+  const items = [];
+  for (let page = 1; page <= 100; page += 1) {
+    const data = await listProgramRoster(programId, { ...params, page, limit: 50 });
+    const rows = data?.items || [];
+    items.push(...rows);
+    if (rows.length < 50 || items.length >= (data?.total || 0)) break;
+  }
+  return items;
+}
+
+export async function restoreEnrollment(enrollmentId, body) {
+  const res = await apiClient.post(`${base}/enrollments/${enrollmentId}/restore`, body);
+  return unwrapApiData(res);
+}
+
+export async function listEvaluationTemplates(programId) {
+  const res = await apiClient.get(`${base}/programs/${programId}/evaluation/templates`);
+  const data = unwrapApiData(res);
+  return Array.isArray(data) ? data : [];
+}
+
+export async function configureProgramEvaluation(programId, body) {
+  const res = await apiClient.put(`${base}/programs/${programId}/evaluation`, body);
+  return unwrapApiData(res);
+}
+
+export async function reopenEvaluation(assignmentId, reason) {
+  const res = await apiClient.post(`${base}/evaluation-assignments/${assignmentId}/reopen`, { reason });
+  return unwrapApiData(res);
+}

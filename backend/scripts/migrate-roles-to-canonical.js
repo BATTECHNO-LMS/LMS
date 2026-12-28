@@ -26,7 +26,7 @@ const {
   ROLE_META,
 } = require('../src/utils/roleCanon');
 
-const prisma = new PrismaClient();
+const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
 
 const args = new Set(process.argv.slice(2));
 const APPLY = args.has('--apply');

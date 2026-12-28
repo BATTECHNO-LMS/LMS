@@ -10,6 +10,7 @@ const path = require('path');
 const fs = require('fs');
 const { spawnSync } = require('child_process');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+require('../src/config/databaseGuard').assertLocalDatabase(process.env.DATABASE_URL);
 const { PrismaClient } = require('@prisma/client');
 const { loadManifest, validateBaselineManifest } = require('./lib/baselineManifest');
 
@@ -94,7 +95,7 @@ async function main() {
 
     run(process.execPath, [path.join(__dirname, 'db-init-empty.js')]);
 
-    const prisma = new PrismaClient();
+    const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
     try {
       const applied = await prisma.$queryRawUnsafe(`
         SELECT migration_name FROM "_prisma_migrations"

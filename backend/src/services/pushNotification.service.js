@@ -55,7 +55,10 @@ function ensureInitialized() {
   initAttempted = true;
 
   const pushEnabledFlag = String(process.env.FIREBASE_PUSH_ENABLED || '').trim().toLowerCase();
-  if (pushEnabledFlag !== 'true' && pushEnabledFlag !== '1') {
+  if (
+    require('../config/databaseGuard').isTestProcess() ||
+    (pushEnabledFlag !== 'true' && pushEnabledFlag !== '1')
+  ) {
     enabled = false;
     return;
   }

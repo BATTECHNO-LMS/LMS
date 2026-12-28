@@ -120,9 +120,9 @@ function assertTestDatabaseWriteSafety(env = process.env) {
     host.endsWith('.neon.tech') ||
     host.endsWith('.neon.tech.') ||
     host.includes('neon.tech');
-  if (looksLikeManagedProd && !isExplicitTrue(env.ALLOW_NEON_TEST_DATABASE)) {
+  if (looksLikeManagedProd) {
     throw new Error(
-      'Test DB writes blocked: TEST_DATABASE_URL looks like a Neon/managed host; use local Postgres for tests, or set ALLOW_NEON_TEST_DATABASE=true only for an approved isolated Neon branch (never production).'
+      'Test DB writes blocked: TEST_DATABASE_URL looks like a Neon/managed host; use local Postgres for tests.'
     );
   }
 

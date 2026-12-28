@@ -1,3 +1,4 @@
+import { trainingDateLocale } from '../../trainingLocale.js';
 import { CalendarClock, FileDown, MessageSquareQuote, Paperclip } from 'lucide-react';
 import { StatusBadge } from '../../../../components/admin/StatusBadge.jsx';
 import { AssignmentSubmissionForm } from './AssignmentSubmissionForm.jsx';
@@ -17,7 +18,7 @@ const STATUS_VARIANT = {
 };
 
 function formatDateTime(value) {
-  return value ? new Date(value).toLocaleString('ar') : '—';
+  return value ? new Date(value).toLocaleString(trainingDateLocale()) : '—';
 }
 
 /**

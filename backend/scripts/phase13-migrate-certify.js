@@ -51,7 +51,7 @@ function listMigrationDirs() {
 }
 
 async function databaseHasTables(dbName) {
-  const prisma = new PrismaClient({ datasources: { db: { url: LOCAL_URL(dbName) } } });
+  const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)({ datasources: { db: { url: LOCAL_URL(dbName) } } });
   try {
     const tables = await prisma.$queryRawUnsafe(
       `SELECT tablename FROM pg_tables WHERE schemaname = 'public'`
@@ -84,7 +84,7 @@ async function applyBaselineOnly(dbName) {
 async function applyMigrationsUntil(dbName, stopBefore) {
   const url = LOCAL_URL(dbName);
   const env = { DATABASE_URL: url };
-  const prisma = new PrismaClient({ datasources: { db: { url } } });
+  const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)({ datasources: { db: { url } } });
   try {
     const applied = new Set(
       (
@@ -107,7 +107,7 @@ async function applyMigrationsUntil(dbName, stopBefore) {
 
 async function seedLegacyRecords(dbName) {
   const url = LOCAL_URL(dbName);
-  const prisma = new PrismaClient({ datasources: { db: { url } } });
+  const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)({ datasources: { db: { url } } });
   try {
     const studentId = '11111111-1111-4111-8111-111111111111';
     const instructorId = '22222222-2222-4222-8222-222222222222';
@@ -170,7 +170,7 @@ async function seedLegacyRecords(dbName) {
 }
 
 async function snapshotLegacy(dbName, ids) {
-  const prisma = new PrismaClient({ datasources: { db: { url: LOCAL_URL(dbName) } } });
+  const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)({ datasources: { db: { url: LOCAL_URL(dbName) } } });
   try {
     const task = await prisma.$queryRawUnsafe(
       `SELECT id, title, is_required FROM field_training_tasks WHERE id = '${ids.taskId}'`
@@ -193,7 +193,7 @@ async function snapshotLegacy(dbName, ids) {
 async function main() {
   const report = { fresh: null, preupgrade: null, upgraded: null };
 
-  const fresh = new PrismaClient({ datasources: { db: { url: LOCAL_URL('lms_v1_p13_fresh') } } });
+  const fresh = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)({ datasources: { db: { url: LOCAL_URL('lms_v1_p13_fresh') } } });
   try {
     const applied = await fresh.$queryRawUnsafe(
       `SELECT COUNT(*)::int AS c FROM "_prisma_migrations" WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL`
@@ -212,7 +212,7 @@ async function main() {
   const before = await snapshotLegacy('lms_v1_p13_preupgrade', ids);
   runPrisma(['migrate', 'deploy'], { DATABASE_URL: LOCAL_URL('lms_v1_p13_preupgrade') });
   const after = await snapshotLegacy('lms_v1_p13_preupgrade', ids);
-  const assignmentMode = await new PrismaClient({
+  const assignmentMode = await new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)({
     datasources: { db: { url: LOCAL_URL('lms_v1_p13_preupgrade') } },
   });
   let legacyMode = null;
@@ -241,7 +241,7 @@ async function main() {
   }
   const upgradedIds = await seedLegacyRecords('lms_v1_p13_upgraded');
   const upgraded = await snapshotLegacy('lms_v1_p13_upgraded', upgradedIds);
-  const upgradedClient = new PrismaClient({ datasources: { db: { url: LOCAL_URL('lms_v1_p13_upgraded') } } });
+  const upgradedClient = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)({ datasources: { db: { url: LOCAL_URL('lms_v1_p13_upgraded') } } });
   try {
     await upgradedClient.$executeRawUnsafe(`
       UPDATE field_training_tasks

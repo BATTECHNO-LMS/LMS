@@ -368,6 +368,7 @@ const courseActivityQuery = z.object({
   limit: z.coerce.number().int().min(1).max(50).optional(),
   action: z.preprocess(emptyToUndefined, z.string().max(120).optional()),
   entityType: z.preprocess(emptyToUndefined, z.string().max(120).optional()),
+  entityId: z.preprocess(emptyToUndefined, z.string().uuid().optional()),
   actorId: z.preprocess(emptyToUndefined, z.string().uuid().optional()),
   from: z.preprocess(emptyToUndefined, z.string().max(40).optional()),
   to: z.preprocess(emptyToUndefined, z.string().max(40).optional()),
@@ -378,7 +379,12 @@ const courseRosterQuery = z.object({
   page: z.coerce.number().int().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(50).optional(),
   cohortId: z.preprocess(emptyToUndefined, z.string().uuid().optional()),
-  status: z.preprocess(emptyToUndefined, z.string().max(40).optional()),
+  status: z.preprocess(
+    emptyToUndefined,
+    z
+      .enum(['INVITED', 'PENDING', 'APPROVED', 'REJECTED', 'NEEDS_UPDATE', 'ACTIVE', 'WITHDRAWN', 'REQUIREMENTS_COMPLETED', 'COMPLETED', 'NOT_COMPLETED'])
+      .optional()
+  ),
   q: z.preprocess(emptyToUndefined, z.string().max(80).optional()),
 });
 
@@ -429,6 +435,14 @@ const setAttendanceStatusBody = z.object({
 const evaluationAnswersBody = z.object({
   answers: z.record(z.string(), z.any()).optional(),
 });
+
+const configureEvaluationBody = z
+  .object({
+    template_id: z.string().uuid().optional().nullable(),
+    is_active: z.boolean().optional(),
+    is_required: z.boolean().optional(),
+  })
+  .strict();
 
 const reopenEvaluationBody = z.object({
   reason: z.string().trim().min(3).max(2000),
@@ -513,6 +527,7 @@ module.exports = {
   bulkEnrollBody,
   transferEnrollmentBody,
   cancelEnrollmentBody,
+  configureEvaluationBody,
   traineeProfileParam,
   sessionBody,
   updateSessionBody,

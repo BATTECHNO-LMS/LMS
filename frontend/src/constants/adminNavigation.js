@@ -54,9 +54,6 @@ export const ADMIN_NAV_GROUPS = [
       entry('/admin/field-training', 'admin.items.fieldTraining', Briefcase, [Ad], {
         portal: 'UNIVERSITY',
       }),
-      entry('/admin/training-admission', 'admin.items.trainingAdmission', ClipboardList, [Ad], {
-        portal: 'INSTITUTION',
-      }),
       entry('/admin/users?role=student', 'admin.items.students', Users, [Ad], { portal: 'UNIVERSITY' }),
       entry('/admin/users?role=instructor', 'admin.items.instructors', Users, [Ad], { portal: 'UNIVERSITY' }),
       entry('/admin/users?role=trainee', 'admin.items.trainees', Users, [Ad], { portal: 'INSTITUTION' }),
@@ -94,7 +91,6 @@ export const ADMIN_NAV_GROUPS = [
       entry('/admin/training-admission/rooms', 'admin.items.trainingAdmissionRooms', Building2, [S]),
       entry('/admin/training-admission/waitlists', 'admin.items.trainingAdmissionWaitlists', Users, [S]),
       entry('/admin/training-admission/reports', 'admin.items.trainingAdmissionReports', FileSpreadsheet, [S]),
-      entry('/admin/training-admission/settings', 'admin.items.trainingAdmissionSettings', Settings, [S]),
     ],
   },
   {

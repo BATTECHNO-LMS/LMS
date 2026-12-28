@@ -70,6 +70,7 @@ function activeManifestPath() {
 }
 
 function runPrisma(args, { allowFail = false } = {}) {
+  require('../src/config/databaseGuard').assertLocalDatabase(process.env.DATABASE_URL);
   const result = spawnSync(process.execPath, [prismaCli, ...args], {
     encoding: 'utf8',
     cwd: backendRoot,
@@ -169,7 +170,7 @@ async function main() {
     );
   }
 
-  const prisma = new PrismaClient();
+  const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
   try {
     await assertTrulyEmpty(prisma);
   } finally {
@@ -197,7 +198,7 @@ async function main() {
   const status = runPrisma(['migrate', 'status']);
   process.stdout.write(status.stdout);
 
-  const countClient = new PrismaClient();
+  const countClient = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
   try {
     const rows = await countClient.$queryRawUnsafe(`
       SELECT COUNT(*)::int AS c FROM "_prisma_migrations"

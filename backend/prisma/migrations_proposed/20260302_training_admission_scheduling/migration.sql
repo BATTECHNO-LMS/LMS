@@ -1,3 +1,4 @@
+-- SUPERSEDED by prisma/migrations/20261228120000_training_admission_scheduling. Kept for reference only.
 -- Training Admission & Scheduling — PROPOSED additive migration
 -- DO NOT APPLY until owner approval (see docs/training-admission-scheduling/08_DATABASE_SCHEMA_AND_MIGRATION_PROPOSAL.md)
 -- Mirrors admission_* models at end of backend/prisma/schema.prisma

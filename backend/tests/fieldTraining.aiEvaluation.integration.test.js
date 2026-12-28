@@ -94,7 +94,7 @@ describe('field training assisted evaluation jobs and resubmission', () => {
       where: { submission_id: submissionId },
     });
     assert.ok(pending);
-    const duplicate = await evaluation.enqueueEvaluationJob(submissionId, { kind: 'AI_ASSISTED' });
+    const duplicate = await evaluation.enqueueEvaluationJob(submissionId, { kind: 'HYBRID' });
     assert.equal(duplicate.id, pending.id);
 
     const processed = await evaluation.processJob(pending.id);

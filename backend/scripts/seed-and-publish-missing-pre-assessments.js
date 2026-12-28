@@ -25,7 +25,7 @@ const {
   fixQuestion15Option,
 } = require('./seed-ttu-pre-assessment');
 
-const prisma = new PrismaClient();
+const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
 const APPLY = process.argv.includes('--apply');
 
 function prepareBank() {

@@ -205,6 +205,7 @@ async function createOpportunityTask(opportunityId, body, user) {
   await assertManageOpportunityAccess(user, opp);
 
   const gradingMode = resolveTaskGradingModeFromBody(body) || 'AI';
+  require('./fieldTraining.gradingAvailability').assertGradingModeSelectable(gradingMode);
   const requiresAi = syncRequiresAiFlag(gradingMode);
   if (requiresAi && !String(body.ai_self_evaluation_prompt || '').trim()) {
     // Allow create without prompt but warn via empty — keep flexible like before
@@ -310,6 +311,7 @@ async function updateOpportunityTask(taskId, body, user) {
   }
   const gradingMode = resolveTaskGradingModeFromBody(body);
   if (gradingMode) {
+    require('./fieldTraining.gradingAvailability').assertGradingModeSelectable(gradingMode, resolveGradingMode(task));
     data.grading_mode = gradingMode;
     data.requires_ai_self_evaluation = syncRequiresAiFlag(gradingMode);
     if (gradingMode !== 'AI') {
@@ -803,11 +805,14 @@ async function submitTaskFile(taskId, file, studentId, body = {}, user = { userI
   await assertGithubSubmissionReady(task, payload);
 
   const gradingMode = resolveGradingMode(task);
+  const aiEvaluationAvailable = gradingMode === 'AI' && require('./fieldTraining.ai.service').isAiConfigured();
 
   if (requiresAiSelfEvaluation(task)) {
     if (!body.student_self_evaluation_input?.trim()) {
       throw new ApiError(400, 'التقييم الذاتي مطلوب قبل التسليم');
     }
+  }
+  if (requiresAiSelfEvaluation(task) && aiEvaluationAvailable) {
     if (!body.ai_response_inserted_text?.trim() || !body.ai_raw_response?.trim()) {
       throw new ApiError(400, 'يجب إجراء تحليل الذكاء الاصطناعي قبل التسليم');
     }
@@ -872,11 +877,11 @@ async function submitTaskFile(taskId, file, studentId, body = {}, user = { userI
     extra: {
       student_self_evaluation_input: body.student_self_evaluation_input ?? null,
       solution_notes: solutionNotes,
-      ai_prompt_used: gradingMode === 'AI' ? body.ai_prompt_used ?? null : null,
-      ai_model_provider: gradingMode === 'AI' ? body.ai_model_provider ?? null : null,
-      ai_model_name: gradingMode === 'AI' ? body.ai_model_name ?? null : null,
-      ai_raw_response: gradingMode === 'AI' ? body.ai_raw_response ?? null : null,
-      ai_response_inserted_text: gradingMode === 'AI' ? body.ai_response_inserted_text ?? null : null,
+      ai_prompt_used: aiEvaluationAvailable ? body.ai_prompt_used ?? null : null,
+      ai_model_provider: aiEvaluationAvailable ? body.ai_model_provider ?? null : null,
+      ai_model_name: aiEvaluationAvailable ? body.ai_model_name ?? null : null,
+      ai_raw_response: aiEvaluationAvailable ? body.ai_raw_response ?? null : null,
+      ai_response_inserted_text: aiEvaluationAvailable ? body.ai_response_inserted_text ?? null : null,
       final_student_notes: body.final_student_notes ?? null,
       project_url: payload.website_url || projectUrl,
       analysis_file_id: body.analysis_file_id || body.fileId || primary?.file_id || null,
@@ -886,9 +891,9 @@ async function submitTaskFile(taskId, file, studentId, body = {}, user = { userI
       url_extracted_text: body.url_extracted_text ?? null,
       extraction_errors: body.extraction_errors ?? null,
       ai_evaluated_at:
-        gradingMode === 'AI' && body.ai_evaluated_at
+        aiEvaluationAvailable && body.ai_evaluated_at
           ? new Date(body.ai_evaluated_at)
-          : gradingMode === 'AI' && body.ai_raw_response
+          : aiEvaluationAvailable && body.ai_raw_response
             ? new Date()
             : null,
       is_late: isLate,
@@ -956,6 +961,8 @@ async function listStudentOpportunityTasks(opportunityId, studentId) {
   return listOpportunityTasks(opportunityId, { studentId });
 }
 
+const { resolveReviewMaxScore } = require('./fieldTraining.reviewScore');
+
 async function reviewSubmission(submissionId, body, user) {
   const submission = await repo.findSubmissionById(submissionId);
   if (!submission) throw new ApiError(404, 'Submission not found');
@@ -969,12 +976,7 @@ async function reviewSubmission(submissionId, body, user) {
     reviewStatus = 'graded';
   }
 
-  const resolvedMaxScore =
-    body.max_score != null
-      ? body.max_score
-      : body.manual_score != null
-        ? submission.field_training_tasks?.grade_scale || submission.max_score || 100
-        : body.max_score;
+  const resolvedMaxScore = resolveReviewMaxScore(body, submission);
 
   const updated = await repo.updateSubmissionReview(submissionId, {
     review_status: reviewStatus,

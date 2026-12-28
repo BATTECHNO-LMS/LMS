@@ -19,6 +19,7 @@ import {
 } from '../../constants/publicRoutes.js';
 import { PortalPickerPage } from '../../pages/auth/PortalPickerPage.jsx';
 import { getCurrentPortalKey } from '../../utils/portal.js';
+import { TrainingUiTranslationScope } from '../../features/training/TrainingUiTranslationScope.jsx';
 
 function SubdomainLoginRedirect() {
   const portal = getCurrentPortalKey();
@@ -34,6 +35,7 @@ function SubdomainLoginRedirect() {
 export function AppRouter() {
   return (
     <Suspense fallback={<RouteFallback />}>
+    <TrainingUiTranslationScope />
     <Routes>
       <Route path="/" element={<RootRedirect />} />
 

@@ -1,6 +1,6 @@
 require('dotenv').config();
 const { PrismaClient } = require('@prisma/client');
-const p = new PrismaClient();
+const p = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
 
 async function main() {
   const counts = await p.$queryRawUnsafe(`

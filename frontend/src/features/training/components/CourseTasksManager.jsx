@@ -1,3 +1,4 @@
+import { trainingDateLocale } from '../trainingLocale.js';
 import { useCallback, useEffect, useState } from 'react';
 import { FormInput } from '../../../components/forms/FormInput.jsx';
 import { FormTextarea } from '../../../components/forms/FormTextarea.jsx';
@@ -242,7 +243,7 @@ export function CourseTasksManager({ programId, canManage = true, canGrade = fal
                     ) : null}
                   </div>
                   <p className="task-admin-item__meta">
-                    <span>الموعد: {task.dueAt ? new Date(task.dueAt).toLocaleString('ar') : '—'}</span>
+                    <span>الموعد: {task.dueAt ? new Date(task.dueAt).toLocaleString(trainingDateLocale()) : '—'}</span>
                     <span>الدرجة: {task.maxScore ?? '—'}</span>
                   </p>
                 </div>

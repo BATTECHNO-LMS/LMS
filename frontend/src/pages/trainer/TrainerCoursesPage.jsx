@@ -25,7 +25,7 @@ export function TrainerCoursesPage() {
 
   if (loading) {
     return (
-      <div className="page page--dashboard" dir="rtl">
+      <div className="page page--dashboard">
         <LoadingSpinner />
       </div>
     );
@@ -40,7 +40,7 @@ export function TrainerCoursesPage() {
   }));
 
   return (
-    <div className="page page--dashboard crud-page" dir="rtl">
+    <div className="page page--dashboard crud-page">
       <AdminPageHeader
         title="الدورات التدريبية"
         description="الدورات والدفعات المسندة إليك فقط."

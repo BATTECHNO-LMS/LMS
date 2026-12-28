@@ -99,10 +99,11 @@ async function updateSession(requester, sessionId, body = {}) {
   const payload = body && typeof body === 'object' ? body : {};
   const nextStarts = payload.starts_at !== undefined ? new Date(payload.starts_at) : session.starts_at;
   const nextEnds = payload.ends_at !== undefined ? new Date(payload.ends_at) : session.ends_at;
-  if (nextEnds <= nextStarts) {
+  if (Number.isNaN(nextStarts.getTime()) || Number.isNaN(nextEnds.getTime()) || nextEnds <= nextStarts) {
     throw new ApiError(400, 'وقت نهاية الجلسة يجب أن يكون بعد وقت البداية.');
   }
-  if (payload.starts_at !== undefined || payload.ends_at !== undefined) {
+  const restoring = session.status === 'CANCELLED' && payload.status !== undefined && payload.status !== 'CANCELLED';
+  if (payload.starts_at !== undefined || payload.ends_at !== undefined || restoring) {
     const overlap = await prisma.training_sessions.findFirst({
       where: {
         cohort_id: session.cohort_id,
@@ -219,6 +220,7 @@ async function setAttendanceStatus(requester, sessionId, body = {}) {
 
   await recordAudit({
     userId: requester.userId,
+    subjectUserId: enrollment.user_id,
     organizationId: session.training_cohorts.organization_id,
     actionType: previous && previous.status !== status ? 'TRAINING_ATTENDANCE_CORRECTED' : 'TRAINING_ATTENDANCE_SET',
     entityType: 'training_attendance_record',
@@ -226,6 +228,10 @@ async function setAttendanceStatus(requester, sessionId, body = {}) {
     oldValues: previous ? { status: previous.status, sessionId, enrollmentId } : undefined,
     newValues: { sessionId, enrollmentId, status, reason: reason || null, program_id: session.training_cohorts.program_id },
   });
+  if (enrollment.status !== 'COMPLETED') {
+    const { computeAndPersistProgress } = require('./trainingPrograms.service');
+    await computeAndPersistProgress(enrollmentId).catch(() => null);
+  }
 
   return {
     id: record.id,
@@ -437,6 +443,11 @@ async function markAllPresent(requester, sessionId, { mode = 'safe' } = {}) {
       affected_student_ids: affectedUserIds.slice(0, 1000),
     },
   });
+  const { computeAndPersistProgress } = require('./trainingPrograms.service');
+  const affected = new Set(affectedUserIds);
+  for (const enrollment of enrollments) {
+    if (affected.has(enrollment.user_id)) await computeAndPersistProgress(enrollment.id).catch(() => null);
+  }
   return { updated };
 }
 

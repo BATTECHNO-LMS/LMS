@@ -180,7 +180,7 @@ export function EvaluationWizard({ enrollmentId, onSubmitted }) {
 
   if (loading) {
     return (
-      <div className="eval-wizard" dir="rtl">
+      <div className="eval-wizard">
         <LoadingSpinner label="جاري تحميل التقييم النهائي" />
       </div>
     );
@@ -188,7 +188,7 @@ export function EvaluationWizard({ enrollmentId, onSubmitted }) {
 
   if (gateMessage) {
     return (
-      <div className="eval-wizard" dir="rtl">
+      <div className="eval-wizard">
         <EmptyState title="التقييم النهائي غير متاح بعد" description={gateMessage || 'يصبح التقييم النهائي متاحًا بعد استكمال الاختبار البعدي.'} />
       </div>
     );
@@ -196,7 +196,7 @@ export function EvaluationWizard({ enrollmentId, onSubmitted }) {
 
   if (error || !data) {
     return (
-      <div className="eval-wizard" dir="rtl">
+      <div className="eval-wizard">
         <p className="form-field__error" role="alert">
           {error || 'تعذر تحميل التقييم النهائي.'}
         </p>
@@ -209,7 +209,7 @@ export function EvaluationWizard({ enrollmentId, onSubmitted }) {
 
   if (submitted) {
     return (
-      <div className="eval-wizard" dir="rtl">
+      <div className="eval-wizard">
         <EvaluationSuccessState
           title="تم استلام تقييمك بنجاح"
           description={
@@ -227,7 +227,7 @@ export function EvaluationWizard({ enrollmentId, onSubmitted }) {
   const stepLabels = sections.map((s) => s.title);
 
   return (
-    <div className="eval-wizard" dir="rtl">
+    <div className="eval-wizard">
       {data.reopenReason ? (
         <p className="eval-wizard__reopen-note" role="status">
           تمت إعادة فتح هذا التقييم للتعديل — السبب: {data.reopenReason}

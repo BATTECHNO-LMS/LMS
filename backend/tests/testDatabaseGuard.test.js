@@ -88,15 +88,14 @@ describe('testDatabaseGuard', () => {
     assert.throws(() => assertTestDatabaseWriteSafety(env), /Neon\/managed host/);
   });
 
-  test('accepts remote Neon only with both remote and Neon allow flags', () => {
+  test('rejects Neon even when both remote and Neon allow flags are inherited', () => {
     const env = baseEnv({
       DATABASE_URL: 'postgresql://u:p@ep-app.neon.tech:5432/appdb',
       TEST_DATABASE_URL: 'postgresql://u:p@ep-test.neon.tech:5432/testdb',
       ALLOW_REMOTE_TEST_DATABASE: 'true',
       ALLOW_NEON_TEST_DATABASE: 'true',
     });
-    const result = assertTestDatabaseWriteSafety(env);
-    assert.equal(result.testHostClass, 'remote');
+    assert.throws(() => assertTestDatabaseWriteSafety(env), /Neon\/managed host/);
   });
 
   test('error messages do not expose credentials', () => {

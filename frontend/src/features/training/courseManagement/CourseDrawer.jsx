@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-export function CourseDrawer({ open, title, onClose, children, footer, closeLabel = 'إغلاق' }) {
+export function CourseDrawer({ open, title, onClose, children, footer, closeLabel = 'إغلاق', error = '' }) {
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (event) => {
@@ -21,6 +21,7 @@ export function CourseDrawer({ open, title, onClose, children, footer, closeLabe
             {closeLabel}
           </button>
         </div>
+        {error ? <p className="ccm-error" role="alert">{error}</p> : null}
         {children}
         {footer ? <div className="ccm-toolbar" style={{ marginTop: '0.85rem' }}>{footer}</div> : null}
       </aside>

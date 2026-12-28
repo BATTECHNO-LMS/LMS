@@ -382,6 +382,9 @@ describe('baselineManifest (DB-MIGRATION-003)', () => {
       '20261221300000_help_cms_prisma_alignment',
       '20261221310000_announcements_prisma_alignment',
       '20261226180000_institution_recorded_lectures_parity',
+      '20261228100000_cms_canonical_schema',
+      '20261228110000_notification_engine_tables',
+      '20261228120000_training_admission_scheduling',
     ]);
   });
 

@@ -23,7 +23,7 @@ const tech = require('../src/modules/fieldTraining/fieldTraining.techPre2026');
 const { normalizeCorrectAnswer } = require('../src/modules/fieldTraining/fieldTraining.assessmentQuestions');
 const assessmentDeadline = require('../src/modules/fieldTraining/fieldTraining.assessmentDeadline');
 
-const prisma = new PrismaClient();
+const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
 const APPLY = process.argv.includes('--apply');
 
 /** Exact production targets — do not expand. */

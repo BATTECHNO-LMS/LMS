@@ -31,10 +31,33 @@ function availabilityOverlap(applicantAvailability, groupWeekly) {
     if (hardDay === false || hardDay === 'unavailable') {
       return { hardOk: false, softScore: 0, reason: `hard_unavailable_${day}` };
     }
+    if (Array.isArray(hardDay) && Array.isArray(needed)) {
+      const fits = hardDay.includes('any') || needed.some((period) => period === 'any' || hardDay.includes(period));
+      if (!fits) return { hardOk: false, softScore: 0, reason: `hard_unavailable_${day}` };
+    }
     const preferred = soft?.[day] || hardDay;
     if (preferred && preferred !== 'unavailable') softScore += 1;
   }
   return { hardOk: true, softScore };
+}
+
+function compatibility(app, g, remaining) {
+  const reasons = [];
+  if (g.category !== app.category) reasons.push('category_mismatch');
+  if (app.pathway_id && g.pathway_id !== app.pathway_id) reasons.push('pathway_mismatch');
+  if (app.delivery_mode && g.delivery_mode !== app.delivery_mode) reasons.push('delivery_mismatch');
+  if (remaining <= 0) reasons.push('capacity_full');
+  if (g.required_hours && app.required_hours && g.required_hours < app.required_hours) {
+    reasons.push('insufficient_planned_hours');
+  }
+  if (g.trainer_profile && Array.isArray(g.pathway?.required_trainer_tags)) {
+    const tags = g.trainer_profile.specializations || [];
+    const missing = g.pathway.required_trainer_tags.filter((t) => !tags.includes(t));
+    if (missing.length) reasons.push('trainer_competency');
+  }
+  const overlap = availabilityOverlap(app.availability_json, g.weekly_schedule);
+  if (!overlap.hardOk) reasons.push(overlap.reason || 'availability');
+  return { reasons, overlap };
 }
 
 /**
@@ -60,22 +83,7 @@ function previewDistribution({ applications, groups }) {
   for (const app of sortedApps) {
     const candidates = [];
     for (const g of groupState) {
-      const reasons = [];
-      if (g.category !== app.category) reasons.push('category_mismatch');
-      if (app.pathway_id && g.pathway_id !== app.pathway_id) reasons.push('pathway_mismatch');
-      if (app.delivery_mode && g.delivery_mode !== app.delivery_mode) reasons.push('delivery_mismatch');
-      if (g._open - g._proposed <= 0) reasons.push('capacity_full');
-      if (g.required_hours && app.required_hours && g.required_hours < app.required_hours) {
-        reasons.push('insufficient_planned_hours');
-      }
-      if (g.trainer_profile && Array.isArray(g.pathway?.required_trainer_tags)) {
-        const tags = g.trainer_profile.specializations || [];
-        const missing = g.pathway.required_trainer_tags.filter((t) => !tags.includes(t));
-        if (missing.length) reasons.push('trainer_competency');
-      }
-      const overlap = availabilityOverlap(app.availability_json, g.weekly_schedule);
-      if (!overlap.hardOk) reasons.push(overlap.reason || 'availability');
-
+      const { reasons, overlap } = compatibility(app, g, g._open - g._proposed);
       if (reasons.length) continue;
 
       let soft = overlap.softScore * 10;
@@ -132,4 +140,5 @@ module.exports = {
   openSeats,
   effectiveRoomCapacity,
   availabilityOverlap,
+  compatibility,
 };

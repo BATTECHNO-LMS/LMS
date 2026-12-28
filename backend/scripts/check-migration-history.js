@@ -11,7 +11,7 @@ const { PrismaClient } = require('@prisma/client');
 const fs = require('fs');
 const path = require('path');
 
-const p = new PrismaClient();
+const p = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
 
 function listRepoMigrations() {
   const dir = path.join(__dirname, '..', 'prisma', 'migrations');
@@ -51,8 +51,9 @@ async function main() {
     throw e;
   }
 
-  const failed = rows.filter((r) => r.finished_at == null || r.rolled_back_at != null);
   const applied = new Set(rows.filter((r) => r.finished_at && !r.rolled_back_at).map((r) => r.migration_name));
+  const failed = rows.filter((r) => r.finished_at == null && r.rolled_back_at == null);
+  const resolvedRollbacks = rows.filter((r) => r.rolled_back_at != null);
   const pending = repo.filter((name) => !applied.has(name));
 
   console.log(
@@ -66,6 +67,12 @@ async function main() {
         pending,
         failed_count: failed.length,
         failed: failed.map((f) => f.migration_name),
+        rolled_back_count: resolvedRollbacks.length,
+        rolled_back: resolvedRollbacks.map((r) => ({
+          migration_name: r.migration_name,
+          later_applied: applied.has(r.migration_name),
+        })),
+        database_only: [...applied].filter((name) => !repo.includes(name)),
       },
       null,
       2

@@ -169,14 +169,14 @@ function AttemptForm({ assessmentPayload, attempt, onDone, evaluationLinkTo }) {
 
     if (showEvaluationGate) {
       return (
-        <div className="ta-assessment-card" dir="rtl">
+        <div className="ta-assessment-card">
           <PostTestSuccessGate result={result} evaluationLinkTo={evaluationLinkTo} onContinue={() => onDone?.(result)} />
         </div>
       );
     }
 
     return (
-      <div className="ta-assessment-card" dir="rtl">
+      <div className="ta-assessment-card">
         <StatusBadge variant={result.passed ? 'success' : 'warning'}>
           {result.pendingManual
             ? 'بانتظار مراجعة المدرب'
@@ -201,7 +201,7 @@ function AttemptForm({ assessmentPayload, attempt, onDone, evaluationLinkTo }) {
   }
 
   return (
-    <div className="ft-qb" dir="rtl">
+    <div className="ft-qb">
       {remainingSec != null ? (
         <p className="auth-register__helper">
           الوقت المتبقي:{' '}
@@ -292,7 +292,7 @@ export function TrainingAssessmentAttemptPanel({
 
   if (loading) {
     return (
-      <div className="ta-assessment-panel" dir="rtl">
+      <div className="ta-assessment-panel">
         <TraineeAssessmentDetailsSkeleton />
       </div>
     );
@@ -300,7 +300,7 @@ export function TrainingAssessmentAttemptPanel({
 
   if (error && !items.length) {
     return (
-      <div className="ta-assessment-panel" dir="rtl">
+      <div className="ta-assessment-panel">
         <div className="ta-assessment-panel__error" role="alert">
           <p>{error}</p>
           <Button type="button" variant="outline" onClick={refresh}>
@@ -313,7 +313,7 @@ export function TrainingAssessmentAttemptPanel({
 
   if (active?.attempt) {
     return (
-      <div className="ta-assessment-panel" dir="rtl">
+      <div className="ta-assessment-panel">
         <AttemptForm
           assessmentPayload={active.assessment}
           attempt={active.attempt}
@@ -330,14 +330,14 @@ export function TrainingAssessmentAttemptPanel({
 
   if (!items.length) {
     return (
-      <div className="ta-assessment-panel" dir="rtl">
+      <div className="ta-assessment-panel">
         <EmptyState title="لا توجد اختبارات" description="لم يُنشر اختبار قبلي أو بعدي بعد." />
       </div>
     );
   }
 
   return (
-    <div className="ta-assessment-panel" dir="rtl">
+    <div className="ta-assessment-panel">
       <header className="ta-assessment-panel__page-header">
         <nav className="ta-assessment-panel__breadcrumb" aria-label="مسار التنقل">
           <Link to="/trainee/courses">دوراتي التدريبية</Link>

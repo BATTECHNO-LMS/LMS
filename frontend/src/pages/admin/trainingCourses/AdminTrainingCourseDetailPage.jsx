@@ -53,6 +53,7 @@ import { CompletionStatusBadge } from '../../../features/training/components/com
 import { formatTrainingDateAr, parseCourseDomains, MultilineBlock } from './trainingCourseDetailUi.jsx';
 import {
   ALL_COURSE_TABS,
+  COURSE_ACTION_TYPES,
   COURSE_NAV_GROUPS,
   courseActionLabel,
   courseLabel,
@@ -64,11 +65,16 @@ import { CourseDrawer } from '../../../features/training/courseManagement/Course
 import {
   bulkEnroll,
   cancelEnrollment,
+  configureProgramEvaluation,
   getCourseOverview,
   getTraineeProfile,
   listCourseActivity,
+  listEvaluationTemplates,
+  listFullProgramRoster,
   listProgramRoster,
   listProgramSessions,
+  reopenEvaluation,
+  restoreEnrollment,
   searchCourse,
   transferEnrollment,
   updateCohort,
@@ -85,6 +91,75 @@ function formatWhen(value, locale = 'ar') {
 
 function t(key, locale) {
   return courseCopy(key, locale);
+}
+
+function toLocalInput(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+function fromLocalInput(value) {
+  return value ? new Date(value).toISOString() : value;
+}
+
+const TRAINER_PERMISSIONS = [
+  'can_manage_sessions',
+  'can_manage_attendance',
+  'can_manage_materials',
+  'can_manage_tasks',
+  'can_grade_tasks',
+  'can_manage_assessments',
+  'can_grade_assessments',
+  'can_view_trainees',
+  'can_view_progress',
+  'can_view_reports',
+  'can_finalize_training',
+  'can_send_course_announcements',
+];
+
+function camel(key) {
+  return key.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+}
+
+function defaultPermissions(source) {
+  return Object.fromEntries(TRAINER_PERMISSIONS.map((key) => [key, source ? Boolean(source[camel(key)]) : true]));
+}
+
+function emptyTrainerForm() {
+  return { trainer_user_id: '', training_cohort_id: '', is_lead_trainer: false, permissions: defaultPermissions() };
+}
+
+const EMPTY_SESSION = { cohort_id: '', title: '', starts_at: '', ends_at: '', hours: '2', location: '', meeting_url: '' };
+
+const ACTIVITY_RECORD_TYPES = [
+  'training_program',
+  'training_cohort',
+  'training_enrollment',
+  'training_trainer_assignment',
+  'training_session',
+  'training_attendance_record',
+  'training_material',
+  'training_recorded_lecture',
+  'training_task',
+  'training_task_submission',
+  'training_assessment',
+  'training_assessment_attempt',
+  'training_evaluation_assignment',
+  'training_certificate',
+];
+
+function auditEntries(values) {
+  if (!values || typeof values !== 'object') return [];
+  return Object.entries(values).filter(([key, value]) => value != null && value !== '' && !/(^id$|_ids?$|Ids?$)/.test(key));
+}
+
+function auditValue(value, locale) {
+  if (typeof value === 'boolean') return t(value ? 'yes' : 'no', locale);
+  if (typeof value === 'object') return JSON.stringify(value);
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)) return formatWhen(value, locale);
+  return courseLabel(value, locale);
 }
 
 export function AdminTrainingCourseDetailPage() {
@@ -120,8 +195,17 @@ export function AdminTrainingCourseDetailPage() {
   const [drawer, setDrawer] = useState(null);
   const [confirm, setConfirm] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [attendanceSession, setAttendanceSession] = useState('');
+
+  const openDrawer = useCallback((next) => {
+    setError('');
+    setDrawer(next);
+  }, []);
 
   const setTab = (next) => {
+    setError('');
+    setMessage('');
+    setDrawer(null);
     const params = new URLSearchParams(searchParams);
     if (next === 'overview') params.delete('tab');
     else params.set('tab', next);
@@ -130,7 +214,6 @@ export function AdminTrainingCourseDetailPage() {
 
   const refresh = useCallback(async () => {
     if (!programId) return;
-    setLoading(true);
     setError('');
     try {
       const [program, cohortRows, overviewData] = await Promise.all([
@@ -156,6 +239,7 @@ export function AdminTrainingCourseDetailPage() {
   async function run(action, successText) {
     setBusy(true);
     setError('');
+    setMessage('');
     try {
       await action();
       if (successText) setMessage(successText);
@@ -201,7 +285,7 @@ export function AdminTrainingCourseDetailPage() {
         <div className="ccm-meta">
           <span>{course.organizationName || course.organization?.name || t('institution', locale)}</span>
           {course.code ? <span dir="ltr">{course.code}</span> : null}
-          <span>{formatTrainingDateAr(course.startDate) || '—'} — {formatTrainingDateAr(course.endDate) || '—'}</span>
+          <span>{formatTrainingDateAr(course.startDate, locale) || '—'} — {formatTrainingDateAr(course.endDate, locale) || '—'}</span>
           <span>{courseLabel(course.deliveryMode, locale)}</span>
           <span>{t('leadTrainer', locale)}: {course.leadTrainer?.fullName || t('unassigned', locale)}</span>
           <span>{t('cohorts', locale)}: {cohorts.length}</span>
@@ -287,6 +371,7 @@ export function AdminTrainingCourseDetailPage() {
           <FormInput id="course-search" label={t('searchCourse', locale)} value={searchQ} onChange={(e) => setSearchQ(e.target.value)} />
           <Button type="submit" variant="outline">{t('search', locale)}</Button>
         </form>
+        {searchResults && !searchResults.groups?.length ? <p className="ccm-empty">{t('noResults', locale)}</p> : null}
         {searchResults?.groups?.length ? (
           <div className="ccm-search-results">
             {searchResults.groups.map((group) => (
@@ -355,7 +440,7 @@ export function AdminTrainingCourseDetailPage() {
       </nav>
 
       {error ? <p className="ccm-error" role="alert">{error}</p> : null}
-      {message ? <p className="ccm-success">{message}</p> : null}
+      {message ? <p className="ccm-success" role="status">{message}</p> : null}
 
       <Suspense fallback={<RouteFallback />}>
         {tab === 'overview' ? <OverviewPanel course={course} overview={overview} cohorts={cohorts} onOpen={setTab} locale={locale} /> : null}
@@ -364,9 +449,9 @@ export function AdminTrainingCourseDetailPage() {
             programId={programId}
             cohorts={cohorts}
             readOnly={readOnly}
-            busy={busy}
             drawer={drawer}
-            setDrawer={setDrawer}
+            setDrawer={openDrawer}
+            error={error}
             onChanged={refresh}
             setError={setError}
             setMessage={setMessage}
@@ -377,10 +462,12 @@ export function AdminTrainingCourseDetailPage() {
         {tab === 'trainers' ? (
           <TrainersPanel
             course={course}
+            cohorts={cohorts}
             programId={programId}
             readOnly={readOnly}
             drawer={drawer}
-            setDrawer={setDrawer}
+            setDrawer={openDrawer}
+            error={error}
             onChanged={refresh}
             setError={setError}
             setMessage={setMessage}
@@ -395,7 +482,8 @@ export function AdminTrainingCourseDetailPage() {
             cohorts={cohorts}
             readOnly={readOnly}
             drawer={drawer}
-            setDrawer={setDrawer}
+            setDrawer={openDrawer}
+            error={error}
             setError={setError}
             setMessage={setMessage}
             setConfirm={setConfirm}
@@ -408,16 +496,17 @@ export function AdminTrainingCourseDetailPage() {
             cohorts={cohorts}
             readOnly={readOnly}
             drawer={drawer}
-            setDrawer={setDrawer}
+            setDrawer={openDrawer}
+            error={error}
             setError={setError}
             setMessage={setMessage}
             setConfirm={setConfirm}
-            onOpenAttendance={() => setTab('attendance')}
+            onOpenAttendance={(sessionId) => { setAttendanceSession(sessionId); setTab('attendance'); }}
             locale={locale}
           />
         ) : null}
         {tab === 'attendance' ? (
-          <AttendancePanel programId={programId} cohorts={cohorts} readOnly={readOnly} setError={setError} setMessage={setMessage} locale={locale} />
+          <AttendancePanel programId={programId} initialSessionId={attendanceSession} readOnly={readOnly} setError={setError} setMessage={setMessage} setConfirm={setConfirm} locale={locale} />
         ) : null}
         {tab === 'lectures' ? (
           <section className="ccm-panel">
@@ -445,8 +534,8 @@ export function AdminTrainingCourseDetailPage() {
         {tab === 'pretest' || tab === 'posttest' ? (
           <AssessmentPanel programId={programId} kind={tab === 'pretest' ? 'pre' : 'post'} readOnly={readOnly} setError={setError} setMessage={setMessage} locale={locale} />
         ) : null}
-        {tab === 'evaluation' ? <EvaluationPanel programId={programId} setError={setError} locale={locale} /> : null}
-        {tab === 'progress' ? <ProgressPanel programId={programId} cohorts={cohorts} readOnly={readOnly} setError={setError} setMessage={setMessage} locale={locale} /> : null}
+        {tab === 'evaluation' ? <EvaluationPanel programId={programId} readOnly={readOnly} setError={setError} setMessage={setMessage} onChanged={refresh} locale={locale} /> : null}
+        {tab === 'progress' ? <ProgressPanel programId={programId} cohorts={cohorts} readOnly={readOnly} setError={setError} setMessage={setMessage} setConfirm={setConfirm} locale={locale} /> : null}
         {tab === 'finalization' ? (
           <FinalizationPanel programId={programId} cohorts={cohorts} readOnly={readOnly} isAdmin={isAdmin} setMessage={setMessage} locale={locale} />
         ) : null}
@@ -593,6 +682,8 @@ function OverviewPanel({ course, overview, cohorts, onOpen, locale = 'ar' }) {
           <div><strong>{t('requiredAttendance', locale)}</strong><p>{overview?.completionRequirements?.requiredAttendancePct != null ? `${overview.completionRequirements.requiredAttendancePct}%` : '—'}</p></div>
           <div><strong>{t('preAssessment', locale)}</strong><p>{overview?.completionRequirements?.requiresPreTest ? t('required', locale) : t('optional', locale)}</p></div>
           <div><strong>{t('postAssessment', locale)}</strong><p>{overview?.completionRequirements?.requiresPostTest ? t('required', locale) : t('optional', locale)}</p></div>
+          <div><strong>{t('tasksRequired', locale)}</strong><p>{overview?.completionRequirements?.requiresTasks ? t('required', locale) : t('optional', locale)}</p></div>
+          <div><strong>{t('finalEvaluation', locale)}</strong><p>{overview?.completionRequirements?.requiresEvaluation ? t('required', locale) : t('optional', locale)}</p></div>
         </div>
       </section>
 
@@ -603,7 +694,7 @@ function OverviewPanel({ course, overview, cohorts, onOpen, locale = 'ar' }) {
             {overview.recentActivity.map((item) => (
               <li key={item.id}>
                 <button type="button" className="link" onClick={() => onOpen('activity')}>
-                  {courseActionLabel(item.actionType, locale)} — {item.actorName || t('system', locale)} — {formatWhen(item.createdAt, locale)}
+                  {courseActionLabel(item.actionType, locale, item)} — {item.actorName || t('system', locale)} — {formatWhen(item.createdAt, locale)}
                 </button>
               </li>
             ))}
@@ -626,7 +717,7 @@ function Metric({ label, value, help }) {
   );
 }
 
-function CohortsPanel({ programId, cohorts, readOnly, drawer, setDrawer, onChanged, setError, setMessage, setConfirm, locale = 'ar' }) {
+function CohortsPanel({ programId, cohorts, readOnly, drawer, setDrawer, error, onChanged, setError, setMessage, setConfirm, locale = 'ar' }) {
   const [form, setForm] = useState({ name: '', branch_id: '', start_date: '', end_date: '', capacity: '', status: 'DRAFT' });
   const [editing, setEditing] = useState(null);
 
@@ -679,7 +770,7 @@ function CohortsPanel({ programId, cohorts, readOnly, drawer, setDrawer, onChang
                       {cohort.availableSeats ?? '—'}
                       {cohort.capacity ? <div className="ccm-capacity"><span style={{ width: `${used}%` }} /></div> : null}
                     </td>
-                    <td>{formatTrainingDateAr(cohort.startDate) || '—'} — {formatTrainingDateAr(cohort.endDate) || '—'}</td>
+                    <td>{formatTrainingDateAr(cohort.startDate, locale) || '—'} — {formatTrainingDateAr(cohort.endDate, locale) || '—'}</td>
                     <td>
                       {!readOnly ? (
                         <div className="ccm-toolbar">
@@ -764,7 +855,7 @@ function CohortsPanel({ programId, cohorts, readOnly, drawer, setDrawer, onChang
         open={drawer === 'cohort' || drawer === 'cohort-edit'}
         title={drawer === 'cohort-edit' ? t('editCohort', locale) : t('createCohort', locale)}
         onClose={() => setDrawer(null)}
-        closeLabel={t('close', locale)}
+        closeLabel={t('close', locale)} error={error}
       >
         <form
           onSubmit={async (event) => {
@@ -804,14 +895,15 @@ function CohortsPanel({ programId, cohorts, readOnly, drawer, setDrawer, onChang
   );
 }
 
-function TrainersPanel({ course, programId, readOnly, drawer, setDrawer, onChanged, setError, setMessage, setConfirm, locale = 'ar' }) {
+function TrainersPanel({ course, cohorts, programId, readOnly, drawer, setDrawer, error, onChanged, setError, setMessage, setConfirm, locale = 'ar' }) {
   const [trainers, setTrainers] = useState([]);
   const [assignments, setAssignments] = useState([]);
-  const [form, setForm] = useState({ trainer_user_id: '', is_lead_trainer: false });
+  const [form, setForm] = useState(emptyTrainerForm);
+  const editing = drawer === 'trainer-edit';
 
   const load = useCallback(async () => {
     const [trainerRows, assignmentRows] = await Promise.all([
-      listMembers(course.organizationId, { role_code: 'trainer' }),
+      readOnly ? Promise.resolve([]) : listMembers(course.organizationId, { role_code: 'trainer' }),
       listTrainerAssignments(course.organizationId),
     ]);
     setTrainers(Array.isArray(trainerRows) ? trainerRows : []);
@@ -820,11 +912,44 @@ function TrainersPanel({ course, programId, readOnly, drawer, setDrawer, onChang
         (row) => String(row.trainingProgramId || row.training_program_id) === String(programId)
       )
     );
-  }, [course.organizationId, programId]);
+  }, [course.organizationId, programId, readOnly]);
 
   useEffect(() => {
     load().catch((err) => setError(getApiErrorMessage(err, t('trainersLoadFailed', locale))));
   }, [load, setError]);
+
+  useEffect(() => {
+    if (drawer === 'trainer') setForm(emptyTrainerForm());
+  }, [drawer]);
+
+  const activeKeys = new Set(assignments.filter((row) => row.isActive !== false).map((row) => `${row.trainerUserId}:${row.trainingCohortId || ''}`));
+
+  function edit(row) {
+    setForm({
+      trainer_user_id: row.trainerUserId,
+      training_cohort_id: row.trainingCohortId || '',
+      is_lead_trainer: Boolean(row.isLeadTrainer),
+      permissions: defaultPermissions(row.permissions || {}),
+    });
+    setDrawer('trainer-edit');
+  }
+
+  async function restore(row) {
+    try {
+      await assignTrainerToCourse(course.organizationId, {
+        trainer_user_id: row.trainerUserId,
+        training_program_id: programId,
+        training_cohort_id: row.trainingCohortId || null,
+        is_lead_trainer: Boolean(row.isLeadTrainer),
+        ...defaultPermissions(row.permissions || {}),
+      });
+      setMessage(t('trainerAssigned', locale));
+      await load();
+      await onChanged();
+    } catch (err) {
+      setError(getApiErrorMessage(err, t('trainerAssignFailed', locale)));
+    }
+  }
 
   return (
     <section className="ccm-panel">
@@ -839,54 +964,65 @@ function TrainersPanel({ course, programId, readOnly, drawer, setDrawer, onChang
               <tr>
                 <th>{t('trainer', locale)}</th>
                 <th>{t('role', locale)}</th>
-                <th>{t('primary', locale)}</th>
+                <th>{t('cohort', locale)}</th>
+                <th>{t('status', locale)}</th>
                 <th>{t('assignedAt', locale)}</th>
                 <th>{t('actions', locale)}</th>
               </tr>
             </thead>
             <tbody>
-              {assignments.map((row) => (
-                <tr key={row.id}>
-                  <td>{row.trainer?.full_name || row.trainer?.fullName || row.trainerName || '—'}</td>
-                  <td>{row.isLeadTrainer || row.is_lead_trainer ? t('leadRole', locale) : t('trainerRole', locale)}</td>
-                  <td>{row.isLeadTrainer || row.is_lead_trainer ? t('yes', locale) : t('no', locale)}</td>
-                  <td>{formatWhen(row.assignedAt || row.assigned_at, locale)}</td>
-                  <td>
-                    {!readOnly ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="btn--sm"
-                        onClick={() =>
-                          setConfirm({
-                            title: t('revokeTrainerTitle', locale),
-                            body: t('revokeTrainerBody', locale),
-                            onConfirm: async () => {
-                              try {
-                                await revokeTrainerAssignment(course.organizationId, row.id);
-                                setMessage(t('assignmentRevoked', locale));
-                                await load();
-                                await onChanged();
-                              } catch (err) {
-                                setError(getApiErrorMessage(err, t('revokeFailed', locale)));
-                              }
-                            },
-                          })
-                        }
-                      >
-                        {t('revokeAssignment', locale)}
-                      </Button>
-                    ) : null}
-                  </td>
-                </tr>
-              ))}
+              {assignments.map((row) => {
+                const active = row.isActive !== false;
+                return (
+                  <tr key={row.id}>
+                    <td>{row.trainer?.full_name || row.trainer?.fullName || row.trainerName || '—'}</td>
+                    <td>{row.isLeadTrainer ? t('leadRole', locale) : t('trainerRole', locale)}</td>
+                    <td>{row.cohort?.name || t('allCohorts', locale)}</td>
+                    <td>{active ? courseLabel('ACTIVE', locale) : t('revoked', locale)}</td>
+                    <td>{formatWhen(row.assignedAt || row.assigned_at, locale)}</td>
+                    <td>
+                      {!readOnly && active ? (
+                        <div className="ccm-toolbar">
+                          <Button type="button" variant="outline" className="btn--sm" onClick={() => edit(row)}>{t('edit', locale)}</Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="btn--sm"
+                            onClick={() =>
+                              setConfirm({
+                                title: t('revokeTrainerTitle', locale),
+                                body: t('revokeTrainerBody', locale),
+                                onConfirm: async () => {
+                                  try {
+                                    await revokeTrainerAssignment(course.organizationId, row.id);
+                                    setMessage(t('assignmentRevoked', locale));
+                                    await load();
+                                    await onChanged();
+                                  } catch (err) {
+                                    setError(getApiErrorMessage(err, t('revokeFailed', locale)));
+                                  }
+                                },
+                              })
+                            }
+                          >
+                            {t('revokeAssignment', locale)}
+                          </Button>
+                        </div>
+                      ) : null}
+                      {!readOnly && !active && !activeKeys.has(`${row.trainerUserId}:${row.trainingCohortId || ''}`) ? (
+                        <Button type="button" variant="outline" className="btn--sm" onClick={() => restore(row)}>{t('restore', locale)}</Button>
+                      ) : null}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       ) : (
         <p className="ccm-empty">{t('noTrainers', locale)}</p>
       )}
-      <CourseDrawer open={drawer === 'trainer'} title={t('assignTrainer', locale)} onClose={() => setDrawer(null)} closeLabel={t('close', locale)}>
+      <CourseDrawer open={drawer === 'trainer' || editing} title={editing ? t('editAssignment', locale) : t('assignTrainer', locale)} onClose={() => setDrawer(null)} closeLabel={t('close', locale)} error={error}>
         <form
           onSubmit={async (event) => {
             event.preventDefault();
@@ -894,10 +1030,12 @@ function TrainersPanel({ course, programId, readOnly, drawer, setDrawer, onChang
               await assignTrainerToCourse(course.organizationId, {
                 trainer_user_id: form.trainer_user_id,
                 training_program_id: programId,
+                training_cohort_id: form.training_cohort_id || null,
                 is_lead_trainer: form.is_lead_trainer,
+                ...form.permissions,
               });
               setDrawer(null);
-              setMessage(t('trainerAssigned', locale));
+              setMessage(editing ? t('assignmentUpdated', locale) : t('trainerAssigned', locale));
               await load();
               await onChanged();
             } catch (err) {
@@ -905,16 +1043,36 @@ function TrainersPanel({ course, programId, readOnly, drawer, setDrawer, onChang
             }
           }}
         >
-          <FormSelect id="trainer" label={t('trainer', locale)} required value={form.trainer_user_id} onChange={(e) => setForm((p) => ({ ...p, trainer_user_id: e.target.value }))}>
+          <FormSelect id="trainer" label={t('trainer', locale)} required disabled={editing} value={form.trainer_user_id} onChange={(e) => setForm((p) => ({ ...p, trainer_user_id: e.target.value }))}>
             <option value="">{t('chooseTrainer', locale)}</option>
             {trainers.map((trainer) => (
               <option key={trainer.userId} value={trainer.userId}>{trainer.fullName || trainer.email}</option>
             ))}
+            {editing && !trainers.some((trainer) => trainer.userId === form.trainer_user_id) ? (
+              <option value={form.trainer_user_id}>{assignments.find((row) => row.trainerUserId === form.trainer_user_id)?.trainer?.full_name || form.trainer_user_id}</option>
+            ) : null}
           </FormSelect>
-          <label>
+          <FormSelect id="trainer-cohort" label={t('cohort', locale)} disabled={editing} value={form.training_cohort_id} onChange={(e) => setForm((p) => ({ ...p, training_cohort_id: e.target.value }))}>
+            <option value="">{t('allCohorts', locale)}</option>
+            {cohorts.map((cohort) => <option key={cohort.id} value={cohort.id}>{cohort.name}</option>)}
+          </FormSelect>
+          <label style={{ display: 'block', marginBottom: '0.75rem' }}>
             <input type="checkbox" checked={form.is_lead_trainer} onChange={(e) => setForm((p) => ({ ...p, is_lead_trainer: e.target.checked }))} />
             {' '}{t('leadTrainerFlag', locale)}
           </label>
+          <fieldset style={{ border: 0, padding: 0, margin: '0 0 1rem' }}>
+            <legend><strong>{t('permissions', locale)}</strong></legend>
+            {TRAINER_PERMISSIONS.map((key) => (
+              <label key={key} style={{ display: 'block' }}>
+                <input
+                  type="checkbox"
+                  checked={Boolean(form.permissions[key])}
+                  onChange={(e) => setForm((p) => ({ ...p, permissions: { ...p.permissions, [key]: e.target.checked } }))}
+                />
+                {' '}{t(key, locale)}
+              </label>
+            ))}
+          </fieldset>
           <Button type="submit" variant="primary" disabled={!form.trainer_user_id}>{t('saveAssignment', locale)}</Button>
         </form>
       </CourseDrawer>
@@ -922,7 +1080,7 @@ function TrainersPanel({ course, programId, readOnly, drawer, setDrawer, onChang
   );
 }
 
-function TraineesPanel({ programId, organizationId, cohorts, readOnly, drawer, setDrawer, setError, setMessage, setConfirm, locale = 'ar' }) {
+function TraineesPanel({ programId, organizationId, cohorts, readOnly, drawer, setDrawer, error, setError, setMessage, setConfirm, locale = 'ar' }) {
   const [roster, setRoster] = useState({ items: [], total: 0, page: 1 });
   const [q, setQ] = useState('');
   const [cohortId, setCohortId] = useState('');
@@ -935,6 +1093,14 @@ function TraineesPanel({ programId, organizationId, cohorts, readOnly, drawer, s
   const [profile, setProfile] = useState(null);
   const [reason, setReason] = useState('');
   const [moveTarget, setMoveTarget] = useState('');
+  const [reopenReason, setReopenReason] = useState('');
+  const openCohorts = cohorts.filter((cohort) => !['ARCHIVED', 'CANCELLED', 'COMPLETED'].includes(cohort.status));
+  const startAction = (id, next) => {
+    setMoveTarget(id);
+    setReason('');
+    setTargetCohort('');
+    setDrawer(next);
+  };
   const visibleMembers = members.filter((member) => {
     const hay = `${member.fullName || ''} ${member.email || ''}`.toLowerCase();
     return !memberQ.trim() || hay.includes(memberQ.trim().toLowerCase());
@@ -970,7 +1136,7 @@ function TraineesPanel({ programId, organizationId, cohorts, readOnly, drawer, s
         </FormSelect>
         <FormSelect id="trainee-status" label={t('status', locale)} value={status} onChange={(e) => { setPage(1); setStatus(e.target.value); }}>
           <option value="">{t('allStatuses', locale)}</option>
-          {['ACTIVE', 'PENDING', 'WITHDRAWN', 'COMPLETED'].map((item) => <option key={item} value={item}>{courseLabel(item, locale)}</option>)}
+          {['ACTIVE', 'APPROVED', 'PENDING', 'INVITED', 'REQUIREMENTS_COMPLETED', 'COMPLETED', 'NOT_COMPLETED', 'WITHDRAWN', 'REJECTED'].map((item) => <option key={item} value={item}>{courseLabel(item, locale)}</option>)}
         </FormSelect>
       </div>
       {roster.items?.length ? (
@@ -1004,10 +1170,13 @@ function TraineesPanel({ programId, organizationId, cohorts, readOnly, drawer, s
                         try { setProfile(await getTraineeProfile(programId, row.id)); }
                         catch (err) { setError(getApiErrorMessage(err, t('profileFailed', locale))); }
                       }}>{t('profile', locale)}</Button>
-                      {!readOnly ? (
+                      {!readOnly && ['WITHDRAWN', 'REJECTED', 'PENDING', 'INVITED', 'NEEDS_UPDATE', 'APPROVED'].includes(row.status) ? (
+                        <Button type="button" variant="outline" className="btn--sm" onClick={() => startAction(row.id, 'restore-enroll')}>{t('restoreEnrollment', locale)}</Button>
+                      ) : null}
+                      {!readOnly && !['WITHDRAWN', 'REJECTED', 'COMPLETED', 'REQUIREMENTS_COMPLETED'].includes(row.status) ? (
                         <>
-                          <Button type="button" variant="outline" className="btn--sm" onClick={() => { setMoveTarget(row.id); setDrawer('transfer'); }}>{t('move', locale)}</Button>
-                          <Button type="button" variant="outline" className="btn--sm" onClick={() => { setMoveTarget(row.id); setDrawer('cancel-enroll'); }}>{t('cancelEnrollment', locale)}</Button>
+                          <Button type="button" variant="outline" className="btn--sm" onClick={() => startAction(row.id, 'transfer')}>{t('move', locale)}</Button>
+                          <Button type="button" variant="outline" className="btn--sm" onClick={() => startAction(row.id, 'cancel-enroll')}>{t('cancelEnrollment', locale)}</Button>
                         </>
                       ) : null}
                     </div>
@@ -1023,16 +1192,20 @@ function TraineesPanel({ programId, organizationId, cohorts, readOnly, drawer, s
       <div className="ccm-toolbar">
         <Button type="button" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>{t('previous', locale)}</Button>
         <span>{t('page', locale)} {page} — {t('total', locale)} {roster.total || 0}</span>
-        <Button type="button" variant="outline" disabled={(roster.items || []).length < 20} onClick={() => setPage((p) => p + 1)}>{t('next', locale)}</Button>
+        <Button type="button" variant="outline" disabled={page * 20 >= (roster.total || 0)} onClick={() => setPage((p) => p + 1)}>{t('next', locale)}</Button>
       </div>
 
-      <CourseDrawer open={drawer === 'enroll'} title={t('enrollTrainees', locale)} onClose={() => setDrawer(null)} closeLabel={t('close', locale)}>
+      <CourseDrawer open={drawer === 'enroll'} title={t('enrollTrainees', locale)} onClose={() => setDrawer(null)} closeLabel={t('close', locale)} error={error}>
         <FormSelect id="bulk-cohort" label={t('cohort', locale)} value={targetCohort} onChange={(e) => setTargetCohort(e.target.value)}>
           <option value="">{t('chooseCohort', locale)}</option>
-          {cohorts.map((cohort) => <option key={cohort.id} value={cohort.id}>{cohort.name}</option>)}
+          {openCohorts.map((cohort) => <option key={cohort.id} value={cohort.id}>{cohort.name}</option>)}
         </FormSelect>
         <FormInput id="member-q" label={t('searchTrainees', locale)} value={memberQ} onChange={(e) => setMemberQ(e.target.value)} />
-        <p>{t('selectedCount', locale)}: {selected.length}</p>
+        <div className="ccm-toolbar">
+          <span>{t('selectedCount', locale)}: {selected.length}</span>
+          <Button type="button" variant="outline" className="btn--sm" onClick={() => setSelected((prev) => [...new Set([...prev, ...visibleMembers.map((m) => m.userId)])].slice(0, 50))}>{t('selectAll', locale)}</Button>
+          <Button type="button" variant="outline" className="btn--sm" onClick={() => setSelected([])}>{t('clearSelection', locale)}</Button>
+        </div>
         <div style={{ maxHeight: 280, overflow: 'auto' }}>
           {visibleMembers.map((member) => (
             <label key={member.userId} style={{ display: 'block' }}>
@@ -1054,11 +1227,11 @@ function TraineesPanel({ programId, organizationId, cohorts, readOnly, drawer, s
           onClick={async () => {
             try {
               const result = await bulkEnroll(targetCohort, { user_ids: selected, status: 'ACTIVE' });
-              setMessage(`${t('bulkResult', locale)}: ${result.createdCount}/${result.failedCount}`);
+              setMessage(`${t('enrolledOk', locale)}: ${result.createdCount} · ${t('enrolledFailed', locale)}: ${result.failedCount}`);
+              setDrawer(null);
               if (result.failedCount) {
                 setError(result.results.filter((row) => !row.ok).map((row) => row.message).join(' · '));
               }
-              setDrawer(null);
               setSelected([]);
               await load();
             } catch (err) {
@@ -1070,15 +1243,16 @@ function TraineesPanel({ programId, organizationId, cohorts, readOnly, drawer, s
         </Button>
       </CourseDrawer>
 
-      <CourseDrawer open={drawer === 'transfer'} title={t('transferTrainee', locale)} onClose={() => setDrawer(null)} closeLabel={t('close', locale)}>
+      <CourseDrawer open={drawer === 'transfer'} title={t('transferTrainee', locale)} onClose={() => setDrawer(null)} closeLabel={t('close', locale)} error={error}>
         <FormSelect id="transfer-cohort" label={t('targetCohort', locale)} value={targetCohort} onChange={(e) => setTargetCohort(e.target.value)}>
           <option value="">{t('chooseCohort', locale)}</option>
-          {cohorts.map((cohort) => <option key={cohort.id} value={cohort.id}>{cohort.name}</option>)}
+          {openCohorts.map((cohort) => <option key={cohort.id} value={cohort.id}>{cohort.name}</option>)}
         </FormSelect>
-        <FormInput id="transfer-reason" label={t('reason', locale)} value={reason} onChange={(e) => setReason(e.target.value)} />
+        <FormInput id="transfer-reason" label={t('reasonHint', locale)} value={reason} onChange={(e) => setReason(e.target.value)} />
         <Button
           type="button"
           variant="primary"
+          disabled={!targetCohort || reason.trim().length < 3}
           onClick={async () => {
             try {
               await transferEnrollment(moveTarget, { target_cohort_id: targetCohort, reason });
@@ -1094,12 +1268,13 @@ function TraineesPanel({ programId, organizationId, cohorts, readOnly, drawer, s
         </Button>
       </CourseDrawer>
 
-      <CourseDrawer open={drawer === 'cancel-enroll'} title={t('cancelEnrollment', locale)} onClose={() => setDrawer(null)} closeLabel={t('close', locale)}>
+      <CourseDrawer open={drawer === 'cancel-enroll'} title={t('cancelEnrollment', locale)} onClose={() => setDrawer(null)} closeLabel={t('close', locale)} error={error}>
         <p>{t('cancelEnrollmentBody', locale)}</p>
-        <FormInput id="cancel-reason" label={t('reason', locale)} value={reason} onChange={(e) => setReason(e.target.value)} />
+        <FormInput id="cancel-reason" label={t('reasonHint', locale)} value={reason} onChange={(e) => setReason(e.target.value)} />
         <Button
           type="button"
           variant="primary"
+          disabled={reason.trim().length < 3}
           onClick={() =>
             setConfirm({
               title: t('confirmCancelEnrollment', locale),
@@ -1121,6 +1296,27 @@ function TraineesPanel({ programId, organizationId, cohorts, readOnly, drawer, s
         </Button>
       </CourseDrawer>
 
+      <CourseDrawer open={drawer === 'restore-enroll'} title={t('restoreEnrollment', locale)} onClose={() => setDrawer(null)} closeLabel={t('close', locale)} error={error}>
+        <FormInput id="restore-reason" label={t('reasonHint', locale)} value={reason} onChange={(e) => setReason(e.target.value)} />
+        <Button
+          type="button"
+          variant="primary"
+          disabled={reason.trim().length < 3}
+          onClick={async () => {
+            try {
+              await restoreEnrollment(moveTarget, { reason });
+              setMessage(t('enrollmentRestored', locale));
+              setDrawer(null);
+              await load();
+            } catch (err) {
+              setError(getApiErrorMessage(err, t('actionFailed', locale)));
+            }
+          }}
+        >
+          {t('confirm', locale)}
+        </Button>
+      </CourseDrawer>
+
       <AppModal open={Boolean(profile)} onClose={() => setProfile(null)} title={t('profileTitle', locale)} size="lg">
         {profile ? (
           <div className="ccm-info">
@@ -1132,11 +1328,11 @@ function TraineesPanel({ programId, organizationId, cohorts, readOnly, drawer, s
             <div><strong>{t('readiness', locale)}</strong><p>{profile.eligibility?.eligible ? t('eligible', locale) : t('incomplete', locale)}</p></div>
             <div style={{ gridColumn: '1 / -1' }}>
               <strong>{t('missingReasons', locale)}</strong>
-              <ul>
-                {(profile.eligibility?.reasons || profile.eligibility?.missing || []).map((item) => (
-                  <li key={String(item)}>{typeof item === 'string' ? item : item.label || item.code}</li>
-                ))}
-              </ul>
+              {profile.eligibility?.missingRequirements?.length ? (
+                <ul>
+                  {profile.eligibility.missingRequirements.map((item) => <li key={item}>{t(item, locale)}</li>)}
+                </ul>
+              ) : <p>{profile.eligibility ? t('allRequirementsMet', locale) : '—'}</p>}
             </div>
             <div style={{ gridColumn: '1 / -1' }}>
               <strong>{t('attendance', locale)}</strong>
@@ -1162,6 +1358,28 @@ function TraineesPanel({ programId, organizationId, cohorts, readOnly, drawer, s
                 ))}
               </ul>
             </div>
+            {profile.evaluation ? (
+              <div style={{ gridColumn: '1 / -1' }}>
+                <strong>{t('finalEvaluation', locale)}</strong>
+                <p>{courseLabel(profile.evaluation.status, locale)}</p>
+                {!readOnly && ['SUBMITTED', 'CLOSED'].includes(profile.evaluation.status) ? (
+                  <div className="ccm-toolbar">
+                    <FormInput id="reopen-evaluation-reason" label={t('reasonHint', locale)} value={reopenReason} onChange={(e) => setReopenReason(e.target.value)} />
+                    <Button type="button" variant="outline" disabled={reopenReason.trim().length < 3} onClick={async () => {
+                      try {
+                        await reopenEvaluation(profile.evaluation.id, reopenReason);
+                        setReopenReason('');
+                        setProfile(await getTraineeProfile(programId, profile.enrollment.id));
+                        setMessage(t('evaluationReopened', locale));
+                      } catch (err) {
+                        setProfile(null);
+                        setError(getApiErrorMessage(err, t('actionFailed', locale)));
+                      }
+                    }}>{t('reopenEvaluation', locale)}</Button>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         ) : null}
       </AppModal>
@@ -1169,11 +1387,18 @@ function TraineesPanel({ programId, organizationId, cohorts, readOnly, drawer, s
   );
 }
 
-function SessionsPanel({ programId, cohorts, readOnly, drawer, setDrawer, setError, setMessage, setConfirm, onOpenAttendance, locale = 'ar' }) {
+function SessionsPanel({ programId, cohorts, readOnly, drawer, setDrawer, error, setError, setMessage, setConfirm, onOpenAttendance, locale = 'ar' }) {
   const [sessions, setSessions] = useState([]);
   const [view, setView] = useState('list');
-  const [form, setForm] = useState({ cohort_id: '', title: '', starts_at: '', ends_at: '', hours: '2', location: '', meeting_url: '' });
+  const [form, setForm] = useState(EMPTY_SESSION);
   const [editing, setEditing] = useState(null);
+
+  useEffect(() => {
+    if (drawer === 'session') {
+      setEditing(null);
+      setForm({ ...EMPTY_SESSION, cohort_id: cohorts.length === 1 ? cohorts[0].id : '' });
+    }
+  }, [drawer, cohorts]);
 
   const load = useCallback(async () => {
     setSessions(await listProgramSessions(programId));
@@ -1186,7 +1411,7 @@ function SessionsPanel({ programId, cohorts, readOnly, drawer, setDrawer, setErr
   const grouped = useMemo(() => {
     const map = new Map();
     sessions.forEach((session) => {
-      const key = String(session.startsAt || '').slice(0, 10);
+      const key = toLocalInput(session.startsAt).slice(0, 10);
       if (!map.has(key)) map.set(key, []);
       map.get(key).push(session);
     });
@@ -1203,10 +1428,10 @@ function SessionsPanel({ programId, cohorts, readOnly, drawer, setDrawer, setErr
           {!readOnly ? <Button type="button" variant="primary" onClick={() => { setEditing(null); setDrawer('session'); }}>{t('createSession', locale)}</Button> : null}
         </div>
       </div>
-      {view === 'calendar' ? (
+      {view === 'calendar' && sessions.length ? (
         grouped.map(([day, rows]) => (
           <div key={day}>
-            <strong>{day}</strong>
+            <strong>{formatTrainingDateAr(day, locale) || day}</strong>
             <ul>{rows.map((session) => <li key={session.id}>{session.title} — {formatWhen(session.startsAt, locale)}</li>)}</ul>
           </div>
         ))
@@ -1237,7 +1462,7 @@ function SessionsPanel({ programId, cohorts, readOnly, drawer, setDrawer, setErr
                   <td>{session.presentCount}/{session.attendanceCount}</td>
                   <td>
                     <div className="ccm-toolbar">
-                      <Button type="button" variant="outline" className="btn--sm" onClick={onOpenAttendance}>{t('attendance', locale)}</Button>
+                      <Button type="button" variant="outline" className="btn--sm" onClick={() => onOpenAttendance(session.id)}>{t('attendance', locale)}</Button>
                       {!readOnly ? (
                         <>
                           <Button type="button" variant="outline" className="btn--sm" onClick={() => {
@@ -1245,8 +1470,8 @@ function SessionsPanel({ programId, cohorts, readOnly, drawer, setDrawer, setErr
                             setForm({
                               cohort_id: session.cohortId,
                               title: session.title,
-                              starts_at: session.startsAt ? String(session.startsAt).slice(0, 16) : '',
-                              ends_at: session.endsAt ? String(session.endsAt).slice(0, 16) : '',
+                              starts_at: toLocalInput(session.startsAt),
+                              ends_at: toLocalInput(session.endsAt),
                               hours: session.hours ?? '',
                               location: session.location || '',
                               meeting_url: session.meetingUrl || '',
@@ -1285,6 +1510,17 @@ function SessionsPanel({ programId, cohorts, readOnly, drawer, setDrawer, setErr
                               }
                             }}>{t('complete', locale)}</Button>
                           ) : null}
+                          {session.status === 'CANCELLED' ? (
+                            <Button type="button" variant="outline" className="btn--sm" onClick={async () => {
+                              try {
+                                await updateSession(session.id, { status: 'SCHEDULED' });
+                                setMessage(t('sessionRestored', locale));
+                                await load();
+                              } catch (err) {
+                                setError(getApiErrorMessage(err, t('sessionSaveFailed', locale)));
+                              }
+                            }}>{t('restore', locale)}</Button>
+                          ) : (
                           <Button type="button" variant="outline" className="btn--sm" onClick={() => setConfirm({
                             title: t('cancelSession', locale),
                             body: `${session.title}. ${t('cancelSessionBody', locale)}`,
@@ -1298,6 +1534,7 @@ function SessionsPanel({ programId, cohorts, readOnly, drawer, setDrawer, setErr
                               }
                             },
                           })}>{t('cancel', locale)}</Button>
+                          )}
                         </>
                       ) : null}
                     </div>
@@ -1310,15 +1547,15 @@ function SessionsPanel({ programId, cohorts, readOnly, drawer, setDrawer, setErr
       ) : (
         <p className="ccm-empty">{t('noSessions', locale)}</p>
       )}
-      <CourseDrawer open={drawer === 'session' || drawer === 'session-edit'} title={drawer === 'session-edit' ? t('editSession', locale) : t('createSession', locale)} onClose={() => setDrawer(null)} closeLabel={t('close', locale)}>
+      <CourseDrawer open={drawer === 'session' || drawer === 'session-edit'} title={drawer === 'session-edit' ? t('editSession', locale) : t('createSession', locale)} onClose={() => setDrawer(null)} closeLabel={t('close', locale)} error={error}>
         <form
           onSubmit={async (event) => {
             event.preventDefault();
             try {
               const payload = {
                 title: form.title.trim(),
-                starts_at: form.starts_at,
-                ends_at: form.ends_at,
+                starts_at: fromLocalInput(form.starts_at),
+                ends_at: fromLocalInput(form.ends_at),
                 hours: form.hours !== '' ? Number(form.hours) : null,
                 location: form.location || null,
                 meeting_url: form.meeting_url || null,
@@ -1334,15 +1571,15 @@ function SessionsPanel({ programId, cohorts, readOnly, drawer, setDrawer, setErr
           }}
         >
           {drawer !== 'session-edit' ? (
-            <FormSelect id="session-cohort" label={t('cohort', locale)} value={form.cohort_id} onChange={(e) => setForm((p) => ({ ...p, cohort_id: e.target.value }))}>
+            <FormSelect id="session-cohort" label={t('cohort', locale)} required value={form.cohort_id} onChange={(e) => setForm((p) => ({ ...p, cohort_id: e.target.value }))}>
               <option value="">{t('chooseCohort', locale)}</option>
               {cohorts.map((cohort) => <option key={cohort.id} value={cohort.id}>{cohort.name}</option>)}
             </FormSelect>
           ) : null}
-          <FormInput id="session-title" label={t('title', locale)} value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} />
-          <FormInput id="session-start" label={t('start', locale)} type="datetime-local" value={form.starts_at} onChange={(e) => setForm((p) => ({ ...p, starts_at: e.target.value }))} />
-          <FormInput id="session-end" label={t('end', locale)} type="datetime-local" value={form.ends_at} onChange={(e) => setForm((p) => ({ ...p, ends_at: e.target.value }))} />
-          <FormInput id="session-hours" label={t('hours', locale)} type="number" value={form.hours} onChange={(e) => setForm((p) => ({ ...p, hours: e.target.value }))} />
+          <FormInput id="session-title" label={t('title', locale)} required value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} />
+          <FormInput id="session-start" label={t('start', locale)} required type="datetime-local" value={form.starts_at} onChange={(e) => setForm((p) => ({ ...p, starts_at: e.target.value }))} />
+          <FormInput id="session-end" label={t('end', locale)} required type="datetime-local" value={form.ends_at} onChange={(e) => setForm((p) => ({ ...p, ends_at: e.target.value }))} />
+          <FormInput id="session-hours" label={t('hours', locale)} type="number" min="0" step="0.25" value={form.hours} onChange={(e) => setForm((p) => ({ ...p, hours: e.target.value }))} />
           <FormInput id="session-location" label={t('location', locale)} value={form.location} onChange={(e) => setForm((p) => ({ ...p, location: e.target.value }))} />
           <FormInput id="session-meeting" label={t('meetingUrl', locale)} value={form.meeting_url} onChange={(e) => setForm((p) => ({ ...p, meeting_url: e.target.value }))} />
           <Button type="submit" variant="primary">{t('save', locale)}</Button>
@@ -1352,9 +1589,9 @@ function SessionsPanel({ programId, cohorts, readOnly, drawer, setDrawer, setErr
   );
 }
 
-function AttendancePanel({ programId, cohorts, readOnly, setError, setMessage, locale = 'ar' }) {
+function AttendancePanel({ programId, initialSessionId, readOnly, setError, setMessage, setConfirm, locale = 'ar' }) {
   const [sessions, setSessions] = useState([]);
-  const [sessionId, setSessionId] = useState('');
+  const [sessionId, setSessionId] = useState(initialSessionId || '');
   const [roster, setRoster] = useState([]);
   const [records, setRecords] = useState([]);
   const [reason, setReason] = useState('');
@@ -1371,11 +1608,13 @@ function AttendancePanel({ programId, cohorts, readOnly, setError, setMessage, l
   useEffect(() => {
     if (!selected) return;
     Promise.all([
-      listProgramRoster(programId, { cohortId: selected.cohortId, limit: 50 }),
+      listFullProgramRoster(programId, { cohortId: selected.cohortId }),
       listSessionAttendance(sessionId),
     ]).then(([rosterData, attendance]) => {
-      setRoster(rosterData?.items || []);
-      setRecords(attendance?.records || []);
+      const rows = attendance?.records || [];
+      const recorded = new Set(rows.map((row) => row.enrollmentId));
+      setRoster(rosterData.filter((row) => recorded.has(row.id) || !['WITHDRAWN', 'REJECTED'].includes(row.status)));
+      setRecords(rows);
     }).catch((err) => setError(getApiErrorMessage(err, t('attendanceLoadFailed', locale))));
   }, [programId, selected, sessionId, setError]);
 
@@ -1384,6 +1623,7 @@ function AttendancePanel({ programId, cohorts, readOnly, setError, setMessage, l
   return (
     <section className="ccm-panel">
       <h2>{t('attendanceCenter', locale)}</h2>
+      {!sessions.length ? <p className="ccm-empty">{t('noSessions', locale)}</p> : null}
       <FormSelect id="attendance-session" label={t('session', locale)} value={sessionId} onChange={(e) => setSessionId(e.target.value)}>
         {sessions.map((session) => <option key={session.id} value={session.id}>{session.title} — {session.cohortName}</option>)}
       </FormSelect>
@@ -1397,19 +1637,23 @@ function AttendancePanel({ programId, cohorts, readOnly, setError, setMessage, l
               setError(getApiErrorMessage(err, t('attendanceWindowFailed', locale)));
             }
           }}>{t('openAttendanceWindow', locale)}</Button>
-          <Button type="button" variant="outline" onClick={async () => {
-            try {
-              await markAllPresent(sessionId, { mode: 'safe' });
-              setMessage(t('bulkAttendanceDone', locale));
-              const attendance = await listSessionAttendance(sessionId);
-              setRecords(attendance?.records || []);
-            } catch (err) {
-              setError(getApiErrorMessage(err, t('bulkAttendanceFailed', locale)));
-            }
-          }}>{t('bulkAttendance', locale)}</Button>
+          <Button type="button" variant="outline" onClick={() => setConfirm({
+            title: t('bulkAttendance', locale),
+            body: t('bulkAttendanceBody', locale),
+            onConfirm: async () => {
+              try {
+                const result = await markAllPresent(sessionId, { mode: 'safe' });
+                setMessage(`${t('bulkAttendanceDone', locale)} (${result?.updated ?? 0})`);
+                const attendance = await listSessionAttendance(sessionId);
+                setRecords(attendance?.records || []);
+              } catch (err) {
+                setError(getApiErrorMessage(err, t('bulkAttendanceFailed', locale)));
+              }
+            },
+          })}>{t('bulkAttendance', locale)}</Button>
         </div>
       ) : null}
-      <FormInput id="attendance-reason" label={t('correctionReason', locale)} value={reason} onChange={(e) => setReason(e.target.value)} />
+      {!readOnly ? <FormInput id="attendance-reason" label={t('correctionReason', locale)} value={reason} onChange={(e) => setReason(e.target.value)} /> : null}
       <div className="ccm-table-wrap">
         <table className="ccm-table">
           <thead>
@@ -1433,6 +1677,8 @@ function AttendancePanel({ programId, cohorts, readOnly, setError, setMessage, l
                         label={t('status', locale)}
                         value={record?.status || ''}
                         onChange={async (e) => {
+                          if (!e.target.value) return;
+                          setError('');
                           try {
                             await setAttendanceStatus(sessionId, {
                               enrollment_id: row.id,
@@ -1475,6 +1721,7 @@ function AssessmentPanel({ programId, kind, readOnly, setError, setMessage, loca
     <section className="ccm-panel">
       <h2>{kind === 'pre' ? t('preAssessment', locale) : t('postAssessment', locale)}</h2>
       <TrainingAssessmentEditor
+        key={kind}
         programId={programId}
         kind={kind}
         assessment={assessment}
@@ -1500,25 +1747,89 @@ function AssessmentPanel({ programId, kind, readOnly, setError, setMessage, loca
   );
 }
 
-function EvaluationPanel({ programId, setError, locale = 'ar' }) {
+function EvaluationPanel({ programId, readOnly, setError, setMessage, onChanged, locale = 'ar' }) {
   const [evaluation, setEvaluation] = useState(null);
+  const [templates, setTemplates] = useState([]);
+  const [templateId, setTemplateId] = useState('');
+  const [required, setRequired] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const apply = useCallback((data) => {
+    setEvaluation(data);
+    setTemplateId(data?.template?.id || '');
+    setRequired(data?.isConfigured ? Boolean(data.isRequired) : true);
+  }, []);
+
   useEffect(() => {
-    getProgramEvaluation(programId).then(setEvaluation).catch((err) => setError(getApiErrorMessage(err, t('evaluationLoadFailed', locale))));
-  }, [programId, setError]);
+    getProgramEvaluation(programId).then(apply).catch((err) => setError(getApiErrorMessage(err, t('evaluationLoadFailed', locale))));
+    if (!readOnly) listEvaluationTemplates(programId).then(setTemplates).catch(() => setTemplates([]));
+  }, [programId, readOnly, setError, apply]);
+
+  async function save(isActive) {
+    setSaving(true);
+    setError('');
+    try {
+      apply(await configureProgramEvaluation(programId, {
+        template_id: templateId || null,
+        is_active: isActive,
+        is_required: required,
+      }));
+      setTemplates(await listEvaluationTemplates(programId));
+      await onChanged();
+      setMessage(t('evaluationSaved', locale));
+    } catch (err) {
+      setError(getApiErrorMessage(err, t('actionFailed', locale)));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const active = Boolean(evaluation?.isConfigured && evaluation?.isActive);
   return (
     <section className="ccm-panel">
       <h2>{t('finalEvaluation', locale)}</h2>
-      {evaluation ? <EvaluationAnalyticsPanel evaluation={evaluation} /> : <p className="ccm-empty">{t('noEvaluation', locale)}</p>}
+      {evaluation && !readOnly ? (
+        <form className="ccm-toolbar" onSubmit={(event) => { event.preventDefault(); save(true); }}>
+          <FormSelect id="evaluation-template" label={t('evaluationTemplate', locale)} value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
+            {!evaluation.isConfigured ? <option value="">{t('standardTemplate', locale)}</option> : null}
+            {templates.map((template) => <option key={template.id} value={template.id}>{template.title}</option>)}
+          </FormSelect>
+          <label>
+            <input type="checkbox" checked={required} onChange={(e) => setRequired(e.target.checked)} />
+            {' '}{t('evaluationRequired', locale)}
+          </label>
+          <Button type="submit" variant="primary" disabled={saving}>{active ? t('saveEvaluation', locale) : t('enableEvaluation', locale)}</Button>
+          {active ? <Button type="button" variant="outline" disabled={saving} onClick={() => save(false)}>{t('disableEvaluation', locale)}</Button> : null}
+        </form>
+      ) : null}
+      {evaluation && !readOnly ? <p className="ccm-help">{t('evaluationHelp', locale)}</p> : null}
+      {evaluation?.isConfigured && !evaluation.isActive ? <p className="ccm-empty">{t('evaluationDisabled', locale)}</p> : null}
+      {evaluation?.isConfigured ? <EvaluationAnalyticsPanel evaluation={evaluation} /> : <p className="ccm-empty">{t('noEvaluation', locale)}</p>}
     </section>
   );
 }
 
-function ProgressPanel({ programId, cohorts, readOnly, setError, setMessage, locale = 'ar' }) {
+function ProgressPanel({ programId, cohorts, readOnly, setError, setMessage, setConfirm, locale = 'ar' }) {
   const [roster, setRoster] = useState([]);
   const [cohortId, setCohortId] = useState('');
+  const load = useCallback(async () => {
+    setRoster(await listFullProgramRoster(programId, { cohortId }));
+  }, [programId, cohortId]);
   useEffect(() => {
-    listProgramRoster(programId, { cohortId, limit: 50 }).then((data) => setRoster(data?.items || [])).catch((err) => setError(getApiErrorMessage(err, t('progressLoadFailed', locale))));
-  }, [programId, cohortId, setError]);
+    load().catch((err) => setError(getApiErrorMessage(err, t('progressLoadFailed', locale))));
+  }, [load, setError]);
+
+  async function act(action, failure) {
+    setError('');
+    setMessage('');
+    try {
+      setMessage(await action());
+      await load();
+    } catch (err) {
+      setError(getApiErrorMessage(err, t(failure, locale)));
+    }
+  }
+
   return (
     <section className="ccm-panel">
       <h2>{t('progressHours', locale)}</h2>
@@ -1526,51 +1837,65 @@ function ProgressPanel({ programId, cohorts, readOnly, setError, setMessage, loc
         <option value="">{t('allCohorts', locale)}</option>
         {cohorts.map((cohort) => <option key={cohort.id} value={cohort.id}>{cohort.name}</option>)}
       </FormSelect>
-      <div className="ccm-table-wrap">
-        <table className="ccm-table">
-          <thead>
-            <tr>
-              <th>{t('trainee', locale)}</th>
-              <th>{t('status', locale)}</th>
-              <th>{t('recognizedHours', locale)}</th>
-              <th>{t('completion', locale)}</th>
-              <th>{t('actions', locale)}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {roster.map((row) => (
-              <tr key={row.id}>
-                <td>{row.fullName}</td>
-                <td>{courseLabel(row.status, locale)}</td>
-                <td>{row.hoursCompleted ?? 0}</td>
-                <td>{row.completionPct ?? 0}%</td>
-                <td>
-                  {!readOnly ? (
-                    <div className="ccm-toolbar">
-                      <Button type="button" variant="outline" className="btn--sm" onClick={async () => {
-                        try {
-                          const progress = await recomputeProgress(row.id);
-                          setMessage(`${t('recomputeDone', locale)}: ${progress.completionPct}%`);
-                        } catch (err) {
-                          setError(getApiErrorMessage(err, t('recomputeFailed', locale)));
-                        }
-                      }}>{t('recompute', locale)}</Button>
-                      <Button type="button" variant="outline" className="btn--sm" onClick={async () => {
-                        try { await approveCompletion(row.id); setMessage(t('completionApproved', locale)); }
-                        catch (err) { setError(getApiErrorMessage(err, t('completionFailed', locale))); }
-                      }}>{t('approveCompletion', locale)}</Button>
-                      <Button type="button" variant="outline" className="btn--sm" onClick={async () => {
-                        try { const cert = await issueCertificate(row.id); setMessage(`${t('certificateIssued', locale)}: ${cert.certificateNumber}`); }
-                        catch (err) { setError(getApiErrorMessage(err, t('certificateFailed', locale))); }
-                      }}>{t('issueCertificate', locale)}</Button>
-                    </div>
-                  ) : null}
-                </td>
+      {roster.length ? (
+        <div className="ccm-table-wrap">
+          <table className="ccm-table">
+            <thead>
+              <tr>
+                <th>{t('trainee', locale)}</th>
+                <th>{t('status', locale)}</th>
+                <th>{t('attendance', locale)}</th>
+                <th>{t('recognizedHours', locale)}</th>
+                <th>{t('completion', locale)}</th>
+                <th>{t('actions', locale)}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {roster.map((row) => {
+                const inactive = ['WITHDRAWN', 'REJECTED'].includes(row.status);
+                return (
+                  <tr key={row.id}>
+                    <td>{row.fullName}</td>
+                    <td>{courseLabel(row.status, locale)}</td>
+                    <td>{row.attendancePct == null ? '—' : `${row.attendancePct}%`}</td>
+                    <td>{row.hoursCompleted ?? 0}</td>
+                    <td>{row.completionPct ?? 0}%</td>
+                    <td>
+                      {!readOnly && !inactive ? (
+                        <div className="ccm-toolbar">
+                          <Button type="button" variant="outline" className="btn--sm" onClick={() => act(async () => {
+                            const progress = await recomputeProgress(row.id);
+                            return `${t('recomputeDone', locale)}: ${progress.completionPct}%`;
+                          }, 'recomputeFailed')}>{t('recompute', locale)}</Button>
+                          {row.status !== 'COMPLETED' ? (
+                            <Button type="button" variant="outline" className="btn--sm" onClick={() => setConfirm({
+                              title: t('approveCompletion', locale),
+                              body: `${row.fullName || ''}. ${t('approveCompletionBody', locale)}`,
+                              onConfirm: () => act(async () => {
+                                await approveCompletion(row.id);
+                                return t('completionApproved', locale);
+                              }, 'completionFailed'),
+                            })}>{t('approveCompletion', locale)}</Button>
+                          ) : (
+                            <Button type="button" variant="outline" className="btn--sm" onClick={() => setConfirm({
+                              title: t('issueCertificate', locale),
+                              body: `${row.fullName || ''}. ${t('issueCertificateBody', locale)}`,
+                              onConfirm: () => act(async () => {
+                                const cert = await issueCertificate(row.id);
+                                return `${t('certificateIssued', locale)}: ${cert.certificateNumber}`;
+                              }, 'certificateFailed'),
+                            })}>{t('issueCertificate', locale)}</Button>
+                          )}
+                        </div>
+                      ) : null}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : <p className="ccm-empty">{t('noTrainees', locale)}</p>}
     </section>
   );
 }
@@ -1580,9 +1905,10 @@ function FinalizationPanel({ programId, cohorts, readOnly, isAdmin, setMessage, 
   const [readiness, setReadiness] = useState(null);
   const [open, setOpen] = useState(false);
   const [reportId, setReportId] = useState(null);
+  const [version, setVersion] = useState(0);
   useEffect(() => {
     getCompletionReadiness(programId, { cohortId: cohortId || undefined }).then(setReadiness).catch(() => setReadiness(null));
-  }, [programId, cohortId]);
+  }, [programId, cohortId, version]);
   return (
     <>
       <section className="ccm-panel">
@@ -1611,7 +1937,7 @@ function FinalizationPanel({ programId, cohorts, readOnly, isAdmin, setMessage, 
       <section className="ccm-panel">
         <CourseReportDashboard programId={programId} cohortId={cohortId || undefined} canGenerate={!readOnly} />
       </section>
-      <TrainingFinalizationModal open={open} onClose={() => setOpen(false)} programId={programId} cohorts={cohorts} canExceptional={isAdmin} onFinalized={() => setMessage(t('finalized', locale))} />
+      <TrainingFinalizationModal open={open} onClose={() => setOpen(false)} programId={programId} cohorts={cohorts} canExceptional={isAdmin} onFinalized={() => { setMessage(t('finalized', locale)); setVersion((v) => v + 1); }} />
       <AppModal open={Boolean(reportId)} onClose={() => setReportId(null)} title={t('individualReport', locale)} size="lg">
         {reportId ? <IndividualReportView enrollmentId={reportId} canGenerate={!readOnly} /> : null}
       </AppModal>
@@ -1623,41 +1949,73 @@ function ActivityPanel({ programId, setError, locale = 'ar' }) {
   const [data, setData] = useState({ items: [], total: 0, page: 1 });
   const [search, setSearch] = useState('');
   const [action, setAction] = useState('');
+  const [entityType, setEntityType] = useState('');
+  const [entityId, setEntityId] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [page, setPage] = useState(1);
   useEffect(() => {
-    listCourseActivity(programId, {
-      page,
-      limit: 20,
-      search: search || undefined,
-      action: action || undefined,
-      from: from || undefined,
-      to: to || undefined,
-    })
+    listCourseActivity(programId, { page, limit: 20, search, action, entityType, entityId, from, to })
       .then(setData)
       .catch((err) => setError(getApiErrorMessage(err, t('activityLoadFailed', locale))));
-  }, [programId, search, action, from, to, page, setError]);
+  }, [programId, search, action, entityType, entityId, from, to, page, setError]);
+  const filter = (setter) => (e) => { setPage(1); setter(e.target.value); };
   return (
     <section className="ccm-panel">
       <h2>{t('activityHistory', locale)}</h2>
       <div className="ccm-toolbar">
-        <FormInput id="activity-search" label={t('search', locale)} value={search} onChange={(e) => { setPage(1); setSearch(e.target.value); }} />
-        <FormInput id="activity-action" label={t('actionType', locale)} value={action} onChange={(e) => { setPage(1); setAction(e.target.value); }} />
-        <FormInput id="activity-from" label={t('fromDate', locale)} type="date" value={from} onChange={(e) => { setPage(1); setFrom(e.target.value); }} />
-        <FormInput id="activity-to" label={t('toDate', locale)} type="date" value={to} onChange={(e) => { setPage(1); setTo(e.target.value); }} />
+        <FormInput id="activity-search" label={t('search', locale)} value={search} onChange={filter(setSearch)} />
+        <FormSelect id="activity-action" label={t('actionType', locale)} value={action} onChange={filter(setAction)}>
+          <option value="">{t('allActions', locale)}</option>
+          {COURSE_ACTION_TYPES.map((code) => <option key={code} value={code}>{courseActionLabel(code, locale)}</option>)}
+        </FormSelect>
+        <FormSelect id="activity-record" label={t('recordType', locale)} value={entityType} onChange={filter(setEntityType)}>
+          <option value="">{t('allRecords', locale)}</option>
+          {ACTIVITY_RECORD_TYPES.map((type) => <option key={type} value={type}>{t(type, locale)}</option>)}
+        </FormSelect>
+        <FormInput id="activity-from" label={t('fromDate', locale)} type="date" value={from} onChange={filter(setFrom)} />
+        <FormInput id="activity-to" label={t('toDate', locale)} type="date" value={to} onChange={filter(setTo)} />
+        {entityId ? <Button type="button" variant="outline" onClick={() => { setPage(1); setEntityId(''); }}>{t('clearFilter', locale)}</Button> : null}
       </div>
       {(data.items || []).length ? (
         <ul className="ccm-activity">
-          {data.items.map((item) => (
-            <li key={item.id}>
-              <strong>{courseActionLabel(item.actionType, locale)}</strong>
-              {' — '}
-              {item.actorName || t('system', locale)}
-              {' — '}
-              {formatWhen(item.createdAt, locale)}
-            </li>
-          ))}
+          {data.items.map((item) => {
+            const before = auditEntries(item.oldValues);
+            const after = auditEntries(item.newValues);
+            return (
+              <li key={item.id}>
+                <strong>{courseActionLabel(item.actionType, locale, item)}</strong>
+                {' — '}
+                {item.actorName || t('system', locale)}
+                {item.actorRole ? ` (${courseLabel(item.actorRole, locale)})` : ''}
+                {' — '}
+                {formatWhen(item.createdAt, locale)}
+                <div className="ccm-help">
+                  {t(item.entityType, locale)}
+                  {item.subjectName ? ` · ${t('affectedUser', locale)}: ${item.subjectName}` : ''}
+                </div>
+                <details>
+                  <summary>{t('details', locale)}</summary>
+                  {!before.length && !after.length ? <p className="ccm-help">{t('noChanges', locale)}</p> : null}
+                  {[['before', before], ['after', after]].map(([label, entries]) => (entries.length ? (
+                    <div key={label}>
+                      <strong>{t(label, locale)}</strong>
+                      <ul>
+                        {entries.map(([key, value]) => (
+                          <li key={key}><span dir="ltr">{key}</span>: {auditValue(value, locale)}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null))}
+                  {item.entityId && !entityId ? (
+                    <Button type="button" variant="outline" className="btn--sm" onClick={() => { setPage(1); setAction(''); setEntityId(item.entityId); }}>
+                      {t('recordHistory', locale)}
+                    </Button>
+                  ) : null}
+                </details>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <p className="ccm-empty">{t('noActivityEvents', locale)}</p>
@@ -1665,7 +2023,7 @@ function ActivityPanel({ programId, setError, locale = 'ar' }) {
       <div className="ccm-toolbar">
         <Button type="button" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>{t('previous', locale)}</Button>
         <span>{t('page', locale)} {page} — {t('total', locale)} {data.total || 0}</span>
-        <Button type="button" variant="outline" disabled={(data.items || []).length < 20} onClick={() => setPage((p) => p + 1)}>{t('next', locale)}</Button>
+        <Button type="button" variant="outline" disabled={page * 20 >= (data.total || 0)} onClick={() => setPage((p) => p + 1)}>{t('next', locale)}</Button>
       </div>
     </section>
   );
@@ -1684,6 +2042,7 @@ function SettingsPanel({ course, readOnly, busy, locale = 'ar', onEdit, onPublis
         <div><strong>{t('preAssessment', locale)}</strong><p>{course.requiresPreTest ? t('required', locale) : t('optional', locale)}</p></div>
         <div><strong>{t('postAssessment', locale)}</strong><p>{course.requiresPostTest ? t('required', locale) : t('optional', locale)}</p></div>
         <div><strong>{t('tasksRequired', locale)}</strong><p>{course.requiresTasks ? t('required', locale) : t('optional', locale)}</p></div>
+        <div><strong>{t('finalEvaluation', locale)}</strong><p>{course.requiresEvaluation ? t('required', locale) : t('optional', locale)}</p></div>
         <div><strong>{t('enrollmentOpen', locale)}</strong><p>{course.enrollmentOpen === false ? t('enrollmentClosed', locale) : t('enrollmentOpen', locale)}</p></div>
       </div>
       {!readOnly ? (

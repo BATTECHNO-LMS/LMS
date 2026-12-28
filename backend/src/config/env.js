@@ -7,16 +7,43 @@ const { resolveTrustProxyConfig, buildTrustProxyFn } = require('./trustProxy');
  * BEFORE requiring this module so production backend/.env (and Neon DATABASE_URL) cannot load.
  * Integration tests that intentionally use a guarded local TEST_DATABASE_URL must NOT set this.
  */
+const { isTestProcess, parseTarget } = require('./databaseGuard');
+
+const testProcess = isTestProcess();
 const skipDotenv =
+  testProcess ||
   process.env.EPROJECTO_ISOLATED_TEST === '1' ||
   process.env.BATTECHNO_SKIP_DOTENV === '1' ||
   process.env.EPROJECTO_SKIP_DOTENV === '1';
 
 if (!skipDotenv) {
   // Resolve backend/.env regardless of process cwd (e.g. monorepo root).
-  require('dotenv').config({
-    path: path.join(__dirname, '..', '..', '.env'),
-  });
+  const dotenv = require('dotenv');
+  const fs = require('fs');
+  const envPath = path.join(__dirname, '..', '..', '.env');
+  if (fs.existsSync(envPath)) {
+    const fileEnv = dotenv.parse(fs.readFileSync(envPath));
+    const mode = process.env.NODE_ENV || fileEnv.NODE_ENV || 'development';
+    if (mode !== 'production') {
+      for (const key of ['DATABASE_URL', 'DIRECT_URL']) {
+        if (fileEnv[key] && !parseTarget(fileEnv[key]).loopback) {
+          // Never import a remote database target from a development .env file.
+          delete fileEnv[key];
+          process.env.EPROJECTO_REMOTE_DOTENV_DB_IGNORED = '1';
+        }
+      }
+    }
+    for (const [key, value] of Object.entries(fileEnv)) {
+      if (process.env[key] === undefined) process.env[key] = value;
+    }
+  }
+}
+
+if (testProcess) {
+  // Tests must never deliver real email, even with inherited credentials.
+  process.env.RESEND_API_KEY = '';
+  process.env.EMAIL_PROVIDER = 'mock';
+  process.env.FIREBASE_PUSH_ENABLED = 'false';
 }
 
 function parseRoleCodes(csv) {

@@ -28,7 +28,7 @@ function detectPromptInjection(text) {
 function wrapUntrusted(label, text) {
   return [
     `BEGIN_UNTRUSTED_${label}`,
-    String(text || '').slice(0, 20000),
+    String(text || '').slice(0, 20000).replace(/(BEGIN|END)_UNTRUSTED_/gi, '$1-UNTRUSTED-'),
     `END_UNTRUSTED_${label}`,
   ].join('\n');
 }
@@ -52,26 +52,39 @@ function extractJson(text) {
   }
 }
 
-function validateStructuredEvaluation(payload, { criteria = [], gradeScale = 100 } = {}) {
+function validateStructuredEvaluation(payload, { criteria = [], gradeScale = 100, recomputeTotal = false } = {}) {
   const errors = [];
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     return { valid: false, errors: [{ code: 'MALFORMED_RESPONSE' }], result: null };
   }
+  const optionalForLive = ['uncertainty', 'missing_requirements', 'identified_mistakes', 'recommended_improvements'];
   for (const key of REQUIRED_KEYS) {
+    // Live models commonly return null for descriptive fields that have no content.
+    if (recomputeTotal && optionalForLive.includes(key)) continue;
     if (payload[key] == null) errors.push({ code: 'MISSING_FIELD', field: key });
   }
   const scores = Array.isArray(payload.criterion_scores) ? payload.criterion_scores : [];
-  if (!scores.length && criteria.length) errors.push({ code: 'CRITERION_SCORES_REQUIRED' });
+  if (!scores.length && (criteria.length || recomputeTotal)) errors.push({ code: 'CRITERION_SCORES_REQUIRED' });
 
   const byId = {};
   for (const row of scores) {
-    const id = String(row.criterion_id || row.id || '');
+    const id = String(row?.criterion_id || row?.id || '');
     if (!id) {
       errors.push({ code: 'CRITERION_ID_REQUIRED' });
       continue;
     }
     if (!String(row.evidence || '').trim()) {
       errors.push({ code: 'EVIDENCE_REQUIRED', criterion_id: id });
+    }
+    const score = Number(row.score);
+    if (row.score == null || !Number.isFinite(score) || score < 0) {
+      errors.push({ code: 'CRITERION_SCORE_INVALID', criterion_id: id });
+    }
+    if (criteria.length && !criteria.some((c) => String(c.id || c.criterion_id) === id)) {
+      errors.push({ code: 'UNKNOWN_CRITERION', criterion_id: id });
+    }
+    if (!criteria.length && Number.isFinite(score) && score > Number(gradeScale || 100)) {
+      errors.push({ code: 'CRITERION_SCORE_INVALID', criterion_id: id });
     }
     byId[id] = { score: row.score, feedback: row.feedback || null, evidence: row.evidence || null };
   }
@@ -86,7 +99,10 @@ function validateStructuredEvaluation(payload, { criteria = [], gradeScale = 100
     errors.push(...calculation.errors);
   }
 
-  const proposed = Number(payload.proposed_total);
+  const proposed =
+    recomputeTotal && criteria.length && calculation.valid
+      ? calculation.normalized_score
+      : Number(payload.proposed_total);
   if (!Number.isFinite(proposed) || proposed < 0 || proposed > Number(gradeScale || 100)) {
     errors.push({ code: 'PROPOSED_TOTAL_INVALID', proposed_total: payload.proposed_total });
   }
@@ -99,7 +115,7 @@ function validateStructuredEvaluation(payload, { criteria = [], gradeScale = 100
   }
 
   const result = {
-    criterion_scores: scores.map((row) => ({
+    criterion_scores: scores.filter(Boolean).map((row) => ({
       criterion_id: row.criterion_id || row.id,
       score: row.score,
       evidence: row.evidence,
@@ -168,19 +184,27 @@ function buildEvaluationPrompt({
     'Never invent file contents, code execution results, or missing evidence.',
     'If evidence is missing or unreadable, say so in uncertainty and do not fabricate a grade component.',
     'Return JSON only with keys: criterion_scores, missing_requirements, identified_mistakes, recommended_improvements, proposed_total, uncertainty, extraction_limitations, strengths, weaknesses.',
-    'Each criterion_scores item must include criterion_id, score, and evidence.',
+    'Each criterion_scores item must include criterion_id, score, evidence, and feedback.',
+    'Use empty arrays for list fields with no items. uncertainty must be a non-empty string.',
+    'When a rubric is supplied, proposed_total must equal the sum of (score / max_marks) * weight across criteria, divided by 100 and multiplied by GRADE_SCALE.',
+    'When no rubric is supplied, return one criterion_scores item with criterion_id "overall" scored on GRADE_SCALE.',
+    'Never quote or reveal confidential reference materials in feedback.',
   ].join(' ');
 
   const userInput = [
     'ASSIGNMENT_INSTRUCTIONS',
     task?.title || '',
     task?.description || '',
+    task?.ai_self_evaluation_prompt || '',
+    'GRADE_SCALE',
+    String(task?.grade_scale != null ? Number(task.grade_scale) : 100),
     'RUBRIC',
     JSON.stringify(criteria),
     'APPROVED_REFERENCE_MATERIALS',
     JSON.stringify(confidential),
     wrapUntrusted('SUBMISSION', [
       submission?.solution_notes || '',
+      submission?.final_student_notes || '',
       submission?.file_extracted_text || '',
       submission?.url_extracted_text || '',
       JSON.stringify(submission?.submission_payload || {}),

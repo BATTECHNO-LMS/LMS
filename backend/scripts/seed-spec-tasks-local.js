@@ -17,7 +17,7 @@ function assertLocalUrl(raw) {
     throw new Error('Refusing non-local DATABASE_URL');
   }
   if (host.includes('neon.tech')) throw new Error('Refusing Neon');
-  if (!['lms_v1_spec_tasks', 'lms_v1_spec_tasks_it'].includes(db)) {
+  if (!['lms_v1_spec_tasks', 'lms_v1_spec_tasks_it', 'lms_ci_spec_tasks'].includes(db)) {
     throw new Error(`Refusing database ${db}; expected an isolated local spec-tasks database`);
   }
 }
@@ -414,14 +414,13 @@ async function seed() {
     applications: Object.fromEntries(Object.entries(applications).map(([k, v]) => [k, v.id])),
   };
 
-  const out = path.join(__dirname, '..', 'tmp-spec-tasks-fixture.json');
-  fs.writeFileSync(out, JSON.stringify(fixture, null, 2));
   return fixture;
 }
 
 if (require.main === module) {
   seed()
     .then((fixture) => {
+      fs.writeFileSync(path.join(__dirname, '..', 'tmp-spec-tasks-fixture.json'), JSON.stringify(fixture, null, 2));
       console.log(JSON.stringify({ ok: true, opportunityId: fixture.opportunityId }, null, 2));
     })
     .catch((err) => {

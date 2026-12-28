@@ -104,7 +104,7 @@ export function TraineeCourseDetailPage() {
   }, [refresh]);
 
   useEffect(() => {
-    if (tabParam) setTab(tabParam);
+    setTab(TABS.some((item) => item.id === tabParam) ? tabParam : 'overview');
   }, [tabParam]);
 
   useEffect(() => {
@@ -136,7 +136,7 @@ export function TraineeCourseDetailPage() {
 
   if (loading) {
     return (
-      <div className="page page--dashboard" dir="rtl">
+      <div className="page page--dashboard">
         <LoadingSpinner />
       </div>
     );
@@ -144,7 +144,7 @@ export function TraineeCourseDetailPage() {
 
   if (businessCode === 'COURSE_ENROLLMENT_REQUIRED') {
     return (
-      <div className="page page--dashboard" dir="rtl">
+      <div className="page page--dashboard">
         <EmptyState
           title="غير مسجّل في هذه الدورة"
           description="لا يمكنك الوصول إلى محتوى هذه الدورة لأنك غير مسجل فيها."
@@ -158,7 +158,7 @@ export function TraineeCourseDetailPage() {
 
   if (businessCode === 'ENROLLMENT_PENDING') {
     return (
-      <div className="page page--dashboard" dir="rtl">
+      <div className="page page--dashboard">
         <EmptyState
           title="بانتظار الموافقة"
           description="طلب تسجيلك في هذه الدورة ما زال بانتظار الموافقة."
@@ -172,7 +172,7 @@ export function TraineeCourseDetailPage() {
 
   if (!data) {
     return (
-      <div className="page page--dashboard" dir="rtl">
+      <div className="page page--dashboard">
         <p className="form-field__error" role="alert">
           {error || 'تعذر تحميل الدورة.'}
         </p>
@@ -187,7 +187,7 @@ export function TraineeCourseDetailPage() {
   }
 
   return (
-    <div className="page page--dashboard crud-page" dir="rtl">
+    <div className="page page--dashboard crud-page">
       <AdminPageHeader
         breadcrumb={
           <>

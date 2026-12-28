@@ -17,7 +17,7 @@ const {
 } = require('../src/utils/permissionCatalog');
 const { CANONICAL_ROLE_CODES: ROLES } = require('../src/utils/roleCanon');
 
-const prisma = new PrismaClient();
+const prisma = new (require('../src/config/guardedPrismaClient').GuardedPrismaClient)();
 const RESET = process.argv.includes('--reset-defaults');
 
 async function main() {

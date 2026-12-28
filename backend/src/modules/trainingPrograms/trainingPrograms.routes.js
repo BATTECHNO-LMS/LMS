@@ -41,6 +41,7 @@ const anyRole = authorizeRoles(
 const manage = authorizeRoles('super_admin', 'admin', 'instructor', 'trainer');
 const orgAdmin = authorizeRoles('super_admin', 'admin');
 const courseAdmin = authorizeRoles('super_admin', 'admin', 'reviewer');
+const courseStaff = authorizeRoles('super_admin', 'admin', 'instructor', 'trainer', 'reviewer');
 const learner = authorizeRoles('super_admin', 'admin', 'trainee', 'student');
 
 router.get('/student/my-programs', authenticate, learner, c.listStudentPrograms);
@@ -73,7 +74,7 @@ router.post(
 router.get(
   '/organizations/:organizationId/trainer-assignments',
   authenticate,
-  orgAdmin,
+  courseAdmin,
   validateRequest({ params: tv.organizationIdParam }),
   trainerCtrl.listOrgAssignments
 );
@@ -124,14 +125,14 @@ router.get(
 router.get(
   '/programs/:programId/management-overview',
   authenticate,
-  anyRole,
+  courseStaff,
   validateRequest({ params: v.programIdParam }),
   c.getCourseOverview
 );
 router.get(
   '/programs/:programId/search',
   authenticate,
-  anyRole,
+  courseStaff,
   validateRequest({ params: v.programIdParam, query: v.courseSearchQuery }),
   c.searchCourse
 );
@@ -145,21 +146,21 @@ router.get(
 router.get(
   '/programs/:programId/roster',
   authenticate,
-  anyRole,
+  courseStaff,
   validateRequest({ params: v.programIdParam, query: v.courseRosterQuery }),
   c.listProgramRoster
 );
 router.get(
   '/programs/:programId/sessions',
   authenticate,
-  anyRole,
+  courseStaff,
   validateRequest({ params: v.programIdParam, query: v.courseSessionsQuery }),
   c.listProgramSessions
 );
 router.get(
   '/programs/:programId/trainees/:enrollmentId',
   authenticate,
-  anyRole,
+  courseStaff,
   validateRequest({ params: v.traineeProfileParam }),
   c.getTraineeProfile
 );
@@ -190,6 +191,13 @@ router.post(
   orgAdmin,
   validateRequest({ params: v.enrollmentIdParam, body: v.cancelEnrollmentBody }),
   c.cancelEnrollment
+);
+router.post(
+  '/enrollments/:enrollmentId/restore',
+  authenticate,
+  orgAdmin,
+  validateRequest({ params: v.enrollmentIdParam, body: v.cancelEnrollmentBody }),
+  c.restoreEnrollment
 );
 router.patch(
   '/programs/:programId',
@@ -222,7 +230,7 @@ router.post(
 router.get(
   '/cohorts/:cohortId/enrollments',
   authenticate,
-  anyRole,
+  courseStaff,
   validateRequest({ params: v.cohortIdParam }),
   c.listEnrollments
 );
@@ -278,7 +286,7 @@ router.post(
 router.get(
   '/sessions/:sessionId/attendance',
   authenticate,
-  manage,
+  courseStaff,
   validateRequest({ params: v.sessionIdParam }),
   c.listSessionAttendance
 );
@@ -750,6 +758,20 @@ router.get(
   anyRole,
   validateRequest({ params: v.programIdParam }),
   c.getProgramEvaluation
+);
+router.get(
+  '/programs/:programId/evaluation/templates',
+  authenticate,
+  orgAdmin,
+  validateRequest({ params: v.programIdParam }),
+  c.listEvaluationTemplates
+);
+router.put(
+  '/programs/:programId/evaluation',
+  authenticate,
+  orgAdmin,
+  validateRequest({ params: v.programIdParam, body: v.configureEvaluationBody }),
+  c.configureProgramEvaluation
 );
 router.get(
   '/enrollments/:enrollmentId/evaluation',

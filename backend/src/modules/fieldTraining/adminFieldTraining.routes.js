@@ -132,6 +132,8 @@ router.delete('/tasks/:taskId/reference-materials/:materialId', authenticate, fi
 router.get('/submissions/:submissionId/grading-workspace', authenticate, fieldTrainingStaff, validateRequest({ params: submissionIdParamSchema }), rubricController.gradingWorkspace);
 router.put('/submissions/:submissionId/grading-draft', authenticate, fieldTrainingStaff, validateRequest({ params: submissionIdParamSchema }), rubricController.saveDraft);
 router.post('/submissions/:submissionId/grading-publish', authenticate, fieldTrainingStaff, validateRequest({ params: submissionIdParamSchema }), rubricController.publishGrade);
+router.get('/grading-modes/availability', authenticate, fieldTrainingStaff, assistedEvaluationController.getGradingAvailability);
+router.get('/evaluation-usage/summary', authenticate, authorizeRoles(env.SUPER_ADMIN_ROLE_CODE), assistedEvaluationController.getUsageSummary);
 router.get('/submissions/:submissionId/assisted-evaluation', authenticate, fieldTrainingStaff, validateRequest({ params: submissionIdParamSchema }), assistedEvaluationController.getAdminEvaluation);
 router.post('/submissions/:submissionId/assisted-evaluation', authenticate, fieldTrainingStaff, validateRequest({ params: submissionIdParamSchema }), assistedEvaluationController.requestEvaluation);
 router.post('/submissions/:submissionId/automated-results', authenticate, fieldTrainingStaff, validateRequest({ params: submissionIdParamSchema }), assistedEvaluationController.saveAutomatedResults);

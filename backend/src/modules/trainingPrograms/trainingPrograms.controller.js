@@ -939,6 +939,35 @@ async function cancelEnrollment(req, res, next) {
     return next(e);
   }
 }
+async function restoreEnrollment(req, res, next) {
+  try {
+    return success(
+      res,
+      await management.restoreEnrollment(R(req), req.validated.params.enrollmentId, req.validated.body || {})
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
+async function listEvaluationTemplates(req, res, next) {
+  try {
+    const evaluation = require('./trainingEvaluation.service');
+    return success(res, await evaluation.listEvaluationTemplates(R(req), req.validated.params.programId));
+  } catch (e) {
+    return next(e);
+  }
+}
+async function configureProgramEvaluation(req, res, next) {
+  try {
+    const evaluation = require('./trainingEvaluation.service');
+    return success(
+      res,
+      await evaluation.configureProgramEvaluation(R(req), req.validated.params.programId, req.validated.body || {})
+    );
+  } catch (e) {
+    return next(e);
+  }
+}
 async function listProgramSessions(req, res, next) {
   try {
     return success(res, await management.listProgramSessions(R(req), req.validated.params.programId, req.validated.query || {}));
@@ -1048,5 +1077,8 @@ module.exports = {
   bulkEnroll,
   transferEnrollment,
   cancelEnrollment,
+  restoreEnrollment,
+  listEvaluationTemplates,
+  configureProgramEvaluation,
   listProgramSessions,
 };

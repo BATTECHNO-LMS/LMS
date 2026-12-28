@@ -379,9 +379,10 @@ async function deleteProgramMaterial(requester, materialId) {
   await recordAudit({
     userId: requester.userId,
     organizationId: program.organization_id,
-    actionType: 'MATERIAL_UPDATED',
+    actionType: 'MATERIAL_DELETED',
     entityType: 'training_material',
     entityId: materialId,
+    oldValues: safeAuditValues({ title: existing.title }),
     newValues: safeAuditValues({ deleted: true, role: roleOf(requester), programId: program.id }),
   });
 
@@ -724,9 +725,10 @@ async function deleteRecordedLecture(requester, lectureId) {
   await recordAudit({
     userId: requester.userId,
     organizationId: program.organization_id,
-    actionType: 'RECORDED_LECTURE_UPDATED',
+    actionType: 'RECORDED_LECTURE_DELETED',
     entityType: 'training_recorded_lecture',
     entityId: lectureId,
+    oldValues: safeAuditValues({ title: existing.title }),
     newValues: safeAuditValues({ deleted: true, role: roleOf(requester), programId: program.id }),
   });
 

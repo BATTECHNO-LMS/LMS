@@ -28,6 +28,7 @@ import {
   resolveTaskGradingMode,
   gradingModeLabelKey,
 } from '../../../../../features/fieldTraining/fieldTrainingGrading.js';
+import { GradingModeSelect } from '../GradingModeSelect.jsx';
 import {
   TaskTypeAndSubmissionFields,
   emptySubmissionForm,
@@ -277,19 +278,13 @@ export function ManageTasksTab({ opportunityId, apiScope = 'admin', onOpenSubmis
             <label className="form-field__label" htmlFor="ft-grading-mode">
               {t('tasks.gradingMode')}
             </label>
-            <select
+            <GradingModeSelect
               id="ft-grading-mode"
-              className="form-field__control"
               value={form.gradingMode}
-              onChange={(e) => setForm((f) => ({ ...f, gradingMode: e.target.value }))}
-            >
-              <option value={GRADING_MODES.AI}>{t('tasks.gradingModes.AI')}</option>
-              <option value={GRADING_MODES.MANUAL}>{t('tasks.gradingModes.MANUAL')}</option>
-              <option value={GRADING_MODES.AUTOMATED}>{t('tasks.gradingModes.AUTOMATED')}</option>
-              <option value={GRADING_MODES.HYBRID}>{t('tasks.gradingModes.HYBRID')}</option>
-              <option value={GRADING_MODES.LIVE}>{t('tasks.gradingModes.LIVE')}</option>
-              <option value={GRADING_MODES.NONE}>{t('tasks.gradingModes.NONE')}</option>
-            </select>
+              onChange={(mode) => setForm((f) => ({ ...f, gradingMode: mode }))}
+              apiScope={apiScope}
+              currentMode={editingId ? resolveTaskGradingMode(tasks.find((task) => task.id === editingId)) : null}
+            />
             <p className="form-field__hint">{t('tasks.gradingModeHelp')}</p>
           </div>
           <div className="form-field">

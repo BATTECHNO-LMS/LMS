@@ -99,7 +99,7 @@ export function TraineeCoursesPage() {
   }
 
   return (
-    <div className="page page--dashboard page--student" dir="rtl">
+    <div className="page page--dashboard page--student">
       <AdminPageHeader
         title="دوراتي التدريبية"
         description={`مرحباً ${user?.name || roleLabel} — قائمة الدورات المرتبطة بحسابك (لا تتطلب اختيار دورة واحدة لفتح هذه الصفحة).`}

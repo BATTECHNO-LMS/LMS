@@ -46,6 +46,22 @@ const STATUS = {
     LINK: 'رابط',
     FILE: 'ملف',
     RECORDED_LECTURE: 'محاضرة مسجلة',
+    LOCKED: 'مقفل',
+    ISSUED: 'صادرة',
+    REVOKED: 'ملغاة',
+    RESUBMITTED: 'أعيد تسليمه',
+    AVAILABLE: 'متاح',
+    REOPENED: 'أعيد فتحه',
+    CLOSED: 'مغلق',
+    PENDING_REVIEW: 'بانتظار المراجعة',
+    REVISION_REQUESTED: 'مطلوب تعديل',
+    NEEDS_REVISION: 'مطلوب تعديل',
+    super_admin: 'مدير النظام',
+    admin: 'مسؤول',
+    trainer: 'مدرب',
+    trainee: 'متدرب',
+    reviewer: 'مراجع',
+    instructor: 'مدرّب',
   },
   en: {
     DRAFT: 'Draft',
@@ -94,6 +110,22 @@ const STATUS = {
     LINK: 'Link',
     FILE: 'File',
     RECORDED_LECTURE: 'Recorded lecture',
+    LOCKED: 'Locked',
+    ISSUED: 'Issued',
+    REVOKED: 'Revoked',
+    RESUBMITTED: 'Resubmitted',
+    AVAILABLE: 'Available',
+    REOPENED: 'Reopened',
+    CLOSED: 'Closed',
+    PENDING_REVIEW: 'Pending review',
+    REVISION_REQUESTED: 'Revision requested',
+    NEEDS_REVISION: 'Needs revision',
+    super_admin: 'System admin',
+    admin: 'Admin',
+    trainer: 'Trainer',
+    trainee: 'Trainee',
+    reviewer: 'Reviewer',
+    instructor: 'Instructor',
   },
 };
 
@@ -160,6 +192,10 @@ const ACTIONS = {
     ATTENDANCE_MARKED_PRESENT_FROM_RECORDED_LECTURE: 'احتساب حضور بعد إكمال محاضرة مسجلة',
     FILE_UPLOADED: 'رفع ملف',
     FILE_DELETED: 'حذف ملف',
+    MATERIAL_DELETED: 'حذف مادة تعليمية',
+    RECORDED_LECTURE_DELETED: 'حذف محاضرة مسجلة',
+    FINAL_EVALUATION_CONFIGURED: 'إعداد التقييم النهائي',
+    COURSE_COMPLETION_APPROVED: 'اعتماد إكمال الدورة',
   },
   en: {
     COURSE_CREATED: 'Course created',
@@ -223,6 +259,10 @@ const ACTIONS = {
     ATTENDANCE_MARKED_PRESENT_FROM_RECORDED_LECTURE: 'Attendance marked present after lecture completion',
     FILE_UPLOADED: 'File uploaded',
     FILE_DELETED: 'File deleted',
+    MATERIAL_DELETED: 'Learning material deleted',
+    RECORDED_LECTURE_DELETED: 'Recorded lecture deleted',
+    FINAL_EVALUATION_CONFIGURED: 'Final evaluation configured',
+    COURSE_COMPLETION_APPROVED: 'Course completion approved',
   },
 };
 
@@ -253,11 +293,14 @@ export function normalizeCourseLocale(locale) {
   return String(locale || 'ar').toLowerCase().startsWith('en') ? 'en' : 'ar';
 }
 
-export function courseActionLabel(value, locale = 'ar') {
+export function courseActionLabel(value, locale = 'ar', item = null) {
   if (!value) return '—';
   const lang = normalizeCourseLocale(locale);
-  return (ACTIONS[lang] || ACTIONS.ar)[value] || ACTIONS.ar[value] || String(value);
+  const fromServer = lang === 'en' ? item?.actionLabelEn : item?.actionLabelAr;
+  return ACTIONS[lang][value] || fromServer || ACTIONS.ar[value] || String(value);
 }
+
+export const COURSE_ACTION_TYPES = Object.keys(ACTIONS.ar);
 
 export function courseLabel(value, locale = 'ar') {
   if (value == null || value === '') return '—';

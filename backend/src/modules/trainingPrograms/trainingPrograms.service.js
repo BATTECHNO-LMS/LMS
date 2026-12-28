@@ -226,6 +226,11 @@ async function syncProgramRequirements(programId, body = {}) {
       })
     )
   );
+  const evaluationRequired = body.requires_evaluation === true;
+  if (evaluationRequired !== Boolean(existingByCode.EVALUATION?.is_required)) {
+    const { syncEvaluationRequirement } = require('./trainingEvaluation.service');
+    await syncEvaluationRequirement(programId, evaluationRequired);
+  }
 }
 
 async function getProgram(requester, programId) {
@@ -948,6 +953,9 @@ async function recomputeProgress(requester, enrollmentId) {
   assertOrganizationAccess(requester, enrollment.organization_id);
   const isOwner = enrollment.user_id === requester.userId;
   if (!isOwner) {
+    if (!isSystemWideAdmin(requester) && !['admin', 'instructor', 'trainer', 'reviewer'].some((r) => requester.roles?.includes(r))) {
+      throw new ApiError(403, 'Forbidden', null, 'ROLE_NOT_ALLOWED');
+    }
     await assertTrainerCohortAccess(requester, enrollment.cohort_id, 'can_view_progress');
   }
   return computeAndPersistProgress(enrollmentId);
@@ -1042,20 +1050,21 @@ async function computeAndPersistProgress(enrollmentId) {
       hours_completed: hoursCompleted,
       hours_required: hoursRequired || null,
       attendance_pct: attendancePct,
-      status: allOk ? 'PENDING_REVIEW' : 'INCOMPLETE',
+      status: enrollment.status === 'COMPLETED' ? 'COMPLETED' : allOk ? 'PENDING_REVIEW' : 'INCOMPLETE',
       requirements_json: requirements,
       updated_at: new Date(),
     },
   });
 
   const wasAlreadyReadyOrDone = ['COMPLETED', 'REQUIREMENTS_COMPLETED'].includes(enrollment.status);
-  if (allOk && enrollment.status !== 'COMPLETED') {
+  const inactive = ['WITHDRAWN', 'REJECTED', 'NOT_COMPLETED'].includes(enrollment.status);
+  if (allOk && enrollment.status !== 'COMPLETED' && !inactive) {
     await prisma.training_enrollments.update({
       where: { id: enrollmentId },
       data: { status: 'REQUIREMENTS_COMPLETED', updated_at: new Date() },
     });
   }
-  if (allOk && !wasAlreadyReadyOrDone) {
+  if (allOk && !wasAlreadyReadyOrDone && !inactive) {
     await emitDomainEvent('TRAINING_REQUIREMENTS_COMPLETED', {
       organizationId: enrollment.organization_id,
       affectedUserId: enrollment.user_id,
@@ -1100,6 +1109,9 @@ async function approveCompletion(requester, enrollmentId) {
   if (!isSystemWideAdmin(requester) && !requester.roles?.includes('admin')) {
     throw new ApiError(403, 'Forbidden', null, 'ROLE_NOT_ALLOWED');
   }
+  if (['WITHDRAWN', 'REJECTED'].includes(enrollment.status)) {
+    throw new ApiError(400, 'لا يمكن اعتماد إكمال تسجيل ملغى.', null, 'ENROLLMENT_INACTIVE');
+  }
   const progress = await recomputeProgress(requester, enrollmentId);
   const requirementsMet =
     progress.status === 'PENDING_REVIEW' ||
@@ -1126,6 +1138,16 @@ async function approveCompletion(requester, enrollmentId) {
       approved_at: new Date(),
       updated_at: new Date(),
     },
+  });
+  await recordAudit({
+    userId: requester.userId,
+    subjectUserId: enrollment.user_id,
+    organizationId: enrollment.organization_id,
+    actionType: 'COURSE_COMPLETION_APPROVED',
+    entityType: 'training_enrollment',
+    entityId: enrollmentId,
+    oldValues: { status: enrollment.status },
+    newValues: { status: 'COMPLETED' },
   });
   await emitDomainEvent('COURSE_COMPLETED', {
     organizationId: enrollment.organization_id,

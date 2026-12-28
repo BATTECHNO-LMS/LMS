@@ -1,3 +1,4 @@
+import { StudentTrainingAdmissionSchedule } from '../../components/student/StudentTrainingAdmissionSchedule.jsx';
 import { useMemo } from 'react';
 import {
   BookOpen,
@@ -303,6 +304,8 @@ export function StudentDashboardPage() {
       <StudentPageHeader title={t('student.title')} description={t('student.description')} />
 
       <StudentProfileHeader user={user} />
+
+      <StudentTrainingAdmissionSchedule quiet />
 
       <AdminStatsGrid className="student-dash__kpis">
         <StudentMetricCard

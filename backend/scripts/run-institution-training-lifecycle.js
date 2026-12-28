@@ -63,6 +63,28 @@ async function login(account, portalType) {
   return token;
 }
 
+async function takeAssessment(label, assessmentId, token) {
+  const started = await req('POST', `/api/v1/training/assessments/${assessmentId}/attempts/start`, {
+    token,
+    body: {},
+  });
+  const attemptId = started.data?.attempt?.id;
+  const q = started.data?.assessment?.questions?.[0];
+  if (started.status >= 400 || !attemptId || !q) {
+    record(label, 'FAIL', { status: started.status, message: started.json?.message || 'no assessment questions' });
+    return;
+  }
+  const attempt = await req('POST', `/api/v1/training/assessment-attempts/${attemptId}/submit`, {
+    token,
+    body: { answers: { [q.id]: 'نعم' } },
+  });
+  const score = attempt.data?.score ?? attempt.data?.attempt?.score;
+  record(label, attempt.status < 400 ? 'PASS' : 'FAIL', {
+    status: attempt.status,
+    message: attempt.status < 400 ? `score=${score}` : attempt.json?.message,
+  });
+}
+
 async function main() {
   console.log(`API_BASE=${API_BASE}`);
   const ids = {};
@@ -87,7 +109,7 @@ async function main() {
   let trainerToken;
   let traineeToken;
   try {
-    superToken = await login(SUPER);
+    superToken = await login(SUPER, 'INSTITUTION');
     record('Super Admin login', 'PASS');
   } catch (e) {
     record('Super Admin login', 'FAIL', { message: e.message });
@@ -405,13 +427,6 @@ async function main() {
 
   // Trainee actions
   if (traineeToken && ids.preAssessmentId) {
-    const assessments = await req('GET', `/api/v1/training/programs/${ids.programId}/assessments`, {
-      token: traineeToken,
-    });
-    const preRow = (Array.isArray(assessments.data) ? assessments.data : []).find(
-      (a) => a.kind === 'PRE_TEST'
-    );
-    // Need question ids — fetch trainee detail
     const detail = await req('GET', `/api/v1/training/trainee/programs/${ids.programId}`, {
       token: traineeToken,
     });
@@ -420,16 +435,8 @@ async function main() {
     } else {
       record('Trainee program detail', 'PASS');
       const preAssess = (detail.data?.assessments || []).find((a) => a.kind === 'PRE_TEST');
-      const q = preAssess?.questions?.[0];
-      if (preAssess && q) {
-        const attempt = await req('POST', `/api/v1/training/assessments/${preAssess.id}/attempts`, {
-          token: traineeToken,
-          body: { answers: { [q.id]: 'نعم' } },
-        });
-        record('Trainee submit pre-test', attempt.status < 400 ? 'PASS' : 'FAIL', {
-          status: attempt.status,
-          message: attempt.json?.message || `score=${attempt.data?.score}`,
-        });
+      if (preAssess) {
+        await takeAssessment('Trainee submit pre-test', preAssess.id, traineeToken);
       } else {
         record('Trainee submit pre-test', 'BLOCKED', { message: 'no published pre-test questions' });
       }
@@ -488,16 +495,8 @@ async function main() {
       token: traineeToken,
     });
     const postAssess = (detail2.data?.assessments || []).find((a) => a.kind === 'POST_TEST');
-    const q = postAssess?.questions?.[0];
-    if (postAssess && q) {
-      const attempt = await req('POST', `/api/v1/training/assessments/${postAssess.id}/attempts`, {
-        token: traineeToken,
-        body: { answers: { [q.id]: 'نعم' } },
-      });
-      record('Trainee submit post-test', attempt.status < 400 ? 'PASS' : 'FAIL', {
-        status: attempt.status,
-        message: attempt.json?.message || `score=${attempt.data?.score}`,
-      });
+    if (postAssess) {
+      await takeAssessment('Trainee submit post-test', postAssess.id, traineeToken);
     } else {
       record('Trainee submit post-test', 'BLOCKED', { message: 'no post-test questions' });
     }

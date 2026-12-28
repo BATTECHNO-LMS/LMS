@@ -577,6 +577,8 @@ function mapTaskRow(row, { exposeStudentSubmissionAudit = false } = {}) {
     ai_self_evaluation_prompt: row.ai_self_evaluation_prompt ?? null,
     requires_ai_self_evaluation: gradingMode === 'AI',
     grading_mode: gradingMode,
+    ai_evaluation_available:
+      gradingMode === 'AI' ? require('./fieldTraining.ai.service').isAiConfigured() : undefined,
     is_final_task: Boolean(row.is_final_task),
     is_required: row.is_required !== false,
     assignment_mode: row.assignment_mode || 'ALL_SPECIALIZATIONS',
@@ -1033,6 +1035,7 @@ async function findSubmissionById(submissionId) {
           task_type: true,
           submission_config: true,
           linked_assessment_id: true,
+          grade_scale: true,
           field_training_opportunities: {
             select: {
               id: true,

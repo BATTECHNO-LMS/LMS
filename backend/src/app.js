@@ -102,7 +102,8 @@ app.get('/health/ready', async (req, res) => {
   }
   try {
     await prisma.$queryRaw`SELECT 1`;
-    return res.status(200).json({ status: 'ready', database: 'connected', db: true });
+    const revision = process.env.RELEASE_REVISION || undefined;
+    return res.status(200).json({ status: 'ready', database: 'connected', db: true, revision });
   } catch {
     return res.status(503).json({ status: 'not_ready', database: 'disconnected', db: false });
   }

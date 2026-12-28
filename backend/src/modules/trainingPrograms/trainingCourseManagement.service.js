@@ -4,6 +4,7 @@ const { prisma } = require('../../config/db');
 const { ApiError } = require('../../utils/apiError');
 const { assertOrganizationAccess, isSystemWideAdmin } = require('../../utils/organizationScope');
 const { recordAudit } = require('../../shared/services/audit.service');
+const { getAuditActionMeta } = require('../../shared/audit/auditActions');
 const { isTrainerOnly, assertTrainerProgramAccess } = require('./trainerGuards');
 const { requireOrgWrite } = require('./trainingPrograms.guards');
 const enrollmentService = require('./trainingPrograms.enrollment.service');
@@ -25,7 +26,12 @@ function requireCourseAdmin(requester) {
   }
 }
 
+const COURSE_STAFF_ROLES = ['admin', 'instructor', 'trainer', 'reviewer'];
+
 async function loadProgram(requester, programId, permissionKey = null) {
+  if (!isSystemWideAdmin(requester) && !COURSE_STAFF_ROLES.some((role) => requester.roles?.includes(role))) {
+    throw new ApiError(403, 'Forbidden');
+  }
   const program = await prisma.training_programs.findUnique({
     where: { id: programId },
     include: { organizations: { select: { id: true, name: true } } },
@@ -166,12 +172,19 @@ async function getCourseOverview(requester, programId) {
   const recordedAttendance = attendance.length;
   const presentLike = attendance.filter((a) => a.status === 'present' || a.status === 'late').length;
   const publishedTasks = tasks.filter((t) => t.published_at);
-  const expectedSubmissions = publishedTasks.length * active.length;
+  const participants = enrollments.filter((e) => SEATED_ENROLLMENT.includes(e.status));
+  const expectedSubmissions = publishedTasks.length * participants.length;
   const pendingCorrections = submissions.filter((s) => !s.graded_at && String(s.status || '').toUpperCase() !== 'GRADED').length;
   const pre = assessments.find((a) => a.kind === 'PRE_TEST');
   const post = assessments.find((a) => a.kind === 'POST_TEST');
   const completedAttempts = (assessmentId) =>
-    attempts.filter((a) => a.assessment_id === assessmentId && ['SUBMITTED', 'GRADED'].includes(String(a.status || '').toUpperCase())).length;
+    new Set(
+      attempts
+        .filter((a) => a.assessment_id === assessmentId && ['SUBMITTED', 'GRADED'].includes(String(a.status || '').toUpperCase()))
+        .map((a) => a.enrollment_id)
+    ).size;
+  const requirementRows = await prisma.training_requirements.findMany({ where: { program_id: programId } });
+  const reqMap = Object.fromEntries(requirementRows.map((r) => [r.code, r]));
   const recognizedHours = progressRows.reduce((sum, row) => sum + Number(row.hours_completed || 0), 0);
   const upcoming = sessions
     .filter((s) => s.status !== 'CANCELLED' && new Date(s.starts_at) >= new Date())
@@ -188,6 +201,7 @@ async function getCourseOverview(requester, programId) {
   }
 
   const sessionsMissingAttendance = sessions.filter((session) => {
+    if (session.status === 'CANCELLED') return false;
     if (!['COMPLETED', 'LIVE'].includes(session.status) && new Date(session.starts_at) > new Date()) return false;
     return !attendance.some((row) => row.session_id === session.id);
   }).length;
@@ -199,7 +213,7 @@ async function getCourseOverview(requester, programId) {
       activeTrainees: 'التسجيلات بحالة نشط أو موافق عليه',
       completedTrainees: 'التسجيلات بحالة مكتمل أو متطلبات مكتملة',
       attendanceRate: 'سجلات الحضور حاضر أو متأخر مقسومة على جميع سجلات الحضور المسجّلة',
-      taskSubmissionRate: 'التسليمات المسجّلة مقسومة على عدد المهمات المنشورة × المتدربين النشطين',
+      taskSubmissionRate: 'التسليمات المسجّلة مقسومة على عدد المهمات المنشورة × المتدربين المشاركين',
       recognizedHours: 'مجموع الساعات المعترف بها من سجلات التقدم المعتمدة',
     },
     metrics: {
@@ -216,8 +230,8 @@ async function getCourseOverview(requester, programId) {
       attendanceRecords: recordedAttendance,
       taskSubmissionRate: expectedSubmissions ? Math.round((submissions.length / expectedSubmissions) * 1000) / 10 : null,
       pendingCorrections,
-      preParticipation: pre ? { completed: completedAttempts(pre.id), assigned: active.length } : null,
-      postParticipation: post ? { completed: completedAttempts(post.id), assigned: active.length } : null,
+      preParticipation: pre ? { completed: completedAttempts(pre.id), assigned: participants.length } : null,
+      postParticipation: post ? { completed: completedAttempts(post.id), assigned: participants.length } : null,
       completionEligibility: eligibility,
     },
     upcomingSessions: upcoming,
@@ -275,10 +289,10 @@ async function getCourseOverview(requester, programId) {
     completionRequirements: {
       requiredHours: program.required_hours == null ? null : Number(program.required_hours),
       requiredAttendancePct: program.required_attendance_pct == null ? null : Number(program.required_attendance_pct),
-      requiresPreTest: Boolean(program.requires_pre_test),
-      requiresPostTest: Boolean(program.requires_post_test),
-      requiresTasks: Boolean(program.requires_tasks),
-      requiresEvaluation: Boolean(program.requires_evaluation),
+      requiresPreTest: Boolean(reqMap.PRE_TEST?.is_required),
+      requiresPostTest: Boolean(reqMap.POST_TEST?.is_required),
+      requiresTasks: reqMap.TASKS ? Boolean(reqMap.TASKS.is_required) : true,
+      requiresEvaluation: Boolean(reqMap.EVALUATION?.is_required),
     },
   };
 }
@@ -427,7 +441,7 @@ async function listCourseActivity(requester, programId, query = {}) {
   }
   const page = Math.max(Number(query.page) || 1, 1);
   const limit = Math.min(Math.max(Number(query.limit) || 20, 1), 50);
-  const [cohorts, sessions, enrollments, tasks, materials, assessments, assignments] = await Promise.all([
+  const [cohorts, sessions, enrollments, tasks, materials, assessments, assignments, attendance, submissions] = await Promise.all([
     prisma.training_cohorts.findMany({ where: { program_id: programId }, select: { id: true } }),
     prisma.training_sessions.findMany({
       where: { training_cohorts: { program_id: programId } },
@@ -444,28 +458,57 @@ async function listCourseActivity(requester, programId, query = {}) {
       where: { training_program_id: programId },
       select: { id: true },
     }),
+    prisma.training_attendance_records.findMany({
+      where: { training_sessions: { training_cohorts: { program_id: programId } } },
+      select: { id: true },
+    }),
+    prisma.training_task_submissions.findMany({
+      where: { training_tasks: { program_id: programId } },
+      select: { id: true },
+    }),
+  ]);
+  const enrollmentIds = enrollments.map((r) => r.id);
+  const related = await Promise.all([
+    prisma.training_assessment_attempts.findMany({ where: { enrollment_id: { in: enrollmentIds } }, select: { id: true } }),
+    prisma.training_certificates.findMany({ where: { enrollment_id: { in: enrollmentIds } }, select: { id: true } }),
+    prisma.training_evaluation_assignments.findMany({ where: { program_id: programId }, select: { id: true } }),
+    prisma.training_evaluation_responses.findMany({ where: { enrollment_id: { in: enrollmentIds } }, select: { id: true } }),
+    prisma.training_individual_reports.findMany({ where: { program_id: programId }, select: { id: true } }),
+    prisma.audit_logs.findMany({
+      where: {
+        organization_id: program.organization_id,
+        entity_type: { in: ['training_material', 'training_recorded_lecture'] },
+        new_values: { path: ['programId'], equals: programId },
+      },
+      select: { entity_id: true },
+      distinct: ['entity_id'],
+    }),
   ]);
   const entityIds = [
     programId,
-    ...cohorts.map((r) => r.id),
-    ...sessions.map((r) => r.id),
-    ...enrollments.map((r) => r.id),
-    ...tasks.map((r) => r.id),
-    ...materials.map((r) => r.id),
-    ...assessments.map((r) => r.id),
-    ...assignments.map((r) => r.id),
+    ...[cohorts, sessions, enrollments, tasks, materials, assessments, assignments, attendance, submissions, ...related.slice(0, 5)].flatMap(
+      (rows) => rows.map((r) => r.id)
+    ),
+    ...related[5].map((r) => r.entity_id).filter(Boolean),
   ];
+  const fromDate = query.from ? new Date(query.from) : null;
+  const toDate = query.to ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(query.to) ? `${query.to}T23:59:59.999Z` : query.to) : null;
+  if ((fromDate && Number.isNaN(fromDate.getTime())) || (toDate && Number.isNaN(toDate.getTime()))) {
+    throw new ApiError(400, 'نطاق التاريخ غير صالح.');
+  }
   const where = {
     organization_id: program.organization_id,
-    entity_id: { in: entityIds },
+    entity_id: query.entityId
+      ? { in: entityIds.includes(String(query.entityId)) ? [String(query.entityId)] : [] }
+      : { in: [...new Set(entityIds)] },
     ...(query.action ? { action_type: String(query.action) } : {}),
     ...(query.entityType ? { entity_type: String(query.entityType) } : {}),
     ...(query.actorId ? { user_id: String(query.actorId) } : {}),
-    ...(query.from || query.to
+    ...(fromDate || toDate
       ? {
           created_at: {
-            ...(query.from ? { gte: new Date(query.from) } : {}),
-            ...(query.to ? { lte: new Date(query.to) } : {}),
+            ...(fromDate ? { gte: fromDate } : {}),
+            ...(toDate ? { lte: toDate } : {}),
           },
         }
       : {}),
@@ -487,7 +530,7 @@ async function listCourseActivity(requester, programId, query = {}) {
       take: limit,
     }),
   ]);
-  const actorIds = [...new Set(rows.map((r) => r.user_id).filter(Boolean))];
+  const actorIds = [...new Set(rows.flatMap((r) => [r.user_id, r.subject_user_id]).filter(Boolean))];
   const actors = actorIds.length
     ? await prisma.users.findMany({ where: { id: { in: actorIds } }, select: { id: true, full_name: true } })
     : [];
@@ -499,10 +542,13 @@ async function listCourseActivity(requester, programId, query = {}) {
     items: rows.map((row) => ({
       id: row.id,
       actionType: row.action_type,
+      actionLabelAr: getAuditActionMeta(row.action_type)?.labelAr || null,
+      actionLabelEn: getAuditActionMeta(row.action_type)?.labelEn || null,
       entityType: row.entity_type,
       entityId: row.entity_id,
       actorId: row.user_id,
       actorName: actorMap.get(row.user_id) || null,
+      subjectName: row.subject_user_id ? actorMap.get(row.subject_user_id) || null : null,
       actorRole: row.actor_role,
       oldValues: row.old_values,
       newValues: row.new_values,
@@ -521,15 +567,16 @@ async function listProgramRoster(requester, programId, query = {}) {
     ...(query.status ? { status: String(query.status) } : {}),
   };
   if (query.q) {
+    const enrolledUsers = await prisma.training_enrollments.findMany({ where, select: { user_id: true } });
     const matched = await prisma.users.findMany({
       where: {
+        id: { in: enrolledUsers.map((row) => row.user_id) },
         OR: [
           { full_name: { contains: String(query.q), mode: 'insensitive' } },
           { email: { contains: String(query.q), mode: 'insensitive' } },
         ],
       },
       select: { id: true },
-      take: 200,
     });
     where.user_id = { in: matched.length ? matched.map((u) => u.id) : ['00000000-0000-4000-8000-000000000000'] };
   }
@@ -858,6 +905,29 @@ async function cancelEnrollment(requester, enrollmentId, body = {}) {
   return updated;
 }
 
+async function restoreEnrollment(requester, enrollmentId, body = {}) {
+  requireCourseAdmin(requester);
+  const reason = String(body.reason || '').trim();
+  if (reason.length < 3) throw new ApiError(400, 'سبب استعادة التسجيل مطلوب.');
+  const enrollment = await prisma.training_enrollments.findUnique({
+    where: { id: enrollmentId },
+    include: { training_cohorts: true },
+  });
+  if (!enrollment) throw new ApiError(404, 'التسجيل غير موجود');
+  assertOrganizationAccess(requester, enrollment.organization_id);
+  if (!['WITHDRAWN', 'REJECTED', 'PENDING', 'INVITED', 'NEEDS_UPDATE', 'APPROVED'].includes(enrollment.status)) {
+    throw new ApiError(400, 'لا يمكن تفعيل هذا التسجيل في حالته الحالية.');
+  }
+  if (['ARCHIVED', 'CANCELLED', 'COMPLETED'].includes(enrollment.training_cohorts.status)) {
+    throw new ApiError(400, 'لا يمكن تفعيل تسجيل في دفعة مؤرشفة أو ملغاة أو مكتملة.');
+  }
+  return enrollmentService.enrollUser(requester, enrollment.cohort_id, {
+    user_id: enrollment.user_id,
+    status: 'ACTIVE',
+    status_reason: reason,
+  });
+}
+
 async function listProgramSessions(requester, programId, query = {}) {
   await loadProgram(requester, programId, 'can_manage_sessions');
   const rows = await prisma.training_sessions.findMany({
@@ -904,5 +974,6 @@ module.exports = {
   bulkEnroll,
   transferEnrollment,
   cancelEnrollment,
+  restoreEnrollment,
   listProgramSessions,
 };

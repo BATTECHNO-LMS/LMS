@@ -133,6 +133,7 @@ export const endpoints = {
     campaigns: `${API_V}/admin/training-admission/campaigns`,
     groups: `${API_V}/admin/training-admission/groups`,
     rooms: `${API_V}/admin/training-admission/rooms`,
+    base: `${API_V}/admin/training-admission`,
     schedulePreview: `${API_V}/admin/training-admission/scheduling/preview`,
     scheduleCommit: `${API_V}/admin/training-admission/scheduling/commit`,
   },

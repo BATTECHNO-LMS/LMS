@@ -306,10 +306,13 @@ a('TRAINING_COHORT_CREATED', C.COURSE, 'إنشاء دفعة تدريبية', 'Tr
 a('TRAINING_COHORT_UPDATED', C.COURSE, 'تعديل دفعة تدريبية', 'Training cohort updated');
 a('TRAINING_COHORT_ARCHIVED', C.COURSE, 'أرشفة دفعة تدريبية', 'Training cohort archived');
 a('TRAINING_COHORT_RESTORED', C.COURSE, 'استعادة دفعة تدريبية', 'Training cohort restored');
+a('COURSE_COMPLETION_APPROVED', C.COURSE, 'اعتماد إكمال الدورة', 'Course completion approved');
 a('COURSE_ENROLLMENT_TRANSFERRED', C.COURSE, 'نقل متدرب بين الدفعات', 'Enrollment transferred between cohorts');
 a('COURSE_ENROLLMENTS_BULK_CREATED', C.COURSE, 'تسجيل جماعي للمتدربين', 'Bulk trainee enrollment');
 a('MATERIAL_CREATED', C.COURSE, 'إضافة مادة تعليمية', 'Material created');
 a('MATERIAL_UPDATED', C.COURSE, 'تعديل مادة تعليمية', 'Material updated');
+a('MATERIAL_DELETED', C.COURSE, 'حذف مادة تعليمية', 'Material deleted');
+a('RECORDED_LECTURE_DELETED', C.COURSE, 'حذف محاضرة مسجلة', 'Recorded lecture deleted');
 a('MATERIAL_FILE_REPLACED', C.COURSE, 'استبدال ملف مادة', 'Material file replaced');
 a('TRAINER_ASSIGNED', C.COURSE, 'تعيين مدرب', 'Trainer assigned');
 a('TRAINER_ASSIGNMENT_UPDATED', C.COURSE, 'تعديل تعيين مدرب', 'Trainer assignment updated');
@@ -436,6 +439,7 @@ a('FT_EVAL_BULK_ELIGIBLE_RATING_APPLIED', C.EVALUATION, 'تطبيق تقييم �
 a('FT_EVAL_REPORT_GENERATED', C.EVALUATION, 'إصدار تقرير التقييم النهائي', 'Final evaluation generated');
 a('FT_EVAL_REPORT_REGENERATED', C.EVALUATION, 'إعادة إصدار تقرير التقييم', 'Final evaluation regenerated');
 a('FT_EVAL_ACADEMIC_SUPERVISOR_SYNC', C.EVALUATION, 'مزامنة المشرفين الأكاديميين', 'Academic supervisors synced');
+a('FINAL_EVALUATION_CONFIGURED', C.EVALUATION, 'إعداد التقييم النهائي', 'Final evaluation configured');
 a('FINAL_EVALUATION_REOPENED', C.EVALUATION, 'إعادة فتح التقييم النهائي', 'Final evaluation reopened');
 a('training_evaluation_template.seed', C.EVALUATION, 'تهيئة نموذج تقييم', 'Evaluation template seeded', {
   legacy: true,

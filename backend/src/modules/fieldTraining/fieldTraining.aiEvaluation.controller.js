@@ -57,7 +57,22 @@ async function saveAutomatedResults(req, res, next) {
   }
 }
 
+function getGradingAvailability(req, res) {
+  const { gradingModeAvailability } = require('./fieldTraining.gradingAvailability');
+  return success(res, { modes: gradingModeAvailability() }, { message: 'Grading mode availability retrieved' });
+}
+
+async function getUsageSummary(req, res, next) {
+  try {
+    return success(res, await evaluation.getUsageSummary(req.query.days), { message: 'AI evaluation usage retrieved' });
+  } catch (e) {
+    return next(e);
+  }
+}
+
 module.exports = {
+  getUsageSummary,
+  getGradingAvailability,
   getAdminEvaluation,
   requestEvaluation,
   retryJob,
