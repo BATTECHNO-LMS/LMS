@@ -168,6 +168,7 @@ async function endCurrentSession(req, res, next) {
 
 async function registrationUniversities(_req, res, next) {
   try {
+    res.set('Cache-Control', 'no-store');
     const data = await authService.universitiesForRegistration();
     return success(res, data, { message: 'تم تحميل الجامعات المتاحة.' });
   } catch (e) {
@@ -186,6 +187,7 @@ async function registrationSpecialties(_req, res, next) {
 
 async function registrationUniversitySpecialties(req, res, next) {
   try {
+    res.set('Cache-Control', 'no-store');
     const specialties = await authService.universitySpecialtiesForRegistration(
       req.validated.params.universityId
     );

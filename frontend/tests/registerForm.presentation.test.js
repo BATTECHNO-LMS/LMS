@@ -59,4 +59,25 @@ describe('RegisterForm registration UX + payload', () => {
     assert.match(schema, /password:\s*z\.string\(\)\.min\(8/);
     assert.doesNotMatch(schema, /password:\s*z\.string\(\)\.min\(6/);
   });
+
+  test('loads the live registration catalog without a client-side university cap', () => {
+    const src = read('src/features/auth/components/RegisterForm.jsx');
+    assert.match(src, /fetchRegisterUniversitiesCatalog/);
+    assert.match(src, /staleTime:\s*0/);
+    assert.match(src, /refetchOnMount:\s*'always'/);
+    assert.doesNotMatch(src, /slice\(0,\s*\d+\)/);
+    const catalog = read('src/constants/universities.js');
+    assert.match(catalog, /localeCompare|Intl\.Collator/);
+    const select = read('src/features/auth/components/UniversitySelect.jsx');
+    assert.match(select, /SearchableAuthSelect/);
+  });
+
+  test('loads faculties and specialties from the selected university catalog', () => {
+    const src = read('src/features/auth/components/RegisterForm.jsx');
+    assert.match(src, /mapFacultiesForSelect/);
+    assert.match(src, /specialtyBelongsToFaculty/);
+    assert.match(src, /useUniversitySpecialties/);
+    assert.match(src, /university_specialty_id:\s*data\.specialty/);
+  });
 });
+

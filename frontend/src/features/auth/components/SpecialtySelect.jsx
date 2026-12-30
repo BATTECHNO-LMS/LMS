@@ -1,24 +1,29 @@
+import { forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SearchableAuthSelect } from './SearchableAuthSelect.jsx';
 
 /**
  * @param {{
  *   id?: string,
  *   label: string,
  *   value: string,
- *   onChange: (e: import('react').ChangeEvent<HTMLSelectElement>) => void,
+ *   onChange: (e: { target: { name?: string, value: string } }) => void,
  *   onBlur?: () => void,
  *   name?: string,
  *   error?: string,
  *   disabled?: boolean,
- *   options: { id: string, label: string }[],
+ *   options: { id: string, label: string, keywords?: string }[],
  *   loading?: boolean,
  *   placeholder?: string,
  *   loadingLabel?: string,
  *   emptyLabel?: string,
+ *   searchPlaceholder?: string,
+ *   noResultsLabel?: string,
+ *   showEmptyHelper?: boolean,
  *   controlClassName?: string,
  * }} props
  */
-export function SpecialtySelect({
+export const SpecialtySelect = forwardRef(function SpecialtySelect({
   id,
   label,
   value,
@@ -32,8 +37,11 @@ export function SpecialtySelect({
   placeholder,
   loadingLabel,
   emptyLabel,
+  searchPlaceholder,
+  noResultsLabel,
+  showEmptyHelper = true,
   controlClassName = '',
-}) {
+}, ref) {
   const { t } = useTranslation('auth');
 
   const placeholderText =
@@ -43,37 +51,38 @@ export function SpecialtySelect({
   const emptyText =
     emptyLabel ?? t('register.specialtiesEmpty', { defaultValue: 'لا توجد تخصصات متاحة لهذه الجامعة' });
 
+  const mapped = options.map((item) => ({
+    id: item.id,
+    name: item.label,
+    keywords: item.keywords || item.label,
+  }));
+
   return (
-    <div className="form-field">
-      <label className="form-field__label" htmlFor={id}>
-        {label}
-      </label>
-      <select
+    <>
+      <SearchableAuthSelect
+        ref={ref}
         id={id}
-        className={`form-field__control${controlClassName ? ` ${controlClassName}` : ''}${error ? ' form-field__control--error' : ''}`}
+        label={label}
         value={value}
         onChange={onChange}
         onBlur={onBlur}
         name={name}
-        disabled={disabled || loading}
-        aria-invalid={Boolean(error)}
-        aria-busy={Boolean(loading)}
-      >
-        <option value="">{loading ? loadingText : placeholderText}</option>
-        {!loading
-          ? options.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.label}
-              </option>
-            ))
-          : null}
-      </select>
-      {!loading && !options.length ? (
+        error={error}
+        disabled={disabled}
+        options={mapped}
+        loading={loading}
+        placeholder={placeholderText}
+        loadingLabel={loadingText}
+        searchPlaceholder={searchPlaceholder ?? t('register.specialtySearchPlaceholder')}
+        emptyLabel={emptyText}
+        noResultsLabel={noResultsLabel ?? t('register.specialtySearchEmpty')}
+        controlClassName={controlClassName}
+      />
+      {showEmptyHelper && !loading && !options.length ? (
         <p className="auth-register__helper" role="status">
           {emptyText}
         </p>
       ) : null}
-      {error ? <p className="form-field__error">{error}</p> : null}
-    </div>
+    </>
   );
-}
+});

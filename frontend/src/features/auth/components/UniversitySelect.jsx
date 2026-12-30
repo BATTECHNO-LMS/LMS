@@ -1,20 +1,23 @@
+import { forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SearchableAuthSelect } from './SearchableAuthSelect.jsx';
 
 /**
  * @param {{
  *   id?: string,
  *   label: string,
  *   value: string,
- *   onChange: (e: import('react').ChangeEvent<HTMLSelectElement>) => void,
+ *   onChange: (e: { target: { name?: string, value: string } }) => void,
  *   onBlur?: () => void,
  *   name?: string,
  *   error?: string,
  *   disabled?: boolean,
- *   options: { id: string, name: string }[],
+ *   options: { id: string, name: string, keywords?: string }[],
  *   loading?: boolean,
+ *   controlClassName?: string,
  * }} props
  */
-export function UniversitySelect({
+export const UniversitySelect = forwardRef(function UniversitySelect({
   id,
   label,
   value,
@@ -26,33 +29,28 @@ export function UniversitySelect({
   options,
   loading,
   controlClassName = '',
-}) {
+}, ref) {
   const { t } = useTranslation('auth');
 
   return (
-    <div className="form-field">
-      <label className="form-field__label" htmlFor={id}>
-        {label}
-      </label>
-      <select
-        id={id}
-        className={`form-field__control${controlClassName ? ` ${controlClassName}` : ''}${error ? ' form-field__control--error' : ''}`}
-        value={value}
-        onChange={onChange}
-        onBlur={onBlur}
-        name={name}
-        disabled={disabled || loading}
-        aria-invalid={Boolean(error)}
-        aria-busy={Boolean(loading)}
-      >
-        <option value="">{loading ? t('register.universitiesLoading') : t('register.universityPlaceholder')}</option>
-        {options.map((u) => (
-          <option key={u.id} value={u.id}>
-            {u.name}
-          </option>
-        ))}
-      </select>
-      {error ? <p className="form-field__error">{error}</p> : null}
-    </div>
+    <SearchableAuthSelect
+      ref={ref}
+      id={id}
+      label={label}
+      value={value}
+      onChange={onChange}
+      onBlur={onBlur}
+      name={name}
+      error={error}
+      disabled={disabled}
+      options={options}
+      loading={loading}
+      placeholder={t('register.universityPlaceholder')}
+      loadingLabel={t('register.universitiesLoading')}
+      searchPlaceholder={t('register.universitySearchPlaceholder')}
+      emptyLabel={t('register.universitiesEmpty')}
+      noResultsLabel={t('register.universitySearchEmpty')}
+      controlClassName={controlClassName}
+    />
   );
-}
+});
