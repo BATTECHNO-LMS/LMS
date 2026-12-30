@@ -215,16 +215,23 @@ async function touchLastLogin(userId) {
   });
 }
 
+/**
+ * Prisma where-clause for universities that may appear on student registration.
+ * Eligibility is the administration `status` flag plus the public test-tenant
+ * exclusion. Email domains, partnership/agreement state, and training
+ * opportunities must not hide an otherwise active university.
+ */
+function registrationUniversitiesWhere() {
+  return {
+    status: 'active',
+    ...publicUniversityNotExcludedWhere(),
+  };
+}
+
 /** Minimal list for self-service registration (unauthenticated). */
 async function findActiveUniversitiesForRegistration() {
   return prisma.universities.findMany({
-    where: {
-      status: 'active',
-      university_email_domains: {
-        some: { is_active: true },
-      },
-      ...publicUniversityNotExcludedWhere(),
-    },
+    where: registrationUniversitiesWhere(),
     select: {
       id: true,
       name: true,
@@ -250,4 +257,5 @@ module.exports = {
   createStudentUser,
   touchLastLogin,
   findActiveUniversitiesForRegistration,
+  registrationUniversitiesWhere,
 };

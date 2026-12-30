@@ -157,12 +157,84 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _email = TextEditingController();
   final _phone = TextEditingController();
   final _password = TextEditingController();
+  final _universityQuery = TextEditingController();
   String? _universityId;
+  String? _facultyKey;
   String? _specialtyId;
   List<Map<String, dynamic>> _universities = [];
   List<Map<String, dynamic>> _specialties = [];
   bool _loading = false;
   String? _error;
+
+  bool get _isEnglish =>
+      Localizations.localeOf(context).languageCode.toLowerCase().startsWith('en');
+
+  String _universityLabel(Map<String, dynamic> row) {
+    final ar = row['name']?.toString() ?? '';
+    final en = row['name_en']?.toString() ?? '';
+    if (_isEnglish) return en.isNotEmpty ? en : ar;
+    return ar.isNotEmpty ? ar : en;
+  }
+
+  String _specialtyLabel(Map<String, dynamic> row) {
+    final ar = (row['nameAr'] ?? row['name_ar'])?.toString() ?? '';
+    final en = (row['nameEn'] ?? row['name_en'])?.toString() ?? '';
+    if (_isEnglish) return en.isNotEmpty ? en : ar;
+    return ar.isNotEmpty ? ar : en;
+  }
+
+  String _facultyKeyOf(Map<String, dynamic> row) {
+    final ar = (row['collegeNameAr'] ?? row['college_name_ar'])?.toString() ?? '';
+    final en = (row['collegeNameEn'] ?? row['college_name_en'])?.toString() ?? '';
+    return ar.trim().isNotEmpty ? ar.trim() : en.trim();
+  }
+
+  String _facultyLabel(String key) {
+    for (final row in _specialties) {
+      if (_facultyKeyOf(row) != key) continue;
+      final ar = (row['collegeNameAr'] ?? row['college_name_ar'])?.toString() ?? '';
+      final en = (row['collegeNameEn'] ?? row['college_name_en'])?.toString() ?? '';
+      if (_isEnglish) return en.trim().isNotEmpty ? en.trim() : ar.trim();
+      return ar.trim().isNotEmpty ? ar.trim() : en.trim();
+    }
+    return key;
+  }
+
+  List<Map<String, dynamic>> _filteredUniversities() {
+    final query = _universityQuery.text.trim().toLowerCase();
+    final rows = [..._universities];
+    rows.sort((a, b) => _universityLabel(a).compareTo(_universityLabel(b)));
+    if (query.isEmpty) return rows;
+    return rows.where((row) {
+      if (row['id']?.toString() == _universityId) return true;
+      final hay =
+          '${row['name'] ?? ''} ${row['name_en'] ?? ''} ${row['short_name'] ?? ''} ${row['code'] ?? ''}'
+              .toLowerCase();
+      return hay.contains(query);
+    }).toList();
+  }
+
+  List<String> _facultyKeys() {
+    final keys = <String>{};
+    for (final row in _specialties) {
+      final key = _facultyKeyOf(row);
+      if (key.isNotEmpty) keys.add(key);
+    }
+    final list = keys.toList()..sort((a, b) => _facultyLabel(a).compareTo(_facultyLabel(b)));
+    return list;
+  }
+
+  List<Map<String, dynamic>> _filteredSpecialties() {
+    final rows = _specialties.where((row) {
+      if (_facultyKey == null || _facultyKey!.isEmpty) {
+        return _facultyKeys().isEmpty;
+      }
+      final key = _facultyKeyOf(row);
+      return key.isEmpty || key == _facultyKey;
+    }).toList();
+    rows.sort((a, b) => _specialtyLabel(a).compareTo(_specialtyLabel(b)));
+    return rows;
+  }
 
   @override
   void initState() {
@@ -183,6 +255,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   Future<void> _loadSpecialties(String universityId) async {
     setState(() {
+      _facultyKey = null;
       _specialtyId = null;
       _specialties = [];
     });
@@ -249,14 +322,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const SizedBox(height: 12),
                 AppTextField(controller: _phone, label: l10n.phoneOptional),
                 const SizedBox(height: 12),
+                TextField(
+                  controller: _universityQuery,
+                  decoration: InputDecoration(
+                    labelText: _isEnglish ? 'Search universities' : 'ابحث عن جامعة',
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   value: _universityId,
                   decoration: InputDecoration(labelText: l10n.university),
                   items: [
-                    for (final u in _universities)
+                    for (final u in _filteredUniversities())
                       DropdownMenuItem(
                         value: u['id']?.toString(),
-                        child: Text(u['name']?.toString() ?? ''),
+                        child: Text(_universityLabel(u)),
                       ),
                   ],
                   onChanged: (v) {
@@ -265,18 +346,34 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   },
                 ),
                 const SizedBox(height: 12),
+                if (_facultyKeys().isNotEmpty) ...[
+                  DropdownButtonFormField<String>(
+                    value: _facultyKey,
+                    decoration: InputDecoration(
+                      labelText: _isEnglish ? 'Faculty' : 'الكلية',
+                    ),
+                    items: [
+                      for (final key in _facultyKeys())
+                        DropdownMenuItem(
+                          value: key,
+                          child: Text(_facultyLabel(key)),
+                        ),
+                    ],
+                    onChanged: (v) => setState(() {
+                      _facultyKey = v;
+                      _specialtyId = null;
+                    }),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 DropdownButtonFormField<String>(
                   value: _specialtyId,
                   decoration: InputDecoration(labelText: l10n.specialty),
                   items: [
-                    for (final s in _specialties)
+                    for (final s in _filteredSpecialties())
                       DropdownMenuItem(
                         value: s['id']?.toString(),
-                        child: Text(
-                          s['name_ar']?.toString() ??
-                              s['name_en']?.toString() ??
-                              '',
-                        ),
+                        child: Text(_specialtyLabel(s)),
                       ),
                   ],
                   onChanged: (v) => setState(() => _specialtyId = v),

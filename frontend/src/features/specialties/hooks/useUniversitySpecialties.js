@@ -9,6 +9,7 @@ export function useUniversitySpecialties(universityId) {
     queryKey: ['auth', 'registerUniversitySpecialties', universityId],
     queryFn: () => fetchRegisterUniversitySpecialties(universityId),
     enabled: Boolean(universityId),
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
 }

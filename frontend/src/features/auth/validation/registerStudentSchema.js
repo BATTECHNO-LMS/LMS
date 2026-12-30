@@ -14,6 +14,7 @@ export function createRegisterStudentSchema(t) {
       password: z.string().min(8, t('register.errors.passwordShort')),
       confirm_password: z.string().min(1, t('register.errors.required')),
       university: z.string().uuid(t('register.errors.universityRequired')),
+      faculty: z.string().optional(),
       specialty: z.string().uuid(t('register.errors.universitySpecialtyRequired')),
       phone: z.string().optional(),
     })

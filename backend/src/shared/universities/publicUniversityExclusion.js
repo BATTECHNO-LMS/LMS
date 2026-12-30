@@ -68,11 +68,20 @@ function isPublicExcludedUniversity(row = {}) {
  * @returns {import('@prisma/client').Prisma.universitiesWhereInput}
  */
 function publicUniversityNotExcludedWhere() {
+  // NULL columns must remain eligible. In SQL, `NOT (NULL LIKE …)` is unknown
+  // and would hide legitimate universities that simply have no code/website/notes.
   return {
     AND: [
-      { NOT: { notes: { contains: TEST_ACCOUNTS_MARKER } } },
+      {
+        OR: [{ notes: null }, { NOT: { notes: { contains: TEST_ACCOUNTS_MARKER } } }],
+      },
       { NOT: { name: { in: [...EXCLUDED_NAME_AR] } } },
-      { NOT: { website: { contains: 'batuni.edu', mode: 'insensitive' } } },
+      {
+        OR: [
+          { website: null },
+          { NOT: { website: { contains: 'batuni.edu', mode: 'insensitive' } } },
+        ],
+      },
       {
         NOT: {
           university_email_domains: {
@@ -83,12 +92,13 @@ function publicUniversityNotExcludedWhere() {
         },
       },
       {
-        NOT: {
-          OR: [
-            { name_en: { contains: 'batuni', mode: 'insensitive' } },
-            { code: { in: [...EXCLUDED_CODES] } },
-          ],
-        },
+        OR: [
+          { name_en: null },
+          { NOT: { name_en: { contains: 'batuni', mode: 'insensitive' } } },
+        ],
+      },
+      {
+        OR: [{ code: null }, { NOT: { code: { in: [...EXCLUDED_CODES] } } }],
       },
     ],
   };

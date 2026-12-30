@@ -9,9 +9,14 @@ import { FormInput } from '../../../components/forms/FormInput.jsx';
 import { createRegisterStudentSchema } from '../validation/registerStudentSchema.js';
 import { UniversitySelect } from './UniversitySelect.jsx';
 import { SpecialtySelect } from './SpecialtySelect.jsx';
+import { SearchableAuthSelect } from './SearchableAuthSelect.jsx';
 import { SubmitButton } from './SubmitButton.jsx';
 import { fetchRegisterUniversitiesCatalog } from '../auth.service.js';
-import { mapUniversitiesForSelect } from '../../../constants/universities.js';
+import {
+  mapFacultiesForSelect,
+  mapUniversitiesForSelect,
+  specialtyBelongsToFaculty,
+} from '../../../constants/universities.js';
 import { useUniversitySpecialties, getUniversitySpecialtyLabel } from '../../specialties/index.js';
 import { useAuth } from '../hooks/useAuth.js';
 import { getApiErrorMessage } from '../../../services/apiHelpers.js';
@@ -43,7 +48,9 @@ export function RegisterForm() {
   } = useQuery({
     queryKey: ['auth', 'registerUniversities'],
     queryFn: fetchRegisterUniversitiesCatalog,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
   });
 
   const universityOptions = useMemo(
@@ -67,12 +74,14 @@ export function RegisterForm() {
       password: '',
       confirm_password: '',
       university: '',
+      faculty: '',
       specialty: '',
       phone: '',
     },
   });
 
   const selectedUniversityId = watch('university');
+  const selectedFacultyId = watch('faculty');
 
   const {
     data: specialtyRows = [],
@@ -81,13 +90,25 @@ export function RegisterForm() {
     error: specialtiesErr,
   } = useUniversitySpecialties(selectedUniversityId || null);
 
+  const facultyOptions = useMemo(
+    () => mapFacultiesForSelect(specialtyRows, i18n.language),
+    [specialtyRows, i18n.language]
+  );
+
   const specialtyOptions = useMemo(
     () =>
-      specialtyRows.map((row) => ({
-        id: row.id,
-        label: getUniversitySpecialtyLabel(row, i18n.language),
-      })),
-    [specialtyRows, i18n.language]
+      specialtyRows
+        .filter((row) => specialtyBelongsToFaculty(row, selectedFacultyId))
+        .map((row) => ({
+          id: row.id,
+          label: getUniversitySpecialtyLabel(row, i18n.language),
+        }))
+        .sort((a, b) =>
+          a.label.localeCompare(b.label, i18n.language?.toLowerCase().startsWith('en') ? 'en' : 'ar', {
+            sensitivity: 'base',
+          })
+        ),
+    [specialtyRows, selectedFacultyId, i18n.language]
   );
 
   const fieldMotion = (delay) =>
@@ -100,6 +121,12 @@ export function RegisterForm() {
         };
 
   function handleUniversityChange(fieldOnChange, event) {
+    fieldOnChange(event);
+    setValue('faculty', '', { shouldValidate: false, shouldDirty: true });
+    setValue('specialty', '', { shouldValidate: false, shouldDirty: true });
+  }
+
+  function handleFacultyChange(fieldOnChange, event) {
     fieldOnChange(event);
     setValue('specialty', '', { shouldValidate: false, shouldDirty: true });
   }
@@ -260,6 +287,35 @@ export function RegisterForm() {
 
         <motion.div {...fieldMotion(0.18)}>
           <Controller
+            name="faculty"
+            control={control}
+            render={({ field }) => (
+              <SearchableAuthSelect
+                id="register-faculty"
+                label={t('register.labels.faculty')}
+                error={errors.faculty?.message}
+                disabled={isSubmitting || !selectedUniversityId}
+                options={facultyOptions}
+                loading={Boolean(selectedUniversityId) && specialtiesLoading}
+                placeholder={
+                  selectedUniversityId
+                    ? t('register.facultyPlaceholder')
+                    : t('register.facultySelectUniversityFirst')
+                }
+                loadingLabel={t('register.facultiesLoading')}
+                searchPlaceholder={t('register.facultySearchPlaceholder')}
+                emptyLabel={t('register.facultiesEmpty')}
+                noResultsLabel={t('register.facultySearchEmpty')}
+                controlClassName="auth-form__input"
+                {...field}
+                onChange={(event) => handleFacultyChange(field.onChange, event)}
+              />
+            )}
+          />
+        </motion.div>
+
+        <motion.div {...fieldMotion(0.19)}>
+          <Controller
             name="specialty"
             control={control}
             render={({ field }) => (
@@ -267,15 +323,18 @@ export function RegisterForm() {
                 id="register-specialty"
                 label={t('register.labels.specialty')}
                 error={errors.specialty?.message}
-                disabled={isSubmitting || !selectedUniversityId}
+                disabled={isSubmitting || !selectedUniversityId || (facultyOptions.length > 0 && !selectedFacultyId)}
                 options={specialtyOptions}
                 loading={Boolean(selectedUniversityId) && specialtiesLoading}
                 placeholder={
-                  selectedUniversityId
-                    ? t('register.specialtyPlaceholder')
-                    : t('register.specialtySelectUniversityFirst')
+                  !selectedUniversityId
+                    ? t('register.specialtySelectUniversityFirst')
+                    : facultyOptions.length > 0 && !selectedFacultyId
+                      ? t('register.specialtySelectFacultyFirst')
+                      : t('register.specialtyPlaceholder')
                 }
                 emptyLabel={t('register.specialtiesEmpty')}
+                showEmptyHelper={Boolean(selectedUniversityId) && (facultyOptions.length === 0 || Boolean(selectedFacultyId))}
                 controlClassName="auth-form__input"
                 {...field}
               />
